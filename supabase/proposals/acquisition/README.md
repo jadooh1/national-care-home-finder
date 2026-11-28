@@ -12,7 +12,8 @@
 2. Update `prospect_funnel_tracker_batch1.csv` when mailed/delivered/responded/converted
 3. Send ≤6 referral intros (`family_referral_contacts_batch1.md` + `family_referral_intros_batch1.md`)
 4. Weekly: fill `weekly_commercial_report.md` (claims, funnel, referrals, GSC traffic + indexing)
-5. Optional no-cost next steps: `no_cost_acquisition_opportunities.md`
+5. **Video-first:** export 3 HeyGen MP4s → `video/mp4/`, verify, publish 18 organic placements (`video/`)
+6. Optional no-cost next steps: `no_cost_acquisition_opportunities.md`
 
 ## Funnel stages
 
