@@ -1,24 +1,30 @@
-# Video distribution — human steps only
+# Video distribution — unavoidable human steps
 
-## Required (blocks publish)
+**Do not** reopen HeyGen sessions from this agent (prior access failed; commercials already verified completed elsewhere).
 
-1. **Export three MP4s** from the owning HeyGen account (agent got “session doesn’t exist / no access”):
-   - Family: https://app.heygen.com/video-agent/70aab9be39ba4dc4a27265feea5b3177 → `mp4/nchf-family-acquisition.mp4`
-   - Owner: https://app.heygen.com/video-agent/d053df6d66f341b5b0afc5ebe9e6b549 → `mp4/nchf-owner-acquisition.mp4`
-   - Brand: https://app.heygen.com/video-agent/795b59a17c81418697375d55e42e0419 → `mp4/nchf-brand-awareness.mp4`
-2. Prefer **1080×1920** vertical H.264 when HeyGen offers it.
-3. Run `prepublish_verification.md` (branding, links, disclaimer, quality).
+## Blocker: MP4s not in this workspace
 
-## Required to publish (existing business accounts)
+As of the latest agent check, these files are **absent** from `video/mp4/` and elsewhere on the VM:
 
-Sign in to each **existing** business account and publish per `placement_schedule_7day.md` using `platform_copy.md`. Record permalinks in `publication_log.csv`.
+| Required path |
+|---------------|
+| `supabase/proposals/acquisition/video/mp4/nchf-family-acquisition.mp4` |
+| `supabase/proposals/acquisition/video/mp4/nchf-owner-acquisition.mp4` |
+| `supabase/proposals/acquisition/video/mp4/nchf-brand-awareness.mp4` |
 
-Platforms: Facebook, Instagram, TikTok, YouTube, LinkedIn, Pinterest.
+**Action:** Attach or copy the three supplied MP4s into that folder (or upload them in chat so they land under `/opt/cursor/artifacts/` and tell the agent). Prefer vertical **1080×1920** H.264 if that is the approved master.
 
-## Do not
+Once present, the agent will:
 
-- Create duplicate accounts  
-- Buy HeyGen/social subscriptions from this agent  
-- Boost, promote, or run ads  
-- Modify production application code  
-- Retry agent login loops without the owning HeyGen session in this browser  
+1. Run `validate_mp4s.sh` (codec/resolution/audio/subs + live URL checks)  
+2. Complete branding/disclaimer verification against `prepublish_verification.md`  
+3. Publish the prepared **18** organic placements (`placement_schedule_7day.md`) on existing accounts  
+4. Record permalinks / engagement in `publication_log.csv`
+
+## Also required for publish
+
+Authentication on the six **existing** business accounts (Facebook, Instagram, TikTok, YouTube, LinkedIn, Pinterest) in the agent browser — only if the agent is to press Publish. Otherwise publish manually with `platform_copy.md` and paste permalinks into `publication_log.csv`.
+
+## Forbidden
+
+Paid ads/boosts, new accounts, new subscriptions, production code changes, HeyGen re-download loops.
