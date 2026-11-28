@@ -1,30 +1,20 @@
-# Video distribution — unavoidable human steps
+# Video distribution — human steps
 
-**Do not** reopen HeyGen sessions from this agent (prior access failed; commercials already verified completed elsewhere).
+## Completed by agent
 
-## Blocker: MP4s not in this workspace
+- Downloaded three masters via direct MP4 URLs into `video/mp4/` (local only; **not** committed).
+- Validated duration/codec/resolution/audio/URLs (`validation_summary.md`).
+- Branding + on-screen independence disclaimers + destination URLs confirmed; originals retained (no transcode).
+- Day 1 publish attempted — **all target networks logged out** in agent Chrome.
 
-As of the latest agent check, these files are **absent** from `video/mp4/` and elsewhere on the VM:
+## Genuine blocker (required to publish)
 
-| Required path |
-|---------------|
-| `supabase/proposals/acquisition/video/mp4/nchf-family-acquisition.mp4` |
-| `supabase/proposals/acquisition/video/mp4/nchf-owner-acquisition.mp4` |
-| `supabase/proposals/acquisition/video/mp4/nchf-brand-awareness.mp4` |
+Sign in to the **existing** National Care Home Finder business accounts in **this agent’s Chrome** (remote desktop), leave sessions open, then reply so Day 1–7 organic posts can run:
 
-**Action:** Attach or copy the three supplied MP4s into that folder (or upload them in chat so they land under `/opt/cursor/artifacts/` and tell the agent). Prefer vertical **1080×1920** H.264 if that is the approved master.
+Facebook · Instagram · TikTok · YouTube · LinkedIn · Pinterest
 
-Once present, the agent will:
+Or publish manually with `platform_copy.md` + local MP4s and paste permalinks into `publication_log.csv`.
 
-1. Run `validate_mp4s.sh` (codec/resolution/audio/subs + live URL checks)  
-2. Complete branding/disclaimer verification against `prepublish_verification.md`  
-3. Publish the prepared **18** organic placements (`placement_schedule_7day.md`) on existing accounts  
-4. Record permalinks / engagement in `publication_log.csv`
+## Do not
 
-## Also required for publish
-
-Authentication on the six **existing** business accounts (Facebook, Instagram, TikTok, YouTube, LinkedIn, Pinterest) in the agent browser — only if the agent is to press Publish. Otherwise publish manually with `platform_copy.md` and paste permalinks into `publication_log.csv`.
-
-## Forbidden
-
-Paid ads/boosts, new accounts, new subscriptions, production code changes, HeyGen re-download loops.
+Re-open HeyGen account flows · paid boosts · new accounts · commit MP4 binaries or signed URLs · production changes

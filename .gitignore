@@ -45,3 +45,6 @@ south-carolina-investigation-out/
 kentucky-investigation-out/
 alabama-investigation-out/
 package-lock.json
+
+# Local video masters (do not commit binaries or signed URLs)
+supabase/proposals/acquisition/video/mp4/*.mp4
