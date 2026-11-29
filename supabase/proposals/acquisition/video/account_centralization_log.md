@@ -6,8 +6,8 @@
 
 | Platform | Recovery / email update | Branding | Security | Ready | Notes |
 |----------|-------------------------|----------|----------|-------|-------|
-| Facebook / Meta Business Suite | **No Meta user for admin@** | pending | pending | no | Find-account: no account. Need existing Page-admin login **or** OK to create Meta user with admin@ then attach existing Page |
-| Instagram | **No account for admin@** | pending | pending | no | Recreate candidate (often via Meta). Need existing @handle if Page already has IG |
+| Facebook / Meta Business Suite | **Authenticated** — Page id `61596856701172` (Nationalcarehomefinder) under portfolio National Care Home Finder | Profile photo + cover applied; bio shortened to 249 chars (FB 255 limit); website `https://www.nationalcarehomefinder.com/` | pending 2FA review | **yes** | Family Reel https://www.facebook.com/reel/2097517297603729 ; Owner Day 3 / Brand Day 5 timed; Page display name still compact “Nationalcarehomefinder” |
+| Instagram | **Not connected** to Page via Meta Business Suite | pending | pending | no | Suite shows “Connect Instagram — Incomplete”. Need human to connect existing IG credentials (no duplicate create) |
 | TikTok | unclear | pending | pending | no | “Send code” error/rate-limit. Human retry send-code or recreate |
 | YouTube (Google) | **Account exists for admin@** | pending | pending | no | Workspace enabled but **Google account eligibility restriction** blocks channel/Shorts use; do not retry until Google clears it |
 | LinkedIn | unclear | pending | pending | no | Password reset blocked on reCAPTCHA — human solve in agent Chrome |

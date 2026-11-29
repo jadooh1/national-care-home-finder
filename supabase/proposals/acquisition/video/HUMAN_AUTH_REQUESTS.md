@@ -2,15 +2,16 @@
 
 Credentials must **not** be committed to GitHub. Prefer entering passwords via **remote desktop** in the agent Chrome. Verification codes may be pasted in chat.
 
-## Needed now (unblocks publish)
+## Done
 
-1. **Google / YouTube** — Browser is on the password screen for `admin@nationalcarehomefinder.com`. Enter the Google password (remote desktop) **or** use “Try another way” and paste any code sent to that inbox.
-2. **LinkedIn** — Complete the “I’m not a robot” CAPTCHA on the password-reset tab in agent Chrome; if LinkedIn emails a code to admin@, paste the code here.
-3. **Pinterest** — Check admin@ for the password-reset email; if present, open the link in agent Chrome and set a password you control.
-4. **Facebook / Meta** — Choose one:
-   - A) Remote-desktop login as the profile that already admins the National Care Home Finder Page, then I will add `admin@` as admin; **or**
-   - B) Reply **“create Meta user with admin@”** so I may create a new Meta account (no duplicate Page — will attach/claim existing Page after).
-5. **Instagram** — If an NCHF IG already exists, send the @username; else approve recreate via Meta after Facebook is ready.
-6. **TikTok** — From your browser or agent Chrome, retry “Send code” to admin@ and paste the 6-digit code; if TikTok says no account, reply **“recreate TikTok”**.
+- **Pinterest** — Authenticated; Family Pin live; branding applied.
+- **Facebook / Meta Business Suite** — Authenticated on existing Page `61596856701172`; Family Reel live; branding applied. Owner/Brand timers set.
 
-Once any single platform is logged in, Day 1 Family video publishes immediately on that platform (organic only).
+## Needed now (unblocks remaining publish)
+
+1. **Instagram (via Meta)** — In Business Suite on the NCHF Page, use **Connect Instagram** with the existing IG credentials (do not create a duplicate). After connect, Family/Owner/Brand Reels can publish.
+2. **Google / YouTube** — Workspace account exists but **Google eligibility restriction** blocks channel/Shorts; wait for Google to clear or provide an eligible login path.
+3. **LinkedIn** — Complete the “I’m not a robot” CAPTCHA on the password-reset tab in agent Chrome; paste any code emailed to admin@.
+4. **TikTok** — Retry “Send code” to admin@ and paste the 6-digit code; if TikTok says no account, reply **“recreate TikTok”**.
+
+Once any blocked platform is authenticated, the next scheduled organic spot for that platform publishes immediately (no boosts/ads).
