@@ -2,18 +2,18 @@ placement_id,day,platform,spot,asset,published_at,permalink,verified_disclaimer,
 1,1,facebook,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,BLOCKED_LOGIN
 2,1,instagram,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,BLOCKED_LOGIN
 3,1,tiktok,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,BLOCKED_LOGIN
-4,2,youtube_shorts,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
+4,2,youtube_shorts,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,BLOCKED_GOOGLE_ELIGIBILITY
 5,2,linkedin,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
-6,2,pinterest,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
+6,2,pinterest,A_family,nchf-family-acquisition.mp4,2026-11-29T00:59:45Z,https://www.pinterest.com/pin/222646775325777011/,yes,yes,no,"Public HTTP 200; title Washington Adult Family Home Directory; link /washington; isPromoted false; repins 0",PUBLISHED
 7,3,facebook,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
 8,3,instagram,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
 9,3,linkedin,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
 10,4,tiktok,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
-11,4,youtube_shorts,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
-12,4,pinterest,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
+11,4,youtube_shorts,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,BLOCKED_GOOGLE_ELIGIBILITY
+12,4,pinterest,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,SCHEDULED_TIMER
 13,5,facebook,C_brand,nchf-brand-awareness.mp4,,,,yes,yes,no,,PENDING_AUTH
 14,5,instagram,C_brand,nchf-brand-awareness.mp4,,,,yes,yes,no,,PENDING_AUTH
-15,5,youtube_shorts,C_brand,nchf-brand-awareness.mp4,,,,yes,yes,no,,PENDING_AUTH
+15,5,youtube_shorts,C_brand,nchf-brand-awareness.mp4,,,,yes,yes,no,,BLOCKED_GOOGLE_ELIGIBILITY
 16,6,tiktok,C_brand,nchf-brand-awareness.mp4,,,,yes,yes,no,,PENDING_AUTH
 17,6,linkedin,C_brand,nchf-brand-awareness.mp4,,,,yes,yes,no,,PENDING_AUTH
-18,7,pinterest,C_brand,nchf-brand-awareness.mp4,,,,yes,yes,no,,PENDING_AUTH
+18,7,pinterest,C_brand,nchf-brand-awareness.mp4,,,,yes,yes,no,,SCHEDULED_TIMER

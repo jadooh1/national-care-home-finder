@@ -11,7 +11,7 @@
 | TikTok | unclear | pending | pending | no | “Send code” error/rate-limit. Human retry send-code or recreate |
 | YouTube (Google) | **Account exists for admin@** | pending | pending | no | Stopped at password prompt — need Google password (remote desktop or one-time supply) |
 | LinkedIn | unclear | pending | pending | no | Password reset blocked on reCAPTCHA — human solve in agent Chrome |
-| Pinterest | possible | pending | pending | no | Reset email may be in admin@ inbox — open link if received |
+| Pinterest | **Authenticated** (@nationalcarehomefinder) | About text set; profile photo retry pending; website shows nationalcarehomefinder.com | pending 2FA review | **yes** | Family Pin published https://www.pinterest.com/pin/222646775325777011/ ; Owner/Brand timed per schedule |
 
 Brand kit (local): `/opt/cursor/artifacts/brand/`  
 Videos ready: `/opt/cursor/artifacts/nchf-*-acquisition.mp4` / `nchf-brand-awareness.mp4`  
