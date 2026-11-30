@@ -2,14 +2,9 @@
 
 ## Paid ads Dec 2026
 
-**6B** · Cap **$300** (Meta **$180** / Google **$120** / TikTok paid **skipped**) · **$0 spent**
+**6B** · Meta **$180** / Google **$120** / TikTok paid **skipped** · **$0 spent**
 
-1. **Meta security checkpoint** — You are completing this personally. Agent will **not** retry Meta login. Reply when Ads Manager / Business Suite is usable again.  
-2. Then agent builds **PAUSED** Meta Family **$120** + Owner **$60**, opens **payment + phone** for you to enter only, sets spend limit **$180**.  
-3. **Google Ads** — Business login + billing for **$120** Search (paused until activation).  
-4. **TikTok organic only** — When ready, authenticate for organic publish (no December paid TikTok).
-
-## Organic (unchanged)
-
-- Instagram bio empty (logo + link OK).  
-- YouTube eligibility / LinkedIn as before.
+1. **Meta Ads Manager re-login** — Session expired while saving Owner draft. Sign in again on remote Chrome Ads Manager (ad account `1169734869342170`). Do not use a different personal profile if it creates a new Business conflict. Reply when logged in.  
+2. Agent then finishes Owner draft, confirms both campaigns off, opens **payment + phone** for you.  
+3. **Google Ads** — Login + billing for $120 Search (paused).  
+4. **TikTok organic** — When ready (no December paid).
