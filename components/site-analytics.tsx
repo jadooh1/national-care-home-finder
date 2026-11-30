@@ -1,8 +1,16 @@
 "use client";
 
+import { Analytics } from "@vercel/analytics/next";
 import { useEffect } from "react";
-import { measurementIdReady } from "../lib/analytics";
+import { measurementIdReady, redactAnalyticsPageUrl } from "../lib/analytics";
 
+/**
+ * Site analytics:
+ * - Vercel Web Analytics: privacy-friendly aggregates (page views, referrers, geo).
+ *   No cookies; beforeSend redacts non-UTM query params and never enables GA4/pixels.
+ * - GA4: remains disabled on production hosts via measurementIdReady; only optional
+ *   on non-production hosts when NEXT_PUBLIC_GA_MEASUREMENT_ID is set.
+ */
 export function SiteAnalytics() {
   useEffect(() => {
     const measurementId = measurementIdReady(
@@ -20,5 +28,16 @@ export function SiteAnalytics() {
     inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${measurementId}',{anonymize_ip:true});`;
     document.head.appendChild(inline);
   }, []);
-  return null;
+
+  return (
+    <Analytics
+      beforeSend={(event) => {
+        if (event.type !== "pageview") return event;
+        return {
+          ...event,
+          url: redactAnalyticsPageUrl(event.url),
+        };
+      }}
+    />
+  );
 }
