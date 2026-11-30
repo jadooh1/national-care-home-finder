@@ -35,7 +35,7 @@ Artifacts: `meta-spend-limit-180.png`, `meta-campaigns-live-dec2026.png`
 
 | Channel | Status |
 |---------|--------|
-| Google Search $120 | Spec ready; **auth handoff open** — see `HUMAN_AUTH_REQUESTS.md` / `paid_ads_dec2026_monitoring.md` |
+| Google Search $120 | Account **346-414-2937** under admin@; **payment confirm required** before campaign build; Meta untouched |
 | TikTok paid | Skipped December |
 | TikTok organic | Pending auth |
 
