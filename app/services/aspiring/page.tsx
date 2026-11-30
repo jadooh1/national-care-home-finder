@@ -31,11 +31,11 @@ export default function AspiringAfhServicesPage() {
       </p>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 28 }}>
-        <Link href="/washington/opportunity" style={secondaryCta}>
-          {es ? "Indicadores de mercado (gratis)" : "Market indicators (free)"}
+        <Link href="/services/reports/city" style={primaryCta}>
+          {es ? "Informe de ciudad (disponible)" : "City report (available)"}
         </Link>
-        <Link href="/washington/demographics" style={secondaryCta}>
-          {es ? "Demografía por ZIP" : "ZIP demographics"}
+        <Link href="/services/reports/county" style={primaryCta}>
+          {es ? "Análisis de condado (disponible)" : "County analysis (available)"}
         </Link>
         <Link href="/washington/cities" style={secondaryCta}>
           {es ? "Resumen por ciudad" : "City summary"}
@@ -43,10 +43,13 @@ export default function AspiringAfhServicesPage() {
         <Link href="/washington/counties" style={secondaryCta}>
           {es ? "Resumen por condado" : "County summary"}
         </Link>
+        <Link href="/washington/opportunity" style={secondaryCta}>
+          {es ? "Indicadores de mercado" : "Market indicators"}
+        </Link>
         <Link
           href="/early-access?interest=aspiring"
           onClick={() => trackCommercialConversion("commercial_aspiring_cta", { path: "/early-access" })}
-          style={primaryCta}
+          style={secondaryCta}
         >
           {es ? "Registro de acceso anticipado" : "Early-access registration"}
         </Link>

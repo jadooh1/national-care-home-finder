@@ -139,7 +139,7 @@ test("commercial pages and UTM limitation assessment are present", () => {
   const pricing = readFileSync("app/pricing/page.tsx", "utf8");
   assert.match(pricing, /PRODUCTION_CHARGES|productionChargesEnabled|Stripe test-mode|charges remain disabled/i);
   assert.doesNotMatch(pricing, /sk_live|GA4|gtag|fbevents/i);
-  assert.equal(WASHINGTON_UTM_LIMITATION.status, "documented-open");
+  assert.equal(WASHINGTON_UTM_LIMITATION.status, "fixed-on-branch");
   assert.match(washingtonUtmLimitationSummary(), /wa-softnav-utm-drop/);
   const dashboard = readFileSync("app/owner/dashboard/page.tsx", "utf8");
   assert.match(dashboard, /OWNER_PLANS/);

@@ -8,7 +8,7 @@
 export const WASHINGTON_UTM_LIMITATION = {
   id: "wa-softnav-utm-drop",
   severity: "attribution-gap" as const,
-  status: "documented-open" as const,
+  status: "fixed-on-branch" as const,
   surfaces: ["/washington", "/washington/map", "/washington/demographics"] as const,
   intactSurfaces: ["/", "/pricing", "/services", "/services/aspiring", "/early-access"] as const,
   cause:
@@ -16,7 +16,7 @@ export const WASHINGTON_UTM_LIMITATION = {
   impact:
     "Paid and organic campaign landings on the Washington directory lose UTM dimensions in Vercel Analytics pageview payloads. Sensitive params are also cleared from the address bar by the same rewrite.",
   mitigationReady:
-    "Branch cursor/wa-preserve-utm-analytics-5a8c implements preserveCampaignParamsInPath; blocked on maintainer PR create (integration cannot open PRs).",
+    "preserveCampaignParamsInPath landed on cursor/wa-monetization-acceleration-5a8c (PR #253); directory/map/demographics soft-nav keeps allowlisted UTMs.",
   commercialRecommendation:
     "Until soft-nav UTM preservation merges, send paid traffic to /pricing, /services, or / with UTMs, then deep-link into /washington without relying on directory-landing UTM attribution. Continue aggregate claim/registration ledger counts under rule 6B.",
 };

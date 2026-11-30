@@ -129,7 +129,7 @@ export default function WashingtonCountiesClient({
               <td style={{ padding: 11, borderBottom: `1px solid ${border}` }}>{fmt(Number(r.known_licensed_beds))}</td>
               <td style={{ padding: 11, borderBottom: `1px solid ${border}` }}>{fmt(Number(r.homes_with_capacity))}</td>
               <td style={{ padding: 11, borderBottom: `1px solid ${border}` }}>{fmt(Number(r.cities_represented))}</td>
-              <td style={{ padding: 11, borderBottom: `1px solid ${border}` }}><Link href={`/washington?county=${encodeURIComponent(r.county_name)}`} style={{ color: green, fontWeight: 700 }}>{text.directoryLink}</Link></td>
+              <td style={{ padding: 11, borderBottom: `1px solid ${border}` }}><Link href={`/washington?county=${encodeURIComponent(r.county_name)}`} style={{ color: green, fontWeight: 700 }}>{text.directoryLink}</Link>{" · "}<Link href={`/services/reports/county?county=${encodeURIComponent(r.county_name)}`} style={{ color: green, fontWeight: 700 }}>{locale === "es" ? "Informe" : "Report"}</Link></td>
             </tr>)}</tbody>
           </table></div>
         </section>

@@ -72,3 +72,29 @@ export function redactAnalyticsPageUrl(rawUrl: string): string {
     return "https://www.nationalcarehomefinder.com/";
   }
 }
+
+/**
+ * Keep allowlisted campaign UTMs when client code rewrites the path/search
+ * (e.g. Washington directory soft-nav). Drops nothing from the path itself.
+ */
+export function preserveCampaignParamsInPath(
+  pathAndSearch: string,
+  currentSearch: string,
+): string {
+  try {
+    const url = new URL(pathAndSearch, "https://www.nationalcarehomefinder.com");
+    const current = new URLSearchParams(
+      currentSearch.startsWith("?") ? currentSearch.slice(1) : currentSearch,
+    );
+    for (const key of ANALYTICS_ALLOWED_UTM_KEYS) {
+      const value = current.get(key);
+      if (value && value.length <= 120 && !url.searchParams.has(key)) {
+        url.searchParams.set(key, value);
+      }
+    }
+    const query = url.searchParams.toString();
+    return `${url.pathname}${query ? `?${query}` : ""}`;
+  } catch {
+    return pathAndSearch;
+  }
+}

@@ -81,6 +81,16 @@ export const WASHINGTON_PUBLIC_PAGES: readonly PublicPage[] = [
     title: "Washington commercial early access",
     description: "Voluntary early-access interest registration for Washington AFH owner and aspiring-owner commercial services. No payment required.",
   },
+  {
+    path: "/services/reports/city",
+    title: "Washington city market intelligence report",
+    description: "Verified Washington city AFH counts and recorded licensed beds from directory aggregates. Occupancy and private-pay figures are not included.",
+  },
+  {
+    path: "/services/reports/county",
+    title: "Washington county market analysis",
+    description: "Verified Washington county AFH supply indicators from directory aggregates. Occupancy and profitability figures are not included.",
+  },
 ];
 
 /**

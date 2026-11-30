@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CommercialShell, commercialColors as C } from "../../components/commercial-shell";
 import { useLanguage, usePageTitle } from "../../components/language";
 import { trackCommercialConversion } from "../../lib/commercial-conversion";
@@ -20,6 +20,7 @@ export default function EarlyAccessPage() {
   const { locale } = useLanguage();
   const es = locale === "es";
   usePageTitle(es ? "Acceso anticipado comercial — Washington" : "Commercial early access — Washington");
+  const openedAtMs = useRef(Date.now());
 
   const initialInterest = useMemo(() => {
     if (typeof window === "undefined") return "undecided" as Interest;
@@ -32,29 +33,58 @@ export default function EarlyAccessPage() {
   }, []);
 
   const [interest, setInterest] = useState<Interest>("undecided");
+  const [contact, setContact] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [ready, setReady] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [receipt, setReceipt] = useState<{ id: string; interest: string; createdAt: string } | null>(null);
 
   useEffect(() => {
     setInterest(initialInterest);
     setReady(true);
+    openedAtMs.current = Date.now();
   }, [initialInterest]);
 
-  function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    trackCommercialConversion("commercial_early_access_interest", {
-      interest,
-      path: "/early-access",
-    });
+    setSubmitting(true);
+    setError("");
     try {
-      window.sessionStorage.setItem(
-        "nchf-commercial-early-access",
-        JSON.stringify({ interest, at: new Date().toISOString(), charged: false }),
-      );
+      const response = await fetch("/api/commercial/early-access", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          interest,
+          contact: contact.trim() || undefined,
+          path: "/early-access",
+          honeypot,
+          openedAtMs: openedAtMs.current,
+        }),
+      });
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+        registration?: { id: string; interest: string; createdAt: string; stored?: boolean };
+      };
+      if (!response.ok || !payload.ok || !payload.registration?.id) {
+        setError(payload.error || "save-failed");
+        setSubmitting(false);
+        return;
+      }
+      trackCommercialConversion("commercial_early_access_interest", {
+        interest,
+        path: "/early-access",
+      });
+      setReceipt({
+        id: payload.registration.id,
+        interest: payload.registration.interest,
+        createdAt: payload.registration.createdAt,
+      });
     } catch {
-      /* ignore quota / private mode */
+      setError("network");
     }
-    setSubmitted(true);
+    setSubmitting(false);
   }
 
   const registerHref =
@@ -69,38 +99,33 @@ export default function EarlyAccessPage() {
       </h1>
       <p style={{ margin: "0 0 20px", maxWidth: 720, color: C.muted, lineHeight: 1.5 }}>
         {es
-          ? "Sin cargo. Indique su interés comercial en Washington y continúe con una cuenta de propietario cuando esté listo. No se activan pagos ni comisiones por referidos."
-          : "No charge. Share your Washington commercial interest and continue to an owner account when ready. Payments and referral fees stay inactive."}
+          ? "Sin cargo. El interés se guarda en el servidor (el correo opcional se almacena solo como hash). Medible por ID de registro."
+          : "No charge. Interest is stored on the server (optional email is stored as a hash only). Measurable by registration ID."}
       </p>
 
       {!ready ? (
         <p role="status">{es ? "Cargando…" : "Loading…"}</p>
-      ) : submitted ? (
+      ) : receipt ? (
         <div role="status" style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20 }}>
           <h2 style={{ margin: "0 0 10px", fontSize: 20 }}>
-            {es ? "Interés registrado (sin cargo)" : "Interest recorded (no charge)"}
+            {es ? "Registro guardado (sin cargo)" : "Registration stored (no charge)"}
           </h2>
+          <p style={{ margin: "0 0 8px" }}>
+            <strong>{es ? "ID de registro:" : "Registration ID:"}</strong> <code>{receipt.id}</code>
+          </p>
           <p style={{ margin: "0 0 16px", color: C.muted }}>
-            {es
-              ? "Guardamos solo la categoría de interés en esta sesión para continuar el registro. Cree su cuenta para reclamar o explorar recursos."
-              : "We stored only the interest category in this session so you can continue registration. Create your account to claim or explore resources."}
+            {es ? "Interés:" : "Interest:"} {receipt.interest} · {new Date(receipt.createdAt).toLocaleString()}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
             <Link href={registerHref} style={primaryCta}>
               {es ? "Continuar al registro" : "Continue to registration"}
             </Link>
+            <Link href="/services/reports/city" style={secondaryCta}>
+              {es ? "Informes de ciudad" : "City reports"}
+            </Link>
             <Link href="/pricing" style={secondaryCta}>
               {es ? "Ver precios" : "View pricing"}
             </Link>
-            {interest === "aspiring" ? (
-              <Link href="/services/aspiring" style={secondaryCta}>
-                {es ? "Recursos para aspirantes" : "Aspiring resources"}
-              </Link>
-            ) : (
-              <Link href="/services" style={secondaryCta}>
-                {es ? "Servicios para propietarios" : "Owner services"}
-              </Link>
-            )}
           </div>
         </div>
       ) : (
@@ -125,8 +150,39 @@ export default function EarlyAccessPage() {
               ))}
             </div>
           </fieldset>
-          <button type="submit" style={{ ...primaryCta, border: 0, cursor: "pointer", marginTop: 18 }}>
-            {es ? "Registrar interés (gratis)" : "Record interest (free)"}
+          <label htmlFor="early-access-contact" style={{ display: "block", marginTop: 16, fontWeight: 700 }}>
+            {es ? "Correo opcional (solo hash en servidor)" : "Optional email (hashed on server only)"}
+          </label>
+          <input
+            id="early-access-contact"
+            type="email"
+            autoComplete="email"
+            value={contact}
+            onChange={(e) => setContact(e.target.value)}
+            style={{ width: "100%", boxSizing: "border-box", marginTop: 8, padding: 12, borderRadius: 8, border: `1px solid ${C.border}` }}
+          />
+          <input
+            aria-hidden="true"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            style={{ position: "absolute", left: -10000, opacity: 0, height: 0, width: 0 }}
+          />
+          {error ? (
+            <p role="alert" style={{ color: "#a32222", marginTop: 12 }}>
+              {es ? "No se pudo guardar. Revise e inténtelo de nuevo." : "Could not save. Check your input and try again."}
+              {error !== "save-failed" ? ` (${error})` : ""}
+            </p>
+          ) : null}
+          <button type="submit" disabled={submitting} style={{ ...primaryCta, border: 0, cursor: "pointer", marginTop: 18 }}>
+            {submitting
+              ? es
+                ? "Guardando…"
+                : "Saving…"
+              : es
+                ? "Registrar interés (gratis)"
+                : "Record interest (free)"}
           </button>
         </form>
       )}

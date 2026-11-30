@@ -26,7 +26,7 @@ export default function PricingPage() {
     trackCommercialConversion("commercial_pricing_view", { path: "/pricing" });
   }, []);
 
-  function selectPlan(planId: OwnerPlanId) {
+  async function selectPlan(planId: OwnerPlanId) {
     trackCommercialConversion("commercial_plan_select", { plan: planId, path: "/pricing" });
     const plan = OWNER_PLANS.find((item) => item.id === planId);
     if (!plan || plan.priceCents === 0) {
@@ -40,11 +40,17 @@ export default function PricingPage() {
         amountCents: plan.priceCents,
         interval: plan.interval,
       });
+      const checkout = await fetch("/api/commercial/stripe/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sku: `owner-${plan.id}` }),
+      });
+      const checkoutPayload = (await checkout.json()) as { ok?: boolean; session?: { id: string; url: string }; note?: string };
       trackCommercialConversion("commercial_checkout_blocked_prod", { plan: planId });
       setNotice(
         es
-          ? `${intent.message} (${formatUsdCents(intent.amountCents)}${intent.interval === "month" ? "/mes" : ""}). Stripe test-mode preparado; cargos en producción desactivados.`
-          : `${intent.message} (${formatUsdCents(intent.amountCents)}${intent.interval === "month" ? "/mo" : ""}). Stripe test-mode prepared; production charges disabled.`,
+          ? `${intent.message} Sesión test ${checkoutPayload.session?.id ?? "n/a"} — sin cargo.`
+          : `${intent.message} Test session ${checkoutPayload.session?.id ?? "n/a"} — no charge.`,
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Checkout unavailable.");

@@ -6,6 +6,7 @@ import { CommercialShell, commercialColors as C } from "../../components/commerc
 import { useLanguage, usePageTitle } from "../../components/language";
 import { OWNER_PLANS, formatUsdCents } from "../../lib/commercial-catalog";
 import { trackCommercialConversion } from "../../lib/commercial-conversion";
+import { featuresByAvailability } from "../../lib/commercial-feature-availability";
 
 export default function OwnerServicesPage() {
   const { locale } = useLanguage();
@@ -45,6 +46,25 @@ export default function OwnerServicesPage() {
           {es ? "Comparar planes" : "Compare plans"}
         </Link>
       </div>
+
+      <section aria-labelledby="available-heading" style={{ marginBottom: 28 }}>
+        <h2 id="available-heading" style={{ margin: "0 0 12px", fontSize: 22 }}>
+          {es ? "Disponible ahora" : "Available now"}
+        </h2>
+        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5 }}>
+          {featuresByAvailability("available").map((row) => (
+            <li key={row.id}>{row[locale]}</li>
+          ))}
+        </ul>
+        <h2 style={{ margin: "20px 0 12px", fontSize: 22 }}>
+          {es ? "Próximamente (premium)" : "Upcoming premium features"}
+        </h2>
+        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5, color: C.muted }}>
+          {featuresByAvailability("upcoming").map((row) => (
+            <li key={row.id}>{row[locale]}</li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="owner-plans-heading">
         <h2 id="owner-plans-heading" style={{ margin: "0 0 16px", fontSize: 22 }}>

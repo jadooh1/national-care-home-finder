@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   measurementIdReady,
+  preserveCampaignParamsInPath,
   redactAnalyticsPageUrl,
 } from "../../../lib/analytics.ts";
 
@@ -47,6 +48,25 @@ test("redactAnalyticsPageUrl keeps UTMs and drops sensitive query keys", () => {
   assert.equal(
     redactAnalyticsPageUrl("/washington"),
     "https://www.nationalcarehomefinder.com/washington",
+  );
+});
+
+test("preserveCampaignParamsInPath keeps allowlisted UTMs across soft-nav rewrites", () => {
+  assert.equal(
+    preserveCampaignParamsInPath(
+      "/washington?city=Seattle&page=2",
+      "?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&email=a@b.c",
+    ),
+    "/washington?city=Seattle&page=2&utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026",
+  );
+  assert.equal(
+    preserveCampaignParamsInPath("/washington/map?zip=99208", "?utm_source=google&token=secret"),
+    "/washington/map?zip=99208&utm_source=google",
+  );
+  // Existing path UTM wins; missing allowlisted keys are filled from current search.
+  assert.equal(
+    preserveCampaignParamsInPath("/washington?utm_source=meta", "?utm_source=google&utm_medium=paid"),
+    "/washington?utm_source=meta&utm_medium=paid",
   );
 });
 

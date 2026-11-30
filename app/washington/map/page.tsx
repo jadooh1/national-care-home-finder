@@ -8,6 +8,7 @@ import type * as Leaflet from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { supabase } from "../../../lib/supabase";
 import { copy } from "../../../lib/copy/washington-detail";
+import { preserveCampaignParamsInPath } from "../../../lib/analytics";
 import { DENSITY_BANDS, WASHINGTON_MAP_DEFAULT_ZIP, densityColor, facilityProfilePath, invalidZipMessage, mapResultSummary, mappedCapacityNote, washingtonLocationMatches, washingtonMapPostalOrFilter, washingtonZipFromSearch, washingtonZipSearchPath } from "../../../lib/family-journey";
 import { washingtonDisclosureUrl } from "../../../lib/state-directory";
 import { localizedInvalidZip, localizedMapSummary, type Locale } from "../../../lib/locale";
@@ -105,8 +106,9 @@ export default function WashingtonMarketMapPage() {
 
   useEffect(() => {
     if (!zip) return;
-    const next = washingtonZipSearchPath("/washington/map", zip);
-    if (!next) return;
+    const path = washingtonZipSearchPath("/washington/map", zip);
+    if (!path) return;
+    const next = preserveCampaignParamsInPath(path, window.location.search);
     const current = `${window.location.pathname}${window.location.search}`;
     if (!washingtonLocationMatches(current, next)) window.history.replaceState(null, "", next);
   }, [zip]);
