@@ -71,7 +71,7 @@ export default async function CountyMarketReportPage({
   const report = buildCountyMarketReport(row);
   const competition = analyzeCountyCompetition(row, loaded.rows);
   const fmt = (n: number) => n.toLocaleString("en-US");
-  const pdfHref = `/api/commercial/reports/county/pdf?county=${encodeURIComponent(row.county_name)}`;
+  const pdfHref = `/api/commercial/reports/county/pdf?county=${encodeURIComponent(row.county_name)}&mode=preview`;
   const reportedAt = new Date(report.generatedAt);
 
   return (

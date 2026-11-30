@@ -6,6 +6,8 @@ import {
   listAllEntitlements,
   listRecentCommercialEvents,
 } from "../../../../../lib/commercial-ledger";
+import { LAUNCH_PRODUCTS } from "../../../../../lib/commercial-launch-products";
+import { summarizeCommercialRevenue } from "../../../../../lib/commercial-revenue";
 import { createPublicSupabaseClient } from "../../../../../lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -28,11 +30,20 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
 
+  const entitlements = listAllEntitlements();
   return NextResponse.json({
     ok: true,
     environment: "development",
+    productionChargesEnabled: false,
+    launchProducts: LAUNCH_PRODUCTS.map((item) => ({
+      sku: item.sku,
+      priceCents: item.priceCents,
+      kind: item.kind,
+      name: item.en.name,
+    })),
     earlyAccess: earlyAccessAggregateCounts(),
-    entitlements: listAllEntitlements().map((row) => ({
+    revenue: summarizeCommercialRevenue(entitlements),
+    entitlements: entitlements.map((row) => ({
       id: row.id,
       subjectKey: row.subjectKey,
       sku: row.sku,

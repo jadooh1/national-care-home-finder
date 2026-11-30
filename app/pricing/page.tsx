@@ -13,6 +13,7 @@ import {
   type OwnerPlanId,
 } from "../../lib/commercial-catalog";
 import { trackCommercialConversion } from "../../lib/commercial-conversion";
+import { LAUNCH_PRODUCTS } from "../../lib/commercial-launch-products";
 
 export default function PricingPage() {
   const { locale } = useLanguage();
@@ -107,6 +108,31 @@ export default function PricingPage() {
           ? "Estructura propuesta para propietarios y aspirantes en Washington. Los cargos con tarjeta en producción permanecen desactivados."
           : "Proposed structure for Washington owners and aspiring operators. Production card charges remain disabled."}
       </p>
+
+      <section aria-labelledby="launch-products-heading" style={{ marginBottom: 32, padding: 18, border: `1px solid ${C.border}`, borderRadius: 14, background: C.white }}>
+        <h2 id="launch-products-heading" style={{ margin: "0 0 10px", fontSize: 22 }}>
+          {es ? "Primeros tres productos de lanzamiento" : "First three launch products"}
+        </h2>
+        <p style={{ color: C.muted, marginTop: 0 }}>
+          {es
+            ? "Listos para aceptación comercial en desarrollo. Facturación de producción desactivada."
+            : "Prepared for commercial acceptance on development. Production billing disabled."}
+        </p>
+        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
+          {LAUNCH_PRODUCTS.map((item) => (
+            <li key={item.sku} id={item.sku === "owner-professional" ? "owner-professional" : undefined}>
+              <strong>{item[locale].name}</strong>
+              {" — "}
+              {formatUsdCents(item.priceCents)}
+              {item.interval === "month" ? (es ? "/mes" : "/mo") : ""}
+              {" · "}
+              <Link href={item[locale].href} style={{ color: C.teal, fontWeight: 700 }}>
+                {es ? "Abrir" : "Open"}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="owner-pricing-heading" style={{ marginBottom: 36 }}>
         <h2 id="owner-pricing-heading" style={{ margin: "0 0 14px", fontSize: 22 }}>

@@ -13,13 +13,14 @@ export async function GET(request: Request) {
   const access = resolveReportPdfAccess({
     kind: "county",
     subjectKey: url.searchParams.get("subjectKey"),
+    mode: url.searchParams.get("mode"),
   });
   if (!access.allowed) {
     return NextResponse.json({
       ok: false,
-      error: "purchase-required",
+      error: access.reason ?? "purchase-required",
       sku: access.sku,
-      note: "Production billing remains disabled.",
+      note: "HTML preview stays free. Purchased PDF requires an active entitlement. Production billing remains disabled.",
     }, { status: 402 });
   }
   const loaded = await loadWashingtonCountyMarketSummaries();
@@ -29,6 +30,7 @@ export async function GET(request: Request) {
   recordReportPdfDownload({
     kind: "county",
     entitled: access.entitled,
+    preview: access.preview,
     path: "/api/commercial/reports/county/pdf",
   });
   const pdf = buildCountyMarketReportPdf(row, loaded.rows);
@@ -40,6 +42,7 @@ export async function GET(request: Request) {
       "content-disposition": `attachment; filename="${filename}"`,
       "cache-control": "no-store",
       "x-nchf-report-entitled": access.entitled ? "1" : "0",
+      "x-nchf-report-preview": access.preview ? "1" : "0",
     },
   });
 }

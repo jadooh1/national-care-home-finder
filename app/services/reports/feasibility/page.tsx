@@ -93,7 +93,7 @@ export default async function LocationFeasibilityPage({
       ? ((cityReport.verified.totalAfhs / countyReport.verified.totalAfhs) * 100).toFixed(1)
       : "n/a";
   const reportedAt = new Date(cityReport.generatedAt);
-  const pdfHref = `/api/commercial/reports/feasibility/pdf?city=${encodeURIComponent(cityRow.city_name)}&county=${encodeURIComponent(countyRow.county_name)}`;
+  const pdfHref = `/api/commercial/reports/feasibility/pdf?city=${encodeURIComponent(cityRow.city_name)}&county=${encodeURIComponent(countyRow.county_name)}&mode=preview`;
 
   return (
     <main style={page}>

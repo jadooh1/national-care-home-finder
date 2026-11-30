@@ -73,7 +73,7 @@ export default async function CityMarketReportPage({
   const report = buildCityMarketReport(row);
   const competition = analyzeCityCompetition(row, loaded.rows);
   const fmt = (n: number) => n.toLocaleString("en-US");
-  const pdfHref = `/api/commercial/reports/city/pdf?city=${encodeURIComponent(row.city_name)}&county=${encodeURIComponent(row.county_name)}`;
+  const pdfHref = `/api/commercial/reports/city/pdf?city=${encodeURIComponent(row.city_name)}&county=${encodeURIComponent(row.county_name)}&mode=preview`;
   const reportedAt = new Date(report.generatedAt);
 
   return (

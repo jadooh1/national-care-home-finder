@@ -11,10 +11,14 @@ captureAndStripAuthCallback();
 
 type AnalyticsPayload = {
   ok: boolean;
+  planId?: string;
   aggregates?: {
     profileViews: number;
+    galleryOpens?: number;
+    vacancyClicks?: number;
+    facilitiesWithSignal?: number;
     directoryImpressions: number;
-    mapOpens: number;
+    mapOpens?: number;
     earlyAccessSignals: number;
     windowDays: number;
   };
@@ -80,11 +84,15 @@ export default function OwnerAnalyticsPage() {
             <p style={{ marginTop: 0 }}>{payload?.note}</p>
             <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 12 }}>
               <div><dt>Profile views</dt><dd style={{ fontSize: 28, fontWeight: 800 }}>{a.profileViews}</dd></div>
+              <div><dt>Gallery opens</dt><dd style={{ fontSize: 28, fontWeight: 800 }}>{a.galleryOpens ?? 0}</dd></div>
+              <div><dt>Vacancy clicks</dt><dd style={{ fontSize: 28, fontWeight: 800 }}>{a.vacancyClicks ?? 0}</dd></div>
+              <div><dt>Facilities with signal</dt><dd style={{ fontSize: 28, fontWeight: 800 }}>{a.facilitiesWithSignal ?? 0}</dd></div>
               <div><dt>Directory impressions</dt><dd style={{ fontSize: 28, fontWeight: 800 }}>{a.directoryImpressions}</dd></div>
-              <div><dt>Map opens</dt><dd style={{ fontSize: 28, fontWeight: 800 }}>{a.mapOpens}</dd></div>
               <div><dt>Early-access signals</dt><dd style={{ fontSize: 28, fontWeight: 800 }}>{a.earlyAccessSignals}</dd></div>
             </dl>
-            <p style={{ color: "#536b7c", fontSize: 13 }}>Window: last {a.windowDays} days (development ledger aggregates).</p>
+            <p style={{ color: "#536b7c", fontSize: 13 }}>
+              Plan: {payload?.planId ?? "n/a"} · Window: last {a.windowDays} days · aggregates only
+            </p>
           </section>
         )}
       </div>

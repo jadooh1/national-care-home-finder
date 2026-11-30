@@ -87,10 +87,10 @@ export const COMMERCIAL_FEATURE_ROWS: readonly CommercialFeatureRow[] = [
   },
   {
     id: "facility-performance-analytics",
-    availability: "upcoming",
-    plans: ["premium", "elite"],
-    en: "Facility performance analytics (aggregate only)",
-    es: "Analítica del centro (solo agregados)",
+    availability: "available",
+    plans: ["professional", "premium", "elite"],
+    en: "Owner engagement analytics (aggregate profile/gallery/vacancy signals only)",
+    es: "Analítica de engagement del propietario (solo agregados de perfil/galería/vacantes)",
   },
   {
     id: "sponsored-placement",

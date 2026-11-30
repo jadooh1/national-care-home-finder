@@ -4,6 +4,7 @@ import {
   snapshotFromOptionAPremium,
   type FacilityEntitlementSnapshot,
 } from "../../../../lib/commercial-catalog";
+import { subjectHasSku } from "../../../../lib/commercial-ledger";
 import {
   isOwnerMarketingField,
   listOwnerMarketingForFacility,
@@ -37,6 +38,24 @@ async function snapshotForFacility(facilityId: string, accessToken: string): Pro
       snapshot = candidate;
       break;
     }
+  }
+
+  // Stripe test ledger Professional / higher unlocks marketing fields without Option A row.
+  const subjectKeys = [auth.data.user.id, auth.data.user.email ?? ""].filter(Boolean);
+  if (
+    snapshot.planId === "free" &&
+    subjectKeys.some(
+      (key) =>
+        subjectHasSku(key, "owner-professional") ||
+        subjectHasSku(key, "owner-premium") ||
+        subjectHasSku(key, "owner-elite"),
+    )
+  ) {
+    snapshot = {
+      planId: "professional",
+      status: "active",
+      periodEnd: "2099-01-01T00:00:00.000Z",
+    };
   }
 
   // Preview / non-production acceptance: authenticated owners may exercise Professional

@@ -121,6 +121,11 @@ export default function WashingtonFacilityProfileClient({
       } catch {
         if (!cancelled) setMarketing([]);
       }
+      void fetch("/api/owner/engagement", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ facilityId: home.id, event: "profile_view" }),
+      }).catch(() => undefined);
       setLoading(false);
     }
     void load();
@@ -192,17 +197,39 @@ export default function WashingtonFacilityProfileClient({
                 {marketing.map((item) => (
                   <div key={item.fieldName} style={{ marginTop: 12 }}>
                     {item.fieldName === "vacancy_announcement" ? (
-                      <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void fetch("/api/owner/engagement", {
+                            method: "POST",
+                            headers: { "content-type": "application/json" },
+                            body: JSON.stringify({ facilityId: facility.id, event: "vacancy_click" }),
+                          }).catch(() => undefined);
+                        }}
+                        style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: 0, padding: 0, color: "inherit", cursor: "pointer" }}
+                      >
                         <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>{locale === "es" ? "Anuncio de vacante" : "Vacancy announcement"}</h3>
                         <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.7, margin: 0 }}>{item.value}</p>
                         <p style={{ color: C.muted, fontSize: 13 }}>{locale === "es" ? "Declaración del propietario — no es la capacidad DSHS." : "Owner statement — not DSHS capacity."}</p>
-                      </>
+                      </button>
                     ) : (
                       <>
                         <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>{locale === "es" ? "Galería" : "Photo gallery"}</h3>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
                           {item.value.split(/\n+/).map((url) => url.trim()).filter(Boolean).map((url) => (
-                            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                            <a
+                              key={url}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => {
+                                void fetch("/api/owner/engagement", {
+                                  method: "POST",
+                                  headers: { "content-type": "application/json" },
+                                  body: JSON.stringify({ facilityId: facility.id, event: "gallery_open" }),
+                                }).catch(() => undefined);
+                              }}
+                            >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={url} alt="" style={{ width: "100%", height: 120, objectFit: "cover", borderRadius: 10, border: `1px solid ${C.border}` }} />
                             </a>

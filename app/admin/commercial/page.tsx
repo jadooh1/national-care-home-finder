@@ -11,6 +11,15 @@ captureAndStripAuthCallback();
 
 type Summary = {
   earlyAccess: Record<string, number>;
+  revenue?: {
+    activeSubscriptions: number;
+    activeOneTimePurchases: number;
+    estimatedMrrCents: number;
+    estimatedOneTimeRevenueCents: number;
+    bySku: Array<{ sku: string; activeCount: number; estimatedCents: number; kind: string }>;
+    customers: Array<{ subjectKey: string; activeSkus: string[]; statuses: string[] }>;
+  };
+  launchProducts?: Array<{ sku: string; priceCents: number; kind: string; name: string }>;
   entitlements: Array<{
     id: string;
     subjectKey: string;
@@ -68,6 +77,8 @@ export default function AdminCommercialPage() {
       }
       setSummary({
         earlyAccess: payload.earlyAccess ?? {},
+        revenue: payload.revenue,
+        launchProducts: payload.launchProducts,
         entitlements: payload.entitlements ?? [],
         events: payload.events ?? {},
         recentEvents: payload.recentEvents ?? [],
@@ -89,6 +100,42 @@ export default function AdminCommercialPage() {
         {error && <p role="alert" style={{ color: "#a32222" }}>{error}</p>}
         {summary && (
           <>
+            <section style={panel}>
+              <h2>Launch products (billing disabled)</h2>
+              <ul>
+                {(summary.launchProducts ?? []).map((item) => (
+                  <li key={item.sku}>
+                    <strong>{item.name}</strong> · {item.sku} · ${(item.priceCents / 100).toFixed(2)} · {item.kind}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section style={panel}>
+              <h2>Revenue rollup (test ledger)</h2>
+              {summary.revenue ? (
+                <>
+                  <p>
+                    Active subscriptions: <strong>{summary.revenue.activeSubscriptions}</strong>
+                    {" · "}
+                    One-time purchases: <strong>{summary.revenue.activeOneTimePurchases}</strong>
+                  </p>
+                  <p>
+                    Estimated MRR: <strong>${(summary.revenue.estimatedMrrCents / 100).toFixed(2)}</strong>
+                    {" · "}
+                    Estimated one-time: <strong>${(summary.revenue.estimatedOneTimeRevenueCents / 100).toFixed(2)}</strong>
+                  </p>
+                  <h3 style={{ fontSize: 16 }}>Customers</h3>
+                  {summary.revenue.customers.length === 0 && <p>No customers yet.</p>}
+                  {summary.revenue.customers.map((customer) => (
+                    <p key={customer.subjectKey} style={{ margin: "6px 0", fontSize: 14 }}>
+                      {customer.subjectKey}: {customer.activeSkus.join(", ")}
+                    </p>
+                  ))}
+                </>
+              ) : (
+                <p>No revenue summary.</p>
+              )}
+            </section>
             <section style={panel}>
               <h2>Early-access registrations</h2>
               <ul>
