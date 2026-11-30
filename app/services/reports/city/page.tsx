@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { buildCityMarketReport, findCityMarketRow } from "../../../../lib/market-intelligence-report";
-import { loadWashingtonCityMarketSummaries } from "../../../../lib/washington-public-roster";
+import {
+  isWashingtonPublicRestConfigured,
+  loadWashingtonCityMarketSummaries,
+} from "../../../../lib/washington-public-roster";
 
 export const dynamic = "force-dynamic";
 
@@ -30,11 +33,16 @@ export default async function CityMarketReportPage({
   }
 
   if (!loaded.ok) {
+    const configMissing = !isWashingtonPublicRestConfigured();
     return (
       <main style={page}>
         <Shell>
           <h1 style={h1}>City market report unavailable</h1>
-          <p role="alert" style={lead}>The Washington city market summary could not be loaded. Try again shortly.</p>
+          <p role="alert" style={lead}>
+            {configMissing
+              ? "This deployment is missing the public Supabase directory credentials (NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY). Enable them for Preview, then redeploy."
+              : "The Washington city market summary could not be loaded. Try again shortly."}
+          </p>
           <Link href="/washington/cities" style={cta}>Back to cities</Link>
         </Shell>
       </main>
