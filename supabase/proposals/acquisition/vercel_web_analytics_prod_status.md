@@ -13,13 +13,15 @@
 | Check | Result |
 |-------|--------|
 | Analytics script (`@vercel/analytics/next` 2.0.1) | Present on production HTML |
-| Pageview intake (`/{dsn}/view` POST) | HTTP **200** |
+| Pageview intake (`/{dsn}/view` POST) | HTTP **200** (home + `/washington`) |
 | Absolute page URL in payload | Fixed in #252 (was 400 with path-only) |
-| Sensitive query strip (`email`, `token`, etc.) | Confirmed via `beforeSend` / `redactAnalyticsPageUrl` |
-| UTM allowlist on `/` | Preserved |
-| UTM allowlist on `/washington` soft-nav | **Gap** — directory `history.replaceState` drops UTMs before ingest |
-| Design 2 / Washington directory | Intact (listings + filters load) |
+| Sensitive query strip (`email`, `token`, etc.) | Confirmed — absent from `view` payloads |
+| UTM allowlist on `/` | Preserved (`utm_source/medium/campaign/content`) |
+| UTM allowlist on `/washington` soft-nav | **Gap** — `history.replaceState` drops UTMs before ingest (payload path-only) |
+| Design 2 / Washington directory | Intact — city filter “Edmonds” → 126 listings; facility cards load |
 | Existing Meta / Google ad campaigns | Unchanged |
+
+Browser evidence: `/opt/cursor/artifacts/verify-home-view-payload.png`, `verify-washington-view-payload.png`, `verify-washington-city-filter.png`.
 
 ## Daily December commercial reports
 
