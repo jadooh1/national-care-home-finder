@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   measurementIdReady,
+  preserveCampaignParamsInPath,
   redactAnalyticsPageUrl,
 } from "../../../lib/analytics.ts";
 
@@ -48,6 +49,40 @@ test("redactAnalyticsPageUrl keeps UTMs and drops sensitive query keys", () => {
     redactAnalyticsPageUrl("/washington"),
     "https://www.nationalcarehomefinder.com/washington",
   );
+});
+
+test("preserveCampaignParamsInPath keeps allowlisted UTMs across soft-nav rewrites", () => {
+  assert.equal(
+    preserveCampaignParamsInPath(
+      "/washington?city=Seattle&page=2",
+      "?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&email=a@b.c",
+    ),
+    "/washington?city=Seattle&page=2&utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026",
+  );
+  assert.equal(
+    preserveCampaignParamsInPath("/washington/map?zip=99208", "?utm_source=google&token=secret"),
+    "/washington/map?zip=99208&utm_source=google",
+  );
+  // Existing path UTM wins; missing allowlisted keys are filled from current search.
+  assert.equal(
+    preserveCampaignParamsInPath("/washington?utm_source=meta", "?utm_source=google&utm_medium=paid"),
+    "/washington?utm_source=meta&utm_medium=paid",
+  );
+  // Header / tool-card nav destinations also preserve campaign params.
+  assert.equal(
+    preserveCampaignParamsInPath("/washington/cities", "?utm_source=smoke&utm_campaign=wa&email=a@b.c"),
+    "/washington/cities?utm_source=smoke&utm_campaign=wa",
+  );
+});
+
+test("Washington public header and directory tool cards preserve campaign UTMs", () => {
+  const header = readFileSync("components/washington-public.tsx", "utf8");
+  assert.match(header, /preserveCampaignParamsInPath/);
+  assert.match(header, /CampaignAwareLink/);
+  const directory = readFileSync("app/washington/washington-directory-client.tsx", "utf8");
+  assert.match(directory, /preserveCampaignParamsInPath/);
+  assert.match(directory, /CampaignAwareLink/);
+  assert.match(directory, /href="\/washington\/cities"/);
 });
 
 test("proposal documents $0 cost gate and no Analytics Plus without approval", () => {

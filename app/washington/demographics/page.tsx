@@ -5,6 +5,7 @@ import Link from "next/link";
 import { WashingtonPublicHeader } from "../../../components/washington-public";
 import { useLanguage, usePageTitle } from "../../../components/language";
 import { supabase } from "../../../lib/supabase";
+import { preserveCampaignParamsInPath } from "../../../lib/analytics";
 import { WASHINGTON_DEMOGRAPHICS_DEFAULT_ZIP, WASHINGTON_MARKET_MAX_PAGES, WASHINGTON_MARKET_PAGE_SIZE, collectWashingtonMarketPages, washingtonDemographicsZipQuery, washingtonLocationMatches, washingtonMarketPageBounds, washingtonZipFromSearch, washingtonZipSearchPath, type WashingtonMarketPage } from "../../../lib/family-journey";
 import { copy } from "../../../lib/copy/washington-detail";
 import type { Locale } from "../../../lib/locale";
@@ -62,8 +63,9 @@ export default function WashingtonDemographicsPage() {
 
   useEffect(() => {
     if (!zip) return;
-    const next = washingtonZipSearchPath("/washington/demographics", zip);
-    if (!next) return;
+    const path = washingtonZipSearchPath("/washington/demographics", zip);
+    if (!path) return;
+    const next = preserveCampaignParamsInPath(path, window.location.search);
     const current = `${window.location.pathname}${window.location.search}`;
     if (!washingtonLocationMatches(current, next)) window.history.replaceState(null, "", next);
   }, [zip]);
