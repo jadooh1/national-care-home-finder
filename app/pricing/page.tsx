@@ -69,7 +69,7 @@ export default function PricingPage() {
       window.location.href = "/services/reports/county";
       return;
     }
-    if (product.id === "location-feasibility") {
+    if (product.id === "location-feasibility-report") {
       window.location.href = "/services/reports/feasibility";
       return;
     }
