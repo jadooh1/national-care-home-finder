@@ -117,4 +117,8 @@ test("webhook signature still required for Stripe test events", () => {
     }),
     true,
   );
+  const webhookRoute = require("node:fs").readFileSync("app/api/commercial/stripe/webhook/route.ts", "utf8");
+  assert.match(webhookRoute, /x-nchf-stripe-test/);
+  assert.match(webhookRoute, /commercialLedgerWritesAllowed/);
+  assert.match(webhookRoute, /invalid-signature/);
 });

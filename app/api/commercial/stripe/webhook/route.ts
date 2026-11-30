@@ -18,7 +18,12 @@ export async function POST(request: Request) {
   const payload = await request.text();
   const signatureHeader = request.headers.get("stripe-signature") ?? "";
   const hasSecret = Boolean(process.env.STRIPE_WEBHOOK_SECRET);
-  const valid = hasSecret ? verifyStripeTestWebhookSignature({ payload, signatureHeader }) : signatureHeader.includes("t=");
+  const explicitDevTest = request.headers.get("x-nchf-stripe-test") === "1";
+  // With a webhook secret: verify HMAC. Without one: only development ledger + explicit test header
+  // (never accept a bare stripe-signature on production hosts / production Supabase).
+  const valid = hasSecret
+    ? verifyStripeTestWebhookSignature({ payload, signatureHeader })
+    : commercialLedgerWritesAllowed() && explicitDevTest && signatureHeader.includes("t=");
   if (!valid) {
     return NextResponse.json({ ok: false, error: "invalid-signature" }, { status: 400 });
   }
