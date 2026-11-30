@@ -8,6 +8,8 @@ import {
 } from "../../../../../lib/commercial-ledger";
 import { LAUNCH_PRODUCTS } from "../../../../../lib/commercial-launch-products";
 import { summarizeCommercialRevenue } from "../../../../../lib/commercial-revenue";
+import { stripeTestCatalogItems } from "../../../../../lib/stripe-test-catalog";
+import { stripeSecretConfigured } from "../../../../../lib/stripe-test-mode";
 import { createPublicSupabaseClient } from "../../../../../lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +37,14 @@ export async function GET(request: Request) {
     ok: true,
     environment: "development",
     productionChargesEnabled: false,
+    stripe: {
+      secretConfigured: stripeSecretConfigured(),
+      webhookSecretConfigured: Boolean(process.env.STRIPE_WEBHOOK_SECRET),
+      priceMapConfigured: Boolean(process.env.STRIPE_TEST_PRICE_MAP_JSON),
+      catalogItemCount: stripeTestCatalogItems().length,
+      webhookUrl: "https://national-care-home-finder-dev.vercel.app/api/commercial/stripe/webhook",
+      liveCharges: false,
+    },
     launchProducts: LAUNCH_PRODUCTS.map((item) => ({
       sku: item.sku,
       priceCents: item.priceCents,

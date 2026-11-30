@@ -111,6 +111,63 @@ export function cancelCommercialSubscription(subscriptionId: string): Commercial
   return row;
 }
 
+export function renewCommercialSubscription(input: {
+  subscriptionId: string;
+  currentPeriodEnd: string;
+}): CommercialEntitlementRecord | null {
+  const row = entitlements().find(
+    (item) => item.stripeSubscriptionId === input.subscriptionId || item.id === input.subscriptionId,
+  );
+  if (!row) return null;
+  row.status = "active";
+  row.currentPeriodEnd = input.currentPeriodEnd;
+  row.updatedAt = new Date().toISOString();
+  return row;
+}
+
+export function refundCommercialEntitlement(input: {
+  subjectKey: string;
+  sku: string;
+}): CommercialEntitlementRecord | null {
+  const row = entitlements().find(
+    (item) => item.subjectKey === input.subjectKey && item.sku === input.sku && item.status === "active",
+  );
+  if (!row) return null;
+  row.status = "refunded";
+  row.updatedAt = new Date().toISOString();
+  return row;
+}
+
+const webhookKey = "__nchfCommercialWebhookIds";
+
+type WebhookGlobal = typeof globalThis & {
+  [webhookKey]?: Set<string>;
+};
+
+function webhookIds(): Set<string> {
+  const g = globalThis as WebhookGlobal;
+  if (!g[webhookKey]) g[webhookKey] = new Set();
+  return g[webhookKey]!;
+}
+
+/** Returns true if this Stripe event id has already been processed. */
+export function isDuplicateStripeWebhookEvent(eventId: string): boolean {
+  const id = eventId.trim();
+  if (!id) return false;
+  return webhookIds().has(id);
+}
+
+export function markStripeWebhookEventProcessed(eventId: string): void {
+  const id = eventId.trim();
+  if (!id) return;
+  const set = webhookIds();
+  set.add(id);
+  if (set.size > 5000) {
+    const first = set.values().next().value;
+    if (first) set.delete(first);
+  }
+}
+
 export function listEntitlementsForSubject(subjectKey: string): CommercialEntitlementRecord[] {
   return entitlements().filter((row) => row.subjectKey === subjectKey);
 }

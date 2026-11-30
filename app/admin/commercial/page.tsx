@@ -11,6 +11,14 @@ captureAndStripAuthCallback();
 
 type Summary = {
   earlyAccess: Record<string, number>;
+  stripe?: {
+    secretConfigured: boolean;
+    webhookSecretConfigured: boolean;
+    priceMapConfigured: boolean;
+    catalogItemCount: number;
+    webhookUrl: string;
+    liveCharges: boolean;
+  };
   revenue?: {
     activeSubscriptions: number;
     activeOneTimePurchases: number;
@@ -77,6 +85,7 @@ export default function AdminCommercialPage() {
       }
       setSummary({
         earlyAccess: payload.earlyAccess ?? {},
+        stripe: payload.stripe,
         revenue: payload.revenue,
         launchProducts: payload.launchProducts,
         entitlements: payload.entitlements ?? [],
@@ -100,6 +109,28 @@ export default function AdminCommercialPage() {
         {error && <p role="alert" style={{ color: "#a32222" }}>{error}</p>}
         {summary && (
           <>
+            <section style={panel}>
+              <h2>Stripe test mode (-dev only)</h2>
+              {summary.stripe ? (
+                <>
+                  <p>
+                    Secret key: <strong>{summary.stripe.secretConfigured ? "configured" : "missing"}</strong>
+                    {" · "}
+                    Webhook secret: <strong>{summary.stripe.webhookSecretConfigured ? "configured" : "missing"}</strong>
+                    {" · "}
+                    Price map: <strong>{summary.stripe.priceMapConfigured ? "configured" : "pending sync"}</strong>
+                  </p>
+                  <p>
+                    Catalog items: <strong>{summary.stripe.catalogItemCount}</strong>
+                    {" · "}
+                    Live charges: <strong>{summary.stripe.liveCharges ? "ON" : "OFF"}</strong>
+                  </p>
+                  <p style={{ fontSize: 13, color: "#536b7c" }}>Webhook: {summary.stripe.webhookUrl}</p>
+                </>
+              ) : (
+                <p>Stripe status unavailable.</p>
+              )}
+            </section>
             <section style={panel}>
               <h2>Launch products (billing disabled)</h2>
               <ul>

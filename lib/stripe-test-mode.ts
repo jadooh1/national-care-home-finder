@@ -10,6 +10,23 @@ import Stripe from "stripe";
 
 const PRODUCTION_CHARGES_ENABLED = false;
 
+function stripeTestPriceIdForSku(sku: string): string | null {
+  const raw = process.env.STRIPE_TEST_PRICE_MAP_JSON ?? "";
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Record<string, string>;
+      const fromMap = parsed?.[sku];
+      if (typeof fromMap === "string" && fromMap.startsWith("price_")) return fromMap;
+    } catch {
+      // ignore malformed map
+    }
+  }
+  const envKey = `STRIPE_PRICE_${sku.replace(/[^a-z0-9]+/gi, "_").toUpperCase()}`;
+  const fromEnv = process.env[envKey];
+  if (typeof fromEnv === "string" && fromEnv.startsWith("price_")) return fromEnv;
+  return null;
+}
+
 export type StripeTestCheckoutSession = {
   id: string;
   mode: "subscription" | "payment";
@@ -50,23 +67,28 @@ export async function createStripeTestCheckoutSession(input: {
   }
   const client = stripeClient();
   if (client) {
+    const priceId = stripeTestPriceIdForSku(input.sku);
+    const lineItems = priceId
+      ? [{ quantity: 1, price: priceId }]
+      : [
+          {
+            quantity: 1,
+            price_data: {
+              currency: "usd" as const,
+              unit_amount: input.priceCents,
+              product_data: { name: input.sku },
+              ...(input.interval === "month" ? { recurring: { interval: "month" as const } } : {}),
+            },
+          },
+        ];
     const session = await client.checkout.sessions.create({
       mode: input.interval === "month" ? "subscription" : "payment",
       success_url: input.successUrl,
       cancel_url: input.cancelUrl,
       customer_email: input.customerEmail,
-      line_items: [
-        {
-          quantity: 1,
-          price_data: {
-            currency: "usd",
-            unit_amount: input.priceCents,
-            product_data: { name: input.sku },
-            ...(input.interval === "month" ? { recurring: { interval: "month" } } : {}),
-          },
-        },
-      ],
+      line_items: lineItems,
       metadata: { sku: input.sku, nchf_test: "1" },
+      payment_method_types: ["card"],
     });
     return {
       id: session.id,

@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { PRODUCTION_CHARGES_ENABLED } from "../../../../../lib/commercial-catalog";
 import {
+  cancelCommercialSubscription,
   commercialLedgerWritesAllowed,
   grantCommercialEntitlement,
+  isDuplicateStripeWebhookEvent,
+  markStripeWebhookEventProcessed,
   recordCommercialEvent,
-  cancelCommercialSubscription,
+  refundCommercialEntitlement,
+  renewCommercialSubscription,
 } from "../../../../../lib/commercial-ledger";
 import { issuePaidReportDownloadToken } from "../../../../../lib/commercial-report-access";
 import { verifyStripeTestWebhookSignature } from "../../../../../lib/stripe-test-mode";
@@ -19,8 +23,7 @@ export async function POST(request: Request) {
   const signatureHeader = request.headers.get("stripe-signature") ?? "";
   const hasSecret = Boolean(process.env.STRIPE_WEBHOOK_SECRET);
   const explicitDevTest = request.headers.get("x-nchf-stripe-test") === "1";
-  // With a webhook secret: verify HMAC. Without one: only development ledger + explicit test header
-  // (never accept a bare stripe-signature on production hosts / production Supabase).
+  // With a webhook secret: verify HMAC. Without one: only development ledger + explicit test header.
   const valid = hasSecret
     ? verifyStripeTestWebhookSignature({ payload, signatureHeader })
     : commercialLedgerWritesAllowed() && explicitDevTest && signatureHeader.includes("t=");
@@ -38,17 +41,35 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "invalid-json" }, { status: 400 });
   }
 
+  const eventId = typeof event.id === "string" ? event.id : "";
+  if (eventId && isDuplicateStripeWebhookEvent(eventId)) {
+    return NextResponse.json({
+      ok: true,
+      received: true,
+      duplicate: true,
+      type: event.type ?? "unknown",
+      id: eventId,
+      testMode: true,
+      note: "Duplicate webhook ignored — entitlement unchanged.",
+    });
+  }
+
   const object = event.data?.object ?? {};
-  const sku = typeof object.metadata === "object" && object.metadata && "sku" in object.metadata
-    ? String((object.metadata as { sku?: string }).sku ?? "")
-    : typeof object.metadata === "string"
-      ? ""
-      : "";
+  const metadata = typeof object.metadata === "object" && object.metadata ? (object.metadata as Record<string, unknown>) : {};
+  const sku = typeof metadata.sku === "string" ? metadata.sku : "";
   const customer = typeof object.customer === "string" ? object.customer : "stripe-customer";
   const sessionId = typeof object.id === "string" ? object.id : null;
+  const subscriptionId =
+    typeof object.subscription === "string"
+      ? object.subscription
+      : typeof object.id === "string" && String(object.object ?? "") === "subscription"
+        ? object.id
+        : sessionId;
 
   let downloadToken: string | null = null;
   let entitlementGranted = false;
+  let entitlementRevoked = false;
+  let renewed = false;
 
   if (commercialLedgerWritesAllowed()) {
     if (event.type === "checkout.session.completed" && sku) {
@@ -59,6 +80,7 @@ export async function POST(request: Request) {
         kind: mode,
         source: "stripe-test",
         stripeSessionId: sessionId,
+        stripeSubscriptionId: typeof object.subscription === "string" ? object.subscription : null,
         currentPeriodEnd: mode === "subscription" ? "2099-01-01T00:00:00.000Z" : null,
       });
       entitlementGranted = true;
@@ -67,29 +89,65 @@ export async function POST(request: Request) {
       }
       recordCommercialEvent("commercial_webhook_checkout_completed", { sku, path: "/api/commercial/stripe/webhook" });
     }
-    if (event.type === "customer.subscription.deleted" && sessionId) {
-      cancelCommercialSubscription(sessionId);
+
+    if (event.type === "invoice.paid" && subscriptionId) {
+      const periodEnd =
+        typeof object.period_end === "number"
+          ? new Date(object.period_end * 1000).toISOString()
+          : new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
+      const row = renewCommercialSubscription({ subscriptionId, currentPeriodEnd: periodEnd });
+      renewed = Boolean(row);
+      if (row) {
+        recordCommercialEvent("commercial_subscription_renewed", {
+          sku: row.sku,
+          path: "/api/commercial/stripe/webhook",
+        });
+      }
+    }
+
+    if (event.type === "customer.subscription.deleted" && subscriptionId) {
+      cancelCommercialSubscription(subscriptionId);
+      entitlementRevoked = true;
       recordCommercialEvent("commercial_webhook_subscription_canceled", {
         sku: sku || "unknown",
         path: "/api/commercial/stripe/webhook",
       });
     }
-    if (event.type === "checkout.session.expired" || event.type === "payment_intent.payment_failed") {
+
+    if (event.type === "charge.refunded" && sku) {
+      refundCommercialEntitlement({ subjectKey: customer, sku });
+      entitlementRevoked = true;
+      recordCommercialEvent("commercial_purchase_refunded", {
+        sku,
+        path: "/api/commercial/stripe/webhook",
+      });
+    }
+
+    if (
+      event.type === "checkout.session.expired" ||
+      event.type === "payment_intent.payment_failed" ||
+      event.type === "invoice.payment_failed"
+    ) {
       recordCommercialEvent("commercial_webhook_payment_failed", {
         sku: sku || "unknown",
         path: "/api/commercial/stripe/webhook",
       });
     }
+
+    if (eventId) markStripeWebhookEventProcessed(eventId);
   }
 
   return NextResponse.json({
     ok: true,
     received: true,
+    duplicate: false,
     type: event.type ?? "unknown",
-    id: event.id ?? null,
+    id: eventId || null,
     testMode: true,
     ledgerUpdated: commercialLedgerWritesAllowed(),
     entitlementGranted,
+    entitlementRevoked,
+    renewed,
     downloadToken,
     note: "Webhook entitlements are separate from development preview PDFs. Preview is not a purchase.",
   });
