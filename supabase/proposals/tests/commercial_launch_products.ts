@@ -7,7 +7,7 @@ import {
   grantCommercialEntitlement,
   subjectHasSku,
 } from "../../../lib/commercial-ledger.ts";
-import { resolveReportPdfAccess } from "../../../lib/commercial-report-access.ts";
+import { issuePaidReportDownloadToken, resolveReportPdfAccess } from "../../../lib/commercial-report-access.ts";
 import { summarizeCommercialRevenue } from "../../../lib/commercial-revenue.ts";
 import { ownerEngagementAggregates, recordOwnerEngagement } from "../../../lib/owner-engagement.ts";
 
@@ -26,10 +26,11 @@ test("three launch products are priced and catalog-aligned with billing off", ()
   );
 });
 
-test("purchased city/county PDFs require entitlement; preview allowed on development ledger host", () => {
+test("purchased city/county PDFs require entitlement plus signed token; subjectKey alone fails", () => {
   const subject = `launch-buyer-${Date.now()}`;
   const purchased = resolveReportPdfAccess({ kind: "city", subjectKey: subject, mode: "purchased" });
   assert.equal(purchased.allowed, false);
+  assert.equal(purchased.reason, "purchase-token-required");
   grantCommercialEntitlement({
     subjectKey: subject,
     sku: "aspiring-city-market-report",
@@ -37,9 +38,12 @@ test("purchased city/county PDFs require entitlement; preview allowed on develop
     source: "ledger-mock",
   });
   assert.equal(subjectHasSku(subject, "aspiring-city-market-report"), true);
-  const entitled = resolveReportPdfAccess({ kind: "city", subjectKey: subject, mode: "purchased" });
+  const token = issuePaidReportDownloadToken({ subjectKey: subject, sku: "aspiring-city-market-report" });
+  const entitled = resolveReportPdfAccess({ kind: "city", mode: "purchased", token });
   assert.equal(entitled.allowed, true);
   assert.equal(entitled.entitled, true);
+  assert.equal(entitled.purchased, true);
+  assert.equal(entitled.preview, false);
   const countyPurchased = resolveReportPdfAccess({ kind: "county", subjectKey: "nobody", mode: "purchased" });
   assert.equal(countyPurchased.allowed, false);
 });

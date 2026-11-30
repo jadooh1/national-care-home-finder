@@ -6,18 +6,23 @@ import { REPORT_SKU, type ReportProductKind } from "../lib/commercial-report-sku
 /**
  * Development test-mode purchase CTA for sellable report PDFs.
  * Uses Stripe mock checkout (or sk_test when configured). Production charges stay off.
+ * Preview PDF downloads are never treated as purchases.
  */
 export function ReportPurchaseCta({
   kind,
   subjectKey = "report-buyer-dev",
+  pdfBaseHref,
 }: {
   kind: ReportProductKind;
   subjectKey?: string;
+  /** Base PDF path without mode/token, e.g. /api/commercial/reports/city/pdf?city=Seattle&county=King */
+  pdfBaseHref?: string;
 }) {
   const sku = REPORT_SKU[kind];
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [paidHref, setPaidHref] = useState("");
 
   return (
     <div style={{ marginTop: 12 }}>
@@ -29,6 +34,7 @@ export function ReportPurchaseCta({
             setBusy(true);
             setError("");
             setNotice("");
+            setPaidHref("");
             try {
               const response = await fetch("/api/commercial/stripe/checkout", {
                 method: "POST",
@@ -39,16 +45,23 @@ export function ReportPurchaseCta({
                 ok?: boolean;
                 error?: string;
                 note?: string;
-                session?: { provider?: string };
+                purchaseRecorded?: boolean;
+                downloadToken?: string | null;
+                session?: { provider?: string; url?: string };
               };
               if (!response.ok || !payload.ok) {
                 setError(payload.error || "checkout-failed");
+              } else if (payload.session?.provider === "stripe-api" && payload.session.url) {
+                setNotice("Stripe test Checkout opened. Production charges remain disabled. Complete payment in Stripe test mode to receive entitlement.");
+                window.location.href = payload.session.url;
+              } else if (payload.purchaseRecorded && payload.downloadToken && pdfBaseHref) {
+                const href = `${pdfBaseHref}${pdfBaseHref.includes("?") ? "&" : "?"}mode=purchased&token=${encodeURIComponent(payload.downloadToken)}`;
+                setPaidHref(href);
+                setNotice("Test-mode purchase recorded with entitlement. Use the paid download link below — preview PDFs are not purchases.");
+              } else if (payload.purchaseRecorded) {
+                setNotice("Test-mode purchase recorded with entitlement. Production charges remain disabled.");
               } else {
-                setNotice(
-                  payload.session?.provider === "stripe-api"
-                    ? "Stripe test Checkout session created. Production charges remain disabled."
-                    : "Test-mode purchase recorded. Download the PDF again with your subject key if needed.",
-                );
+                setNotice(payload.note || "Checkout prepared.");
               }
             } catch {
               setError("checkout-unavailable");
@@ -70,9 +83,16 @@ export function ReportPurchaseCta({
         {busy ? "Processing test purchase…" : "Record test-mode purchase"}
       </button>
       {notice ? <p role="status" style={{ color: "#176b53", marginTop: 8 }}>{notice}</p> : null}
+      {paidHref ? (
+        <p style={{ marginTop: 8 }}>
+          <a href={paidHref} style={{ color: "#123c59", fontWeight: 800 }}>
+            Download paid PDF (entitlement + token)
+          </a>
+        </p>
+      ) : null}
       {error ? <p role="alert" style={{ color: "#a32222", marginTop: 8 }}>{error}</p> : null}
       <p style={{ color: "#536b7c", fontSize: 13, marginTop: 8 }}>
-        SKU <code>{sku}</code> · production billing disabled · Stripe mock unless <code>sk_test_</code> secret is set
+        SKU <code>{sku}</code> · production billing disabled · preview PDF ≠ purchase · Stripe mock unless <code>sk_test_</code> secret is set
       </p>
     </div>
   );

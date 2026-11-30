@@ -44,14 +44,27 @@ export default function PricingPage() {
       const checkout = await fetch("/api/commercial/stripe/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sku: `owner-${plan.id}` }),
+        body: JSON.stringify({
+          sku: `owner-${plan.id}`,
+          subjectKey: `owner-${plan.id}-test`,
+          simulate: "success",
+        }),
       });
-      const checkoutPayload = (await checkout.json()) as { ok?: boolean; session?: { id: string; url: string }; note?: string };
+      const checkoutPayload = (await checkout.json()) as {
+        ok?: boolean;
+        purchaseRecorded?: boolean;
+        session?: { id: string; url: string; provider?: string };
+        note?: string;
+      };
       trackCommercialConversion("commercial_checkout_blocked_prod", { plan: planId });
+      if (checkoutPayload.session?.provider === "stripe-api" && checkoutPayload.session.url) {
+        window.location.href = checkoutPayload.session.url;
+        return;
+      }
       setNotice(
         es
-          ? `${intent.message} Sesión test ${checkoutPayload.session?.id ?? "n/a"} — sin cargo.`
-          : `${intent.message} Test session ${checkoutPayload.session?.id ?? "n/a"} — no charge.`,
+          ? `${intent.message} ${checkoutPayload.purchaseRecorded ? "Suscripción test registrada con entitlement." : "Sesión test"} ${checkoutPayload.session?.id ?? "n/a"} — sin cargo en producción.`
+          : `${intent.message} ${checkoutPayload.purchaseRecorded ? "Test subscription recorded with entitlement." : "Test session"} ${checkoutPayload.session?.id ?? "n/a"} — no production charge.`,
       );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Checkout unavailable.");

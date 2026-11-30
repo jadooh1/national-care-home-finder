@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ASPIRING_PRODUCTS, OWNER_PLANS, PRODUCTION_CHARGES_ENABLED } from "../../../../../lib/commercial-catalog";
 import { commercialLedgerWritesAllowed, grantCommercialEntitlement, recordCommercialEvent } from "../../../../../lib/commercial-ledger";
+import { issuePaidReportDownloadToken } from "../../../../../lib/commercial-report-access";
 import { createStripeTestCheckoutSession, stripeSecretConfigured } from "../../../../../lib/stripe-test-mode";
 
 export const dynamic = "force-dynamic";
@@ -34,9 +35,12 @@ export async function POST(request: Request) {
     cancelUrl: typeof body.cancelUrl === "string" ? body.cancelUrl : `${origin}/pricing?checkout=cancel`,
   });
 
+  const subjectKey = typeof body.subjectKey === "string" && body.subjectKey ? body.subjectKey : "anonymous-dev";
+  let downloadToken: string | null = null;
+  let purchaseRecorded = false;
+
   // Mock path: optional simulate success/failed for lifecycle tests without live Stripe keys.
   if (session.provider === "mock" && body.simulate && commercialLedgerWritesAllowed()) {
-    const subjectKey = typeof body.subjectKey === "string" && body.subjectKey ? body.subjectKey : "anonymous-dev";
     if (body.simulate === "success") {
       grantCommercialEntitlement({
         subjectKey,
@@ -47,14 +51,19 @@ export async function POST(request: Request) {
         currentPeriodEnd: item.kind === "subscription" ? "2099-01-01T00:00:00.000Z" : null,
       });
       recordCommercialEvent("commercial_checkout_success", { sku: item.sku, path: "/pricing" });
+      purchaseRecorded = true;
+      if (item.sku.startsWith("aspiring-")) {
+        downloadToken = issuePaidReportDownloadToken({ subjectKey, sku: item.sku });
+      }
     } else {
       recordCommercialEvent("commercial_checkout_failed", { sku: item.sku, path: "/pricing" });
       return NextResponse.json({
         ok: false,
         outcome: "failed",
         session,
+        purchaseRecorded: false,
         stripeSecretConfigured: stripeSecretConfigured(),
-        note: "Simulated failed test-mode payment. No charge.",
+        note: "Simulated failed test-mode payment. No charge. Preview PDF downloads are not purchases.",
       }, { status: 402 });
     }
   } else if (commercialLedgerWritesAllowed()) {
@@ -64,10 +73,15 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: true,
     session,
+    subjectKey,
+    purchaseRecorded,
+    downloadToken,
     stripeSecretConfigured: stripeSecretConfigured(),
     note:
       session.provider === "stripe-api"
-        ? "Stripe test Checkout Session created (sk_test). Production charges remain disabled."
-        : "Mock test-mode session prepared. Set STRIPE_SECRET_KEY=sk_test_… for live Stripe test Checkout.",
+        ? "Stripe test Checkout Session created (sk_test). Production charges remain disabled. Paid PDF access requires webhook entitlement + download token."
+        : purchaseRecorded
+          ? "Mock test purchase recorded with entitlement. Use downloadToken for mode=purchased PDF. Preview is not a purchase."
+          : "Mock test-mode session prepared. Set STRIPE_SECRET_KEY=sk_test_… for live Stripe test Checkout.",
   });
 }

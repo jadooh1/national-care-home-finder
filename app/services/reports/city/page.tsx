@@ -73,7 +73,8 @@ export default async function CityMarketReportPage({
   const report = buildCityMarketReport(row);
   const competition = analyzeCityCompetition(row, loaded.rows);
   const fmt = (n: number) => n.toLocaleString("en-US");
-  const pdfHref = `/api/commercial/reports/city/pdf?city=${encodeURIComponent(row.city_name)}&county=${encodeURIComponent(row.county_name)}&mode=preview`;
+  const pdfBase = `/api/commercial/reports/city/pdf?city=${encodeURIComponent(row.city_name)}&county=${encodeURIComponent(row.county_name)}`;
+  const pdfHref = `${pdfBase}&mode=preview`;
   const reportedAt = new Date(report.generatedAt);
 
   return (
@@ -125,12 +126,15 @@ export default async function CityMarketReportPage({
         </section>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 18 }}>
-          <a href={pdfHref} style={cta}>Download professional PDF</a>
+          <a href={pdfHref} style={cta}>Development preview PDF</a>
           <Link href={report.directoryHref} style={{ ...cta, background: C.white, color: C.navy, border: `1px solid ${C.border}` }}>Open directory</Link>
           <Link href={`/services/reports/feasibility?city=${encodeURIComponent(row.city_name)}&county=${encodeURIComponent(row.county_name)}`} style={{ ...cta, background: C.white, color: C.navy, border: `1px solid ${C.border}` }}>Feasibility briefing</Link>
           <Link href="/early-access?interest=aspiring" style={{ ...cta, background: C.teal }}>Early access</Link>
         </div>
-        <ReportPurchaseCta kind="city" />
+        <p style={{ color: C.muted, fontSize: 13, marginTop: 8 }}>
+          Preview PDF is development-only and is not a purchase. Paid downloads require a test-mode purchase entitlement and signed token.
+        </p>
+        <ReportPurchaseCta kind="city" pdfBaseHref={pdfBase} />
       </Shell>
     </main>
   );

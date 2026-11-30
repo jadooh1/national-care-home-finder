@@ -93,7 +93,8 @@ export default async function LocationFeasibilityPage({
       ? ((cityReport.verified.totalAfhs / countyReport.verified.totalAfhs) * 100).toFixed(1)
       : "n/a";
   const reportedAt = new Date(cityReport.generatedAt);
-  const pdfHref = `/api/commercial/reports/feasibility/pdf?city=${encodeURIComponent(cityRow.city_name)}&county=${encodeURIComponent(countyRow.county_name)}&mode=preview`;
+  const pdfBase = `/api/commercial/reports/feasibility/pdf?city=${encodeURIComponent(cityRow.city_name)}&county=${encodeURIComponent(countyRow.county_name)}`;
+  const pdfHref = `${pdfBase}&mode=preview`;
 
   return (
     <main style={page}>
@@ -189,7 +190,7 @@ export default async function LocationFeasibilityPage({
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           <a href={pdfHref} style={cta}>
-            Download professional PDF
+            Development preview PDF
           </a>
           <Link href={cityReport.directoryHref} style={secondary}>
             Open directory
@@ -207,7 +208,10 @@ export default async function LocationFeasibilityPage({
         <p style={{ color: C.muted, fontSize: 13, marginTop: 12 }}>
           PDF uses verified directory aggregates only. Production billing stays disabled.
         </p>
-        <ReportPurchaseCta kind="feasibility" />
+        <p style={{ color: C.muted, fontSize: 13, marginTop: 8 }}>
+          Preview PDF is development-only and is not a purchase. Paid downloads require a test-mode purchase entitlement and signed token.
+        </p>
+        <ReportPurchaseCta kind="feasibility" pdfBaseHref={pdfBase} />
       </Shell>
     </main>
   );
