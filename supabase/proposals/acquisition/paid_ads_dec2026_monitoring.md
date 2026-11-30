@@ -34,4 +34,4 @@
 
 ## Organic note
 
-Pinterest Owner/Brand agent timers were released to free monitoring slots; organic Pinterest placements remain in `video/placement_schedule_7day.md` / `publication_log.csv` — republish on schedule when capacity allows, without paid boosts.
+Some organic agent timers (Pinterest Owner/Brand, Facebook Brand) were released to free monitoring slots for Dec 1/4/7 paid reviews. Organic placements remain in `video/placement_schedule_7day.md` / `publication_log.csv` — execute on schedule when capacity allows, without paid boosts.
