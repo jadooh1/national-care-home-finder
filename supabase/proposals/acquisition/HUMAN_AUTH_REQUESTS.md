@@ -1,15 +1,13 @@
 # Human authentication & authorization requests
 
-## Vercel Web Analytics — merge to main (production deploy)
+## Vercel Web Analytics — intake fix PR (blocks collection)
 
-**Plan verified: Hobby — $0.** Dashboard Web Analytics **Enabled**. Analytics Plus **off**.
+**#251 merged** (`2ccfea3`); Hobby Analytics Enabled; Plus off. Production pageviews **400** until URL fix lands.
 
-Agent cannot open/merge the PR (GitHub 403 / main requires PR).
+Create/merge PR from: `cursor/vercel-analytics-url-fix-5a8c` → `main`  
+https://github.com/jadooh1/national-care-home-finder/compare/main...cursor/vercel-analytics-url-fix-5a8c?expand=1  
 
-Please merge: `cursor/vercel-web-analytics-5a8c` → `main`  
-Compare: https://github.com/jadooh1/national-care-home-finder/compare/main...cursor/vercel-web-analytics-5a8c  
-
-After merge, agent verifies production collection.
+Or sign into GitHub in remote Chrome so the agent can click **Create pull request**. After merge + green CI, agent re-verifies live collection.
 
 ## Paid ads
 
