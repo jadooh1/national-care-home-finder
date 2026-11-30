@@ -171,6 +171,10 @@ test("UTM soft-nav fix is on this branch and assessment updated", () => {
   assert.match(analytics, /preserveCampaignParamsInPath/);
   const directory = readFileSync("app/washington/washington-directory-client.tsx", "utf8");
   assert.match(directory, /preserveCampaignParamsInPath/);
+  assert.match(directory, /CampaignAwareLink/);
+  const header = readFileSync("components/washington-public.tsx", "utf8");
+  assert.match(header, /preserveCampaignParamsInPath/);
+  assert.match(header, /CampaignAwareLink/);
   assert.ok(existsSync("app/api/commercial/early-access/route.ts"));
   assert.ok(existsSync("app/api/commercial/entitlements/route.ts"));
   assert.ok(existsSync("app/api/commercial/stripe/checkout/route.ts"));

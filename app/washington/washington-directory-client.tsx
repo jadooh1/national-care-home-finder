@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage, usePageTitle } from "../../components/language";
 import { VisitorFeedback } from "../../components/visitor-feedback";
-import { WashingtonPublicHeader } from "../../components/washington-public";
+import { CampaignAwareLink, WashingtonPublicHeader } from "../../components/washington-public";
 import { WashingtonPrintComparison } from "../../components/washington-print-comparison";
 import { copy } from "../../lib/copy/washington-directory";
 import { supabase } from "../../lib/supabase";
@@ -239,7 +239,7 @@ export default function WashingtonDirectoryClient({
     marginBottom: 24,
   }}
 >
-  <Link href="/washington/map" style={{
+  <CampaignAwareLink href="/washington/map" style={{
     display: "block", background: "#123c59", color: "white",
     padding: 24, borderRadius: 14, textDecoration: "none"
   }}>
@@ -247,8 +247,8 @@ export default function WashingtonDirectoryClient({
     <p style={{ margin: 0, lineHeight: 1.6 }}>
       {t.mapText}
     </p>
-  </Link>
-  <Link href="/washington/demographics" style={{
+  </CampaignAwareLink>
+  <CampaignAwareLink href="/washington/demographics" style={{
     display: "block", background: "#176b53", color: "white",
     padding: 24, borderRadius: 14, textDecoration: "none"
   }}>
@@ -256,9 +256,9 @@ export default function WashingtonDirectoryClient({
     <p style={{ margin: 0, lineHeight: 1.6 }}>
       {t.agingText}
     </p>
-  </Link>
+  </CampaignAwareLink>
 
-<Link
+<CampaignAwareLink
   href="/washington/counties"
   style={{
     display: "block",
@@ -275,9 +275,9 @@ export default function WashingtonDirectoryClient({
   <p style={{ margin: 0, lineHeight: 1.6 }}>
     {t.countiesText}
   </p>
-</Link>
+</CampaignAwareLink>
 
-<Link
+<CampaignAwareLink
   href="/washington/cities"
   style={{
     display: "block",
@@ -294,9 +294,9 @@ export default function WashingtonDirectoryClient({
   <p style={{ margin: 0, lineHeight: 1.6 }}>
     {t.citiesText}
   </p>
-</Link>
+</CampaignAwareLink>
 
-<Link
+<CampaignAwareLink
   href="/washington/opportunity"
   style={{
     display: "block",
@@ -313,7 +313,7 @@ export default function WashingtonDirectoryClient({
   <p style={{ margin: 0, lineHeight: 1.6 }}>
     {t.opportunityText}
   </p>
-</Link>
+</CampaignAwareLink>
 
 </section>
 
