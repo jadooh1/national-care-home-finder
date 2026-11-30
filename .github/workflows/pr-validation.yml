@@ -164,6 +164,9 @@ jobs:
       - name: Check visitor feedback and analytics preparation
         run: node --experimental-strip-types --test supabase/proposals/tests/visitor_feedback_and_analytics.ts
 
+      - name: Check Vercel Web Analytics privacy and UTM preservation
+        run: node --experimental-strip-types --test supabase/proposals/tests/vercel_web_analytics_privacy.ts
+
       - name: Check the state directory preparation
         run: node --experimental-strip-types --test supabase/proposals/tests/state_directory_preparation.ts
 

@@ -188,6 +188,20 @@ test("directory and ZIP searches keep the visible query in the address", () => {
   assert.equal(washingtonLocationMatches("/washington?city=Yakima&county=Yakima", washingtonDirectorySearchPath({ city: "Yakima", county: "Yakima" })), true);
   assert.equal(washingtonLocationMatches("/washington?q=Oak%20Harbor", washingtonDirectorySearchPath({ q: "Oak Harbor" })), true);
   assert.equal(washingtonLocationMatches("/washington?q=Seattle", "/washington"), false);
+  assert.equal(
+    washingtonLocationMatches(
+      "/washington?city=Seattle&utm_source=meta&utm_campaign=wa_dec2026",
+      "/washington?city=Seattle&utm_source=meta&utm_campaign=wa_dec2026",
+    ),
+    true,
+  );
+  assert.equal(
+    washingtonLocationMatches(
+      "/washington?city=Seattle&utm_source=meta",
+      "/washington?city=Seattle",
+    ),
+    true,
+  );
   assert.equal(washingtonZipSearchPath("/washington/map", "99208"), "/washington/map?zip=99208");
   assert.equal(washingtonZipSearchPath("/washington/demographics", " 98038 "), "/washington/demographics?zip=98038");
   assert.equal(washingtonZipSearchPath("/washington/map", "9920"), null);

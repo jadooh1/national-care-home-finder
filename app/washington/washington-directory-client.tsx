@@ -22,6 +22,7 @@ import {
   washingtonVisitChecklistLink,
   type WashingtonDirectoryQuery,
 } from "../../lib/family-journey";
+import { preserveCampaignParamsInPath } from "../../lib/analytics";
 import { WASHINGTON_DSHS_LOCATOR, washingtonDisclosureUrl } from "../../lib/state-directory";
 import { addWashingtonShortlist, readWashingtonShortlist, removeWashingtonShortlist, washingtonShortlistItem, writeWashingtonShortlist, type WashingtonShortlistItem } from "../../lib/washington-shortlist";
 import {
@@ -106,7 +107,10 @@ export default function WashingtonDirectoryClient({
   useEffect(() => {
     if (!filtersReady) return;
     const nextQuery: WashingtonDirectoryQuery = { q: search, city, county, page };
-    const next = washingtonDirectorySearchPath(nextQuery);
+    const next = preserveCampaignParamsInPath(
+      washingtonDirectorySearchPath(nextQuery),
+      window.location.search,
+    );
     const current = `${window.location.pathname}${window.location.search}`;
     if (!washingtonLocationMatches(current, next)) {
       const mode = washingtonDirectoryHistoryMode(queryRef.current, nextQuery);

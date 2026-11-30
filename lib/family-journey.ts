@@ -147,7 +147,13 @@ export function washingtonLocationMatches(currentPathAndSearch: string, nextPath
   const base = "https://example.test";
   const current = new URL(currentPathAndSearch, base);
   const next = new URL(nextPath, base);
-  return current.pathname === next.pathname && current.searchParams.toString() === next.searchParams.toString();
+  if (current.pathname !== next.pathname) return false;
+  // Ignore campaign UTMs so soft-nav can preserve them without thrashing history.
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+    current.searchParams.delete(key);
+    next.searchParams.delete(key);
+  }
+  return current.searchParams.toString() === next.searchParams.toString();
 }
 
 export type WashingtonDirectoryQuery = {
