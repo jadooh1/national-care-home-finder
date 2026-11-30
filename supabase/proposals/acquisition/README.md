@@ -4,7 +4,7 @@
 **Claims baseline:** **0** legitimate production owner claims as of **2026-11-27**.  
 **Social:** Posts A/B1 **queued / suspended** (no auth retries).  
 **Hold:** Owner phases **2–3** until Phase 1 response review.  
-**Unchanged:** production, GA, billing, paid ads, other-state publication.
+**Paid ads (NEW):** Dec 1–30 2026 **$300** approved — see `paid_ads_dec2026_plan.md` / `paid_ads_dec2026_readiness.md` (Meta ad account created; **not activated** — payment + tracking gates). Organic schedules preserved.
 
 ## Human actions only
 

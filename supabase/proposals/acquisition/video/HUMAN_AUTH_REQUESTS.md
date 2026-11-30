@@ -8,11 +8,18 @@ Credentials must **not** be committed to GitHub. Prefer entering passwords via *
 - **Facebook / Meta Business Suite** — Authenticated on existing Page `61596856701172`; Family Reel live; branding applied. Owner/Brand timers set.
 - **Instagram (publish)** — `@nationalcarehomefinder` connected; Family Reel live; Owner/Brand scheduled in Meta Planner. Profile logo/bio/link still need Verify-account login (see below).
 
-## Needed now (unblocks remaining publish)
+## Paid ads Dec 2026 (essential — blocks activation)
 
-1. **Instagram bio only** — Logo and clickable `/washington` link are already on the public profile. Bio is still empty. Log in as `@nationalcarehomefinder` on instagram.com in remote Chrome (or complete Business Suite Verify — do **not** use admin@ autofill or personal Facebook login), paste approved bio, Save. Then tell me and I will re-verify.
-2. **Google / YouTube** — Workspace account exists but **Google eligibility restriction** blocks channel/Shorts; wait for Google to clear or provide an eligible login path.
-3. **LinkedIn** — Complete the “I’m not a robot” CAPTCHA on the password-reset tab in agent Chrome; paste any code emailed to admin@.
-4. **TikTok** — Retry “Send code” to admin@ and paste the 6-digit code; if TikTok says no account, reply **“recreate TikTok”**.
+See also `../paid_ads_dec2026_readiness.md`. Cap **$300** (Meta $180 / Google $90 / TikTok $30). **$0 spent.** Campaigns not live.
 
-Once any blocked platform is authenticated, the next scheduled organic spot for that platform publishes immediately (no boosts/ads).
+1. Meta payment method + phone verify for ad account `1169734869342170`; set spend limit **$180**.
+2. Tracking: reply **6A** (production pixels + GA4) or **6B** (UTMs + claim ledger only).
+3. Google Ads business login + billing ≤ $90.
+4. TikTok Ads auth ≤ $30.
+
+## Needed now (organic)
+
+1. **Instagram bio only** — Logo and `/washington` link live; bio empty until `@nationalcarehomefinder` IG login/Verify (not admin@ autofill).
+2. **YouTube** — Google eligibility restriction.
+3. **LinkedIn** — CAPTCHA / login.
+4. **TikTok organic** — Login/code if organic publish desired (separate from Ads).
