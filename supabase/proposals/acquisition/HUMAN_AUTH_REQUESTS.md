@@ -1,10 +1,16 @@
 # Human authentication & payment requests
 
-## Paid ads Dec 2026
+## Paid ads Dec 2026 — do now
 
-**6B** · Meta **$180** / Google **$120** / TikTok paid **skipped** · **$0 spent**
+**DESKTOP_READY_FOR_PAYMENT_AND_PHONE**
 
-1. **Meta Ads Manager re-login** — Session expired while saving Owner draft. Sign in again on remote Chrome Ads Manager (ad account `1169734869342170`). Do not use a different personal profile if it creates a new Business conflict. Reply when logged in.  
-2. Agent then finishes Owner draft, confirms both campaigns off, opens **payment + phone** for you.  
-3. **Google Ads** — Login + billing for $120 Search (paused).  
-4. **TikTok organic** — When ready (no December paid).
+1. **Meta payment** — remote Chrome Billing tab: Add payment method for ad account `1169734869342170`.  
+2. **Meta phone** — Account overview checklist: Add phone number + SMS.  
+3. After both: tell agent so spend limit **$180** can be set; campaigns stay **OFF** until you approve activation.
+
+**Budgets locked:** Meta Family $120 + Owner $60 · Google $120 · TikTok paid skipped · total $300 · **6B** · **$0 spent**.
+
+## Later
+
+- Google Ads login for $120 Search (paused).  
+- TikTok organic when ready.
