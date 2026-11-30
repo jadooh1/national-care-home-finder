@@ -1,6 +1,6 @@
 placement_id,day,platform,spot,asset,published_at,permalink,verified_disclaimer,verified_link,boost_used,engagement_notes,status
 1,1,facebook,A_family,nchf-family-acquisition.mp4,2026-11-29T19:50:00Z,https://www.facebook.com/reel/2097517297603729,yes,yes,no,"0 views; 0 reactions; 0 comments; 0 shares; AI content label auto-applied by Meta; Page id 61596856701172",PUBLISHED
-2,1,instagram,A_family,nchf-family-acquisition.mp4,2026-11-29T23:58:00Z,https://www.instagram.com/reel/DgWEFN9HkWD/,yes,yes,no,"@nationalcarehomefinder; 0 views/likes/comments/shares/saves at publish; IG-only (FB Page toggled off); public HTTP 200",PUBLISHED
+2,1,instagram,A_family,nchf-family-acquisition.mp4,2026-11-29T23:58:00Z,https://www.instagram.com/reel/DgWEFN9HkWD/,yes,yes,no,"@nationalcarehomefinder; Family live; profile logo+link verified 2026-11-30 (bio still empty — AUTH); Owner/Brand schedules intact Dec1/Dec3 17:00; 0 eng at publish",PUBLISHED
 3,1,tiktok,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
 4,2,youtube_shorts,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,BLOCKED_GOOGLE_ELIGIBILITY
 5,2,linkedin,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
