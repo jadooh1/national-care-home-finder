@@ -3,111 +3,94 @@
 **Approved total:** **$300 USD** (hard cap).  
 **Period:** 2026-12-01 → 2026-12-30 (inclusive).  
 **Geo:** Washington State, United States only.  
-**Creatives:** Existing approved MP4s + brand kit (`nchf-family-acquisition.mp4`, `nchf-owner-acquisition.mp4`, `nchf-brand-awareness.mp4`, profile/cover assets).  
-**Organic:** Preserve all organic publication schedules (IG Owner Dec 1 17:00 / Brand Dec 3 17:00; FB/Pinterest timers). Do not cancel organic posts to fund ads.  
-**Forbidden:** Auto budget increases, campaign budget optimization that can exceed caps, new SaaS subscriptions, boosts outside this plan, spend &gt; $300.
+**Creatives:** Existing approved MP4s + brand kit.  
+**Tracking:** **6B** — UTM links + owner claim ledger / GSC only. **GA4 and all advertising pixels stay DISABLED on production.**  
+**Organic:** Preserve all organic publication schedules. **Paid TikTok skipped** for December; continue **organic** TikTok when authentication is resolved.  
+**Forbidden:** Auto budget increases; reallocation without approval; spend &gt; $300; production pixel/GA4 installs under 6B.
 
-## Budget allocation (fixed)
+## Budget allocation (authorized)
 
-| Channel | Cap | Structure |
-|---------|----:|-----------|
-| Meta (Facebook + Instagram) | **$180** | Lifetime campaign budget(s) summing to ≤ $180; account spend limit **$180** if available |
-| Google Search | **$90** | Shared budget or campaign budget ≤ $90; end date 2026-12-30 |
-| TikTok | **$30** | Lifetime or daily with hard end; ≤ $30 |
-| **Total** | **$300** | Stop all paid delivery if combined spend reaches $300 |
+| Channel | Cap | Notes |
+|---------|----:|-------|
+| Meta (Facebook + Instagram) | **$180** | Family **$120** + Owner **$60**; account spend limit **$180** |
+| Google Search | **$120** | Was $90; **+$30** reallocated from skipped TikTok paid (human-approved 2026-11-30) |
+| TikTok **paid** | **$0** | **Skipped** for December (below prior $30 vs platform $50 min; funds moved to Google) |
+| **Total** | **$300** | |
 
-Suggested Meta split inside $180 (adjust only if delivery fails; never exceed $180):
+## Meta — paused structure ($180)
 
-| Ad set | Lifetime | Destination | Creative |
-|--------|---------:|-------------|----------|
-| Families — WA directory | $120 | `https://www.nationalcarehomefinder.com/washington` | Family commercial |
-| Owners — claim / portal | $60 | `https://www.nationalcarehomefinder.com/owner?mode=login` | Owner commercial |
+| Campaign | Lifetime | Dates | Geo | Destination | Creative | Status |
+|----------|---------:|-------|-----|-------------|----------|--------|
+| `WA_Dec2026_Family_Directory` | $120 | Dec 1–30 | WA, US | Family UTM URL below | `nchf-family-acquisition.mp4` | **PAUSED** until activation |
+| `WA_Dec2026_Owner_Claim` | $60 | Dec 1–30 | WA, US | Owner UTM URL below | `nchf-owner-acquisition.mp4` | **PAUSED** until activation |
 
-Google Search $90: family + owner keyword themes (see below).  
-TikTok $30: Family commercial → `/washington` (primary); Owner only if remaining budget after Family delivery.
+Placements: Facebook + Instagram. No Advantage+ budget that can exceed $180 combined.
 
-## Compliance (all platforms)
+### Meta UTM destinations
 
-Required in primary text / descriptions:
+- Family: `https://www.nationalcarehomefinder.com/washington?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=family`
+- Owner: `https://www.nationalcarehomefinder.com/owner?mode=login&utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=owner`
 
-> National Care Home Finder is an independent informational directory — not a government agency and not affiliated with or endorsed by Washington DSHS.
+Primary text must include:
 
-Also:
+> National Care Home Finder is an independent informational directory — not a government agency and not affiliated with or endorsed by Washington DSHS. Recorded licensed capacity is not a vacancy count.
 
-- Licensed capacity ≠ vacancy; verify with official sources / DSHS.
-- No medical claims, no guaranteed placement, no “official state” framing.
-- Landing pages must match ad promise (directory browse vs owner claim).
+## Google Search — paused structure ($120)
 
-## Conversion tracking gate (must pass before ACTIVE)
+**Campaign:** `WA_AFH_Search_Dec2026`  
+**Type:** Search only (Search Partners **off**; Display expansion **off**).  
+**Budget:** Prefer **campaign total budget $120** with start **2026-12-01** and end **2026-12-30** (hard-caps period spend; avoids daily×30.4 overshoot). If UI forces average daily only: set **$4.00/day** and rely on account/campaign end date + manual pause at $120 — still monitor so Dec billed ≤ $120.  
+**Geo:** Washington, United States.  
+**Status:** **PAUSED** until Google Ads auth + billing + explicit activation.  
+**Bidding:** Manual CPC or Maximize Clicks with bid cap — **no** Smart Bidding that requires conversion pixels (6B).
 
-| Signal | Production status (2026-11-30 check) | Gate |
-|--------|--------------------------------------|------|
-| GA4 on `nationalcarehomefinder.com` | **Disabled by design** (`measurementIdReady` returns null on production hosts) | Prefer enable GA4 **or** accept UTM + admin claim ledger only |
-| Meta Pixel / CAPI | **Not present** on `/washington` HTML | Required for optimized Meta delivery; install needs production approval |
-| Google Ads tag / conversions | **Not present** | Required for Search conversion optimization; can launch with manual CPC + UTMs only if human accepts weaker measurement |
-| TikTok Pixel | **Not present** | Same as Meta |
-| Owner registrations / listing claims | Admin claim ledger + `/owner` flows | Weekly report via `paid_ads_dec2026_performance.csv` |
+### Ad group A — Families (~$80 of $120 intent)
 
-**Activation rule:** Campaigns stay **PAUSED / DRAFT** until (1) ad account ownership verified, (2) payment method authorized, (3) tracking gate passed — **6B APPROVED** (UTMs + claim ledger; GA4/pixels stay off production), (4) spend limits + end dates set, (5) explicit activation after paused build review.
-
-**TikTok note:** Approved $30 is **below** TikTok Ads Manager campaign minimum (**>$50**). Do not build TikTok until human chooses skip / raise / reallocate.
-
-## UTM convention (all paid links)
-
-```
-utm_source={meta|google|tiktok}
-utm_medium=paid
-utm_campaign=wa_dec2026
-utm_content={family|owner|brand}
-utm_term={optional_keyword}
-```
-
-Examples:
-
-- Family Meta: `https://www.nationalcarehomefinder.com/washington?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=family`
-- Owner Meta: `https://www.nationalcarehomefinder.com/owner?mode=login&utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=owner`
-- Google Search: same pattern with `utm_source=google` and `utm_term={keyword}`
-
-## Google Search — draft structure ($90)
-
-**Campaign:** `WA_AFH_Search_Dec2026` — Search — WA geo — end 2026-12-30 — budget ≤ $90.  
-**Networks:** Search only (no Search Partners / Display expansion unless needed for delivery; default **off** to protect budget).
-
-### Ad group A — Families
-
-Keywords (exact + phrase; start exact-heavy):
+Keywords (exact/phrase):
 
 - `[adult family home washington]`
-- `[adult family homes near me]` (geo already WA)
+- `[adult family homes near me]`
 - `"washington adult family home"`
 - `[AFH washington]`
-- `"senior home washington state"` (monitor relevance)
 
-RSA themes: Find licensed WA AFHs; filter by city/county; free directory; independence disclaimer in description.
+Final URL:  
+`https://www.nationalcarehomefinder.com/washington?utm_source=google&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=family&utm_term={keyword}`
 
-### Ad group B — Owners
+### Ad group B — Owners (~$40 of $120 intent)
 
 - `[claim adult family home listing]`
 - `"washington AFH owner"`
 - `[adult family home directory listing]`
 
-Final URL: owner portal with UTMs. Disclaimer in description.
+Final URL:  
+`https://www.nationalcarehomefinder.com/owner?mode=login&utm_source=google&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=owner&utm_term={keyword}`
 
-## TikTok — draft ($30)
+RSA descriptions must carry the independence disclaimer. No government/DSHS affiliation claims.
 
-- Objective: Traffic  
-- Geo: Washington, US  
-- Schedule: Dec 1–30  
-- Budget: $30 lifetime  
-- Creative: Family MP4 + independence text  
-- Spark Ads: **off** (no boost of organic unless already allowed without extra products)
+**Minimum budget check:** Google Search has **no** hard platform minimum daily budget; **$120** total for Dec is allowable.
 
-## Monitoring
+## TikTok
 
-File: `paid_ads_dec2026_performance.csv`  
-Weekly fields: spend by channel, impressions, clicks, CTR, website sessions (GA/GSC/UTM), owner registrations, listing claims, notes.  
-Alert if any channel is on pace to exceed its cap before Dec 30 → pause that channel.
+| Mode | December status |
+|------|-----------------|
+| Paid Ads | **Skipped** — $0 |
+| Organic | **Continue** when TikTok authentication is resolved (existing 7-day organic schedule / Family–Owner–Brand spots) |
 
-## Prep status log
+## Compliance (all paid)
 
-See `paid_ads_dec2026_readiness.md`.
+- Independence disclaimer in ad text  
+- Capacity ≠ vacancy  
+- Landing URL matches offer (directory vs owner claim)  
+- No medical/guarantee claims  
+
+## Activation rule
+
+1. Meta personal security checkpoint cleared **by human** (agent does **not** retry failed Meta logins).  
+2. Meta: build PAUSED campaigns → payment + phone by human → spend limit $180 → activate only on explicit go.  
+3. Google: business login + billing → build PAUSED $120 Search → activate only on explicit go.  
+4. Never enable TikTok paid in December under this authorization.  
+5. Preserve organic Meta Planner / Pinterest / other organic schedules.
+
+## Monitoring (6B)
+
+`paid_ads_dec2026_performance.csv` — spend, clicks, UTM landings, owner registrations, listing claims from admin ledger.

@@ -10,12 +10,12 @@ Credentials must **not** be committed to GitHub. Prefer entering passwords via *
 
 ## Paid ads Dec 2026 (essential — blocks activation)
 
-See also `../paid_ads_dec2026_readiness.md`. Cap **$300** (Meta $180 / Google $90 / TikTok $30). **$0 spent.** Campaigns not live.
+See `../paid_ads_dec2026_readiness.md`. Cap **$300** (Meta **$180** / Google **$120** / TikTok paid **skipped**). **6B** tracking. **$0 spent.**
 
-1. Meta payment method + phone verify for ad account `1169734869342170`; set spend limit **$180**.
-2. Tracking: reply **6A** (production pixels + GA4) or **6B** (UTMs + claim ledger only).
-3. Google Ads business login + billing ≤ $90.
-4. TikTok Ads auth ≤ $30.
+1. Meta security checkpoint — **human only** (agent will not retry login).  
+2. Then Meta payment + phone; agent builds PAUSED Family $120 / Owner $60; spend limit $180.  
+3. Google Ads login + billing for **$120** Search (paused).  
+4. TikTok: **organic only** when authenticated — no December paid.
 
 ## Needed now (organic)
 

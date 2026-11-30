@@ -1,5 +1,5 @@
 week_ending,channel,spend_usd,impressions,clicks,ctr,utm_landing_notes,owner_registrations,listing_claims,notes
-2026-12-07,meta,0,,,,,,6B; campaigns not built — Meta checkpoint
-2026-12-07,google,0,,,,,,HOLD auth; $90 OK vs Search mins
-2026-12-07,tiktok,0,,,,,,HOLD — $30 below TikTok $50 campaign min
+2026-12-07,meta,0,,,,,,WAIT checkpoint; paused build pending
+2026-12-07,google,0,,,,,,SPEC READY $120; auth pending
+2026-12-07,tiktok,0,,,,,,PAID_SKIPPED_DEC; organic when auth OK
 2026-12-07,TOTAL,0,,,,,,Cap remaining 300; $0 spent
