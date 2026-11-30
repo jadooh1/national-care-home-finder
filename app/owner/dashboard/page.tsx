@@ -278,6 +278,12 @@ export default function OwnerDashboard() {
           <h2>{text.manage}</h2>
           <p>{text.manageBody}</p>
           <Link
+            href="/owner/analytics"
+            style={{ color: "#176b53", fontWeight: 700, marginRight: 14 }}
+          >
+            {locale === "es" ? "Analítica" : "Analytics"}
+          </Link>
+          <Link
             href="/owner/listing-edits"
             style={{
               display: "inline-block",

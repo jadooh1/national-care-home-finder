@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
 import { PRODUCTION_CHARGES_ENABLED } from "../../../../../lib/commercial-catalog";
 import {
+  cancelCommercialSubscription,
+  commercialLedgerWritesAllowed,
+  grantCommercialEntitlement,
+  recordCommercialEvent,
+} from "../../../../../lib/commercial-ledger";
+import {
   cancelStripeTestSubscription,
   createStripeTestSubscription,
 } from "../../../../../lib/stripe-test-mode";
 
 export const dynamic = "force-dynamic";
 
-/** POST creates a test subscription metadata object; DELETE cancels it (test-mode only). */
 export async function POST(request: Request) {
   if (PRODUCTION_CHARGES_ENABLED) {
     return NextResponse.json({ ok: false, error: "production-charges-blocked" }, { status: 403 });
   }
-  let body: { sku?: string };
+  let body: { sku?: string; subjectKey?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -20,7 +25,20 @@ export async function POST(request: Request) {
   }
   const sku = typeof body.sku === "string" ? body.sku : "";
   if (!sku) return NextResponse.json({ ok: false, error: "missing-sku" }, { status: 400 });
-  return NextResponse.json({ ok: true, subscription: createStripeTestSubscription(sku) });
+  const subscription = createStripeTestSubscription(sku);
+  if (commercialLedgerWritesAllowed()) {
+    const subjectKey = typeof body.subjectKey === "string" && body.subjectKey ? body.subjectKey : "anonymous-dev";
+    grantCommercialEntitlement({
+      subjectKey,
+      sku,
+      kind: "subscription",
+      source: "ledger-mock",
+      stripeSubscriptionId: subscription.id,
+      currentPeriodEnd: "2099-01-01T00:00:00.000Z",
+    });
+    recordCommercialEvent("commercial_subscription_created", { sku, path: "/api/commercial/stripe/subscription" });
+  }
+  return NextResponse.json({ ok: true, subscription });
 }
 
 export async function DELETE(request: Request) {
@@ -33,14 +51,18 @@ export async function DELETE(request: Request) {
   } catch {
     return NextResponse.json({ ok: false, error: "invalid-json" }, { status: 400 });
   }
-  const sku = typeof body.sku === "string" ? body.sku : "owner-professional";
-  const active = createStripeTestSubscription(sku);
-  if (body.subscriptionId && body.subscriptionId !== active.id) {
-    // Still cancel a synthetic object for the provided id in test mode.
-    return NextResponse.json({
-      ok: true,
-      subscription: cancelStripeTestSubscription({ ...active, id: body.subscriptionId }),
+  const subscriptionId = typeof body.subscriptionId === "string" ? body.subscriptionId : "";
+  if (!subscriptionId) return NextResponse.json({ ok: false, error: "missing-subscription" }, { status: 400 });
+  const canceled = await cancelStripeTestSubscription({
+    subscriptionId,
+    sku: typeof body.sku === "string" ? body.sku : undefined,
+  });
+  if (commercialLedgerWritesAllowed()) {
+    cancelCommercialSubscription(subscriptionId);
+    recordCommercialEvent("commercial_subscription_canceled", {
+      sku: body.sku || "unknown",
+      path: "/api/commercial/stripe/subscription",
     });
   }
-  return NextResponse.json({ ok: true, subscription: cancelStripeTestSubscription(active) });
+  return NextResponse.json({ ok: true, subscription: canceled });
 }

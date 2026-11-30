@@ -128,9 +128,9 @@ test("owner marketing fields enforce entitlement and HTTPS gallery URLs", () => 
   assert.equal(allowed.ok, true);
 });
 
-test("stripe test-mode checkout cancel and webhook verification", () => {
+test("stripe test-mode checkout cancel and webhook verification", async () => {
   assert.equal(PRODUCTION_CHARGES_ENABLED, false);
-  const session = createStripeTestCheckoutSession({
+  const session = await createStripeTestCheckoutSession({
     sku: "owner-professional",
     priceCents: 2999,
     interval: "month",
@@ -138,9 +138,10 @@ test("stripe test-mode checkout cancel and webhook verification", () => {
     cancelUrl: "https://example.test/cancel",
   });
   assert.equal(session.testMode, true);
-  assert.equal(session.chargesCard, false);
+  assert.equal(session.productionChargesEnabled, false);
+  assert.ok(session.provider === "mock" || session.provider === "stripe-api");
   const sub = createStripeTestSubscription("owner-professional");
-  const canceled = cancelStripeTestSubscription(sub);
+  const canceled = await cancelStripeTestSubscription({ subscriptionId: sub.id, sku: "owner-professional" });
   assert.equal(canceled.status, "canceled");
   const secret = "whsec_test_secret_value";
   const payload = JSON.stringify({ id: "evt_test", type: "checkout.session.completed" });
@@ -174,4 +175,29 @@ test("UTM soft-nav fix is on this branch and assessment updated", () => {
   assert.ok(existsSync("app/api/commercial/entitlements/route.ts"));
   assert.ok(existsSync("app/api/commercial/stripe/checkout/route.ts"));
   assert.ok(existsSync("app/api/owner/marketing-fields/route.ts"));
+  assert.ok(existsSync("app/api/commercial/reports/city/pdf/route.ts"));
+  assert.ok(existsSync("app/admin/commercial/page.tsx"));
+  assert.ok(existsSync("app/owner/analytics/page.tsx"));
+});
+
+test("competition analysis and PDF builders stay on verified directory facts", async () => {
+  const { analyzeCityCompetition } = await import("../../../lib/market-competition.ts");
+  const { buildSimplePdf } = await import("../../../lib/simple-pdf.ts");
+  const cities = [
+    { county_name: "King", city_name: "Seattle", total_afhs: 100, homes_with_capacity: 90, known_licensed_beds: 500 },
+    { county_name: "King", city_name: "Bellevue", total_afhs: 40, homes_with_capacity: 40, known_licensed_beds: 200 },
+  ];
+  const competition = analyzeCityCompetition(cities[0], cities);
+  assert.equal(competition.rankByAfhs, 1);
+  assert.match(competition.methodNote, /not occupancy|demand|profitability/i);
+  const pdf = buildSimplePdf(["National Care Home Finder", "City: Seattle", competition.methodNote], "City");
+  assert.ok(pdf.byteLength > 100);
+  const head = Buffer.from(pdf.slice(0, 5)).toString("utf8");
+  assert.equal(head, "%PDF-");
+});
+
+test("commercial conversion tracking is blocked on production hosts", async () => {
+  const { commercialConversionAllowedOnHost } = await import("../../../lib/commercial-conversion.ts");
+  assert.equal(commercialConversionAllowedOnHost("www.nationalcarehomefinder.com"), false);
+  assert.equal(commercialConversionAllowedOnHost("national-care-home-finder-dev.vercel.app"), true);
 });

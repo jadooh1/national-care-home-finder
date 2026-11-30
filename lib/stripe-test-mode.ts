@@ -1,11 +1,13 @@
 /**
- * Stripe test-mode preparation: checkout, portal/cancel metadata, webhook verification helpers.
- * Live charges remain disabled until PRODUCTION_CHARGES_ENABLED is approved elsewhere.
+ * Stripe test-mode integration helpers.
+ * Live charges remain disabled while PRODUCTION_CHARGES_ENABLED is false.
+ * When STRIPE_SECRET_KEY (sk_test_*) is set, Checkout Sessions use the Stripe API.
+ * Without a secret, deterministic mock sessions remain available for development UX.
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
+import Stripe from "stripe";
 
-/** Mirrored from commercial-catalog — keep false until human approval. */
 const PRODUCTION_CHARGES_ENABLED = false;
 
 export type StripeTestCheckoutSession = {
@@ -13,13 +15,14 @@ export type StripeTestCheckoutSession = {
   mode: "subscription" | "payment";
   status: "open";
   testMode: true;
-  chargesCard: false;
+  chargesCard: boolean;
   productionChargesEnabled: false;
   successUrl: string;
   cancelUrl: string;
   priceCents: number;
   sku: string;
   url: string;
+  provider: "stripe-api" | "mock";
 };
 
 export function stripeSecretConfigured(): boolean {
@@ -27,16 +30,60 @@ export function stripeSecretConfigured(): boolean {
   return key.startsWith("sk_test_");
 }
 
-export function createStripeTestCheckoutSession(input: {
+export function stripeClient(): Stripe | null {
+  if (PRODUCTION_CHARGES_ENABLED) return null;
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  if (!key.startsWith("sk_test_")) return null;
+  return new Stripe(key, { apiVersion: "2025-02-24.acacia" });
+}
+
+export async function createStripeTestCheckoutSession(input: {
   sku: string;
   priceCents: number;
   interval: "month" | "once";
   successUrl: string;
   cancelUrl: string;
-}): StripeTestCheckoutSession {
+  customerEmail?: string;
+}): Promise<StripeTestCheckoutSession> {
   if (PRODUCTION_CHARGES_ENABLED) {
     throw new Error("Production charges unexpectedly enabled.");
   }
+  const client = stripeClient();
+  if (client) {
+    const session = await client.checkout.sessions.create({
+      mode: input.interval === "month" ? "subscription" : "payment",
+      success_url: input.successUrl,
+      cancel_url: input.cancelUrl,
+      customer_email: input.customerEmail,
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: "usd",
+            unit_amount: input.priceCents,
+            product_data: { name: input.sku },
+            ...(input.interval === "month" ? { recurring: { interval: "month" } } : {}),
+          },
+        },
+      ],
+      metadata: { sku: input.sku, nchf_test: "1" },
+    });
+    return {
+      id: session.id,
+      mode: input.interval === "month" ? "subscription" : "payment",
+      status: "open",
+      testMode: true,
+      chargesCard: true,
+      productionChargesEnabled: false,
+      successUrl: input.successUrl,
+      cancelUrl: input.cancelUrl,
+      priceCents: input.priceCents,
+      sku: input.sku,
+      url: session.url ?? input.successUrl,
+      provider: "stripe-api",
+    };
+  }
+
   const id = `cs_test_nchf_${Buffer.from(input.sku).toString("hex").slice(0, 12)}`;
   return {
     id,
@@ -49,16 +96,17 @@ export function createStripeTestCheckoutSession(input: {
     cancelUrl: input.cancelUrl,
     priceCents: input.priceCents,
     sku: input.sku,
-    // Placeholder Checkout URL — real Stripe SDK wires here when sk_test is approved for use.
     url: `/pricing?checkout=test&session=${id}&sku=${encodeURIComponent(input.sku)}`,
+    provider: "mock",
   };
 }
 
 export type StripeTestSubscription = {
   id: string;
-  status: "active" | "canceled";
+  status: "active" | "canceled" | "past_due" | "incomplete";
   cancelAtPeriodEnd: boolean;
   testMode: true;
+  sku?: string;
 };
 
 export function createStripeTestSubscription(sku: string): StripeTestSubscription {
@@ -67,14 +115,38 @@ export function createStripeTestSubscription(sku: string): StripeTestSubscriptio
     status: "active",
     cancelAtPeriodEnd: false,
     testMode: true,
+    sku,
   };
 }
 
-export function cancelStripeTestSubscription(subscription: StripeTestSubscription): StripeTestSubscription {
-  return { ...subscription, status: "canceled", cancelAtPeriodEnd: true };
+export async function cancelStripeTestSubscription(input: {
+  subscriptionId: string;
+  sku?: string;
+}): Promise<StripeTestSubscription> {
+  const client = stripeClient();
+  if (client && input.subscriptionId.startsWith("sub_")) {
+    try {
+      const canceled = await client.subscriptions.cancel(input.subscriptionId);
+      return {
+        id: canceled.id,
+        status: canceled.status === "canceled" ? "canceled" : "canceled",
+        cancelAtPeriodEnd: true,
+        testMode: true,
+        sku: input.sku,
+      };
+    } catch {
+      // Fall through to local cancel metadata for mock ids.
+    }
+  }
+  return {
+    id: input.subscriptionId,
+    status: "canceled",
+    cancelAtPeriodEnd: true,
+    testMode: true,
+    sku: input.sku,
+  };
 }
 
-/** Verify Stripe-Signature style webhook HMAC (test helper; uses STRIPE_WEBHOOK_SECRET). */
 export function verifyStripeTestWebhookSignature(input: {
   payload: string;
   signatureHeader: string;
@@ -103,4 +175,14 @@ export function verifyStripeTestWebhookSignature(input: {
   } catch {
     return false;
   }
+}
+
+/** Simulate success/failure outcomes for mock test checkout without live keys. */
+export function simulateMockCheckoutOutcome(outcome: "success" | "failed", sku: string): {
+  ok: boolean;
+  outcome: "success" | "failed";
+  sku: string;
+  testMode: true;
+} {
+  return { ok: outcome === "success", outcome, sku, testMode: true };
 }

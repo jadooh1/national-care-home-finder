@@ -116,9 +116,14 @@ export default function AdminClaimsPage() {
     Review listing proposals
   </Link>
   {developmentBillingAllowed(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") && (
-    <Link href="/admin/feedback" style={{ marginLeft: 12, color: "#176b53", fontWeight: 700 }}>
-      Review visitor feedback
-    </Link>
+    <>
+      <Link href="/admin/feedback" style={{ marginLeft: 12, color: "#176b53", fontWeight: 700 }}>
+        Review visitor feedback
+      </Link>
+      <Link href="/admin/commercial" style={{ marginLeft: 12, color: "#176b53", fontWeight: 700 }}>
+        Commercial dashboard
+      </Link>
+    </>
   )}
 </div>
   <p>Claims must be independently verified before approval. Approval records a decision only; it does not publish listing text.</p>

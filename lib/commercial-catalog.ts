@@ -433,7 +433,7 @@ export function optionALedgerAmountCents(): number {
 }
 
 export function stripeTestModePrepared(): {
-  sdkInstalled: false;
+  sdkInstalled: true;
   liveCharges: false;
   testModeOnly: true;
   publishableKeyEnv: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY";
@@ -442,13 +442,13 @@ export function stripeTestModePrepared(): {
   note: string;
 } {
   return {
-    sdkInstalled: false,
+    sdkInstalled: true,
     liveCharges: false,
     testModeOnly: true,
     publishableKeyEnv: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
     secretKeyEnv: "STRIPE_SECRET_KEY",
     webhookSecretEnv: "STRIPE_WEBHOOK_SECRET",
-    note: "Stripe SDK is not installed yet. Wire Checkout in test mode only after secrets exist; keep PRODUCTION_CHARGES_ENABLED false.",
+    note: "Stripe SDK installed. Checkout uses Stripe test API when STRIPE_SECRET_KEY=sk_test_… is set; otherwise mock test sessions. Keep PRODUCTION_CHARGES_ENABLED false.",
   };
 }
 

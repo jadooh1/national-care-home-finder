@@ -88,7 +88,7 @@ test("checkout prep never charges and refuses production charges flag", () => {
   const stripe = stripeTestModePrepared();
   assert.equal(stripe.liveCharges, false);
   assert.equal(stripe.testModeOnly, true);
-  assert.equal(stripe.sdkInstalled, false);
+  assert.equal(stripe.sdkInstalled, true);
 });
 
 test("entitlement access controls gate paid features securely", () => {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CityMarketReportClientFallback } from "../../../../components/market-report-client-fallback";
+import { analyzeCityCompetition } from "../../../../lib/market-competition";
 import { buildCityMarketReport, findCityMarketRow } from "../../../../lib/market-intelligence-report";
 import {
   isWashingtonPublicRestConfigured,
@@ -69,14 +70,19 @@ export default async function CityMarketReportPage({
   }
 
   const report = buildCityMarketReport(row);
+  const competition = analyzeCityCompetition(row, loaded.rows);
   const fmt = (n: number) => n.toLocaleString("en-US");
+  const pdfHref = `/api/commercial/reports/city/pdf?city=${encodeURIComponent(row.city_name)}&county=${encodeURIComponent(row.county_name)}`;
+  const reportedAt = new Date(report.generatedAt);
 
   return (
     <main style={page}>
       <Shell>
         <p style={eyebrow}>VERIFIED DIRECTORY DATA · WASHINGTON</p>
         <h1 style={h1}>{report.cityName} city market report</h1>
-        <p style={lead}>{report.countyName} County · Generated {new Date(report.generatedAt).toLocaleString("en-US")}</p>
+        <p style={lead}>
+          {report.countyName} County · Report date {reportedAt.toLocaleDateString("en-US")} · Generated {reportedAt.toLocaleString("en-US")}
+        </p>
 
         <section style={card} aria-labelledby="verified-heading">
           <h2 id="verified-heading" style={h2}>Verified indicators</h2>
@@ -88,16 +94,39 @@ export default async function CityMarketReportPage({
           <p style={{ color: C.muted, fontSize: 14, lineHeight: 1.5 }}>{report.labels.capacityNote}</p>
         </section>
 
+        <section style={card} aria-labelledby="competition-heading">
+          <h2 id="competition-heading" style={h2}>Competition analysis (directory supply)</h2>
+          <dl style={dl}>
+            <div><dt>Cities in county</dt><dd>{fmt(competition.countyPeerCount)}</dd></div>
+            <div><dt>Rank by AFH count</dt><dd>{competition.rankByAfhs} / {competition.countyPeerCount}</dd></div>
+            <div><dt>Rank by recorded beds</dt><dd>{competition.rankByBeds} / {competition.countyPeerCount}</dd></div>
+            <div><dt>Share of county AFHs</dt><dd>{competition.shareOfCountyAfhsPct?.toFixed(1) ?? "n/a"}%</dd></div>
+            <div><dt>Peer median AFHs</dt><dd>{competition.peerMedianAfhs == null ? "n/a" : fmt(competition.peerMedianAfhs)}</dd></div>
+            <div><dt>Peer median beds</dt><dd>{competition.peerMedianBeds == null ? "n/a" : fmt(competition.peerMedianBeds)}</dd></div>
+          </dl>
+          <h3 style={{ fontSize: 16 }}>Nearest peers by AFH count</h3>
+          <ul>
+            {competition.nearestPeers.map((peer) => (
+              <li key={peer.cityName}>
+                {peer.cityName}: {fmt(peer.totalAfhs)} AFHs, {fmt(peer.knownLicensedBeds)} beds
+              </li>
+            ))}
+          </ul>
+          <p style={{ color: C.muted, fontSize: 14, lineHeight: 1.5 }}>{competition.methodNote}</p>
+        </section>
+
         <section style={card}>
-          <h2 style={h2}>Data basis</h2>
-          <p><strong>verified-directory</strong> — aggregates from <code>wa_city_market_summary</code> (DSHS locator-derived listing data).</p>
+          <h2 style={h2}>Data sources</h2>
+          <p><strong>verified-directory</strong> — <code>wa_city_market_summary</code> (DSHS locator-derived listing data).</p>
+          <p style={{ color: C.muted, fontSize: 14 }}>Reporting date equals generation time above. Figures refresh when directory aggregates update.</p>
           <h3 style={{ fontSize: 16, marginTop: 16 }}>This report does not include</h3>
           <ul>{report.labels.excludes.map((item) => <li key={item}>{item}</li>)}</ul>
         </section>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 18 }}>
-          <Link href={report.directoryHref} style={cta}>Open directory for this city</Link>
-          <Link href="/services/reports/county" style={{ ...cta, background: C.white, color: C.navy, border: `1px solid ${C.border}` }}>County reports</Link>
+          <a href={pdfHref} style={cta}>Download professional PDF</a>
+          <Link href={report.directoryHref} style={{ ...cta, background: C.white, color: C.navy, border: `1px solid ${C.border}` }}>Open directory</Link>
+          <Link href={`/services/reports/feasibility?city=${encodeURIComponent(row.city_name)}&county=${encodeURIComponent(row.county_name)}`} style={{ ...cta, background: C.white, color: C.navy, border: `1px solid ${C.border}` }}>Feasibility briefing</Link>
           <Link href="/early-access?interest=aspiring" style={{ ...cta, background: C.teal }}>Early access</Link>
         </div>
       </Shell>
