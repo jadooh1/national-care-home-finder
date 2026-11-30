@@ -1,5 +1,7 @@
 # Daily commercial analytics (aggregate)
 
+**Status (2026-11-30):** Verified visitor metrics are available for daily December commercial reports after PR #252 (`e640146`). Use Vercel Analytics Visitors / Page Views (and top pages/referrers/geo) for the Site table below. See `vercel_web_analytics_prod_status.md`.
+
 **Source of truth for site traffic (after Vercel Web Analytics Enable):** Vercel project → Analytics (aggregates only).  
 **Also:** GSC (search), Meta/Google Ads Managers (paid), admin claim ledger (registrations/claims).  
 **Rules:** No GA4 / ad pixels. Do not paste PII or care details. Registrations & claims are **aggregate** and **not** assumed ad-attributed (paid ads use **6B**).
