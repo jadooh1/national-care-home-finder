@@ -27,7 +27,7 @@ Family $120 + Owner $60 · account limit $180 · **do not edit** unless verified
 | Account budget limit UI | Not found — period cap = campaign total $120 + manual payments mode |
 | AI Max / auto assets / URL expansion | **Off** |
 
-**Dec 1 action:** After ad review clears, **enable** this campaign (kept paused so no Nov 30 spend). Delivery window already Dec 1–30.
+**Dec 1 action (standing auth):** After ad review clears and **$120** total spending control re-verified, **enable** this campaign without further human approval. Kept paused through Nov 30 to avoid early spend.
 
 ## TikTok paid
 

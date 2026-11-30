@@ -1,37 +1,40 @@
 # Paid ads monitoring — December 2026
 
-**Cap:** $300 total (Meta **$180** · Google **$120** · TikTok paid **$0**).  
-**Tracking:** **6B** — UTMs + owner claim ledger / GSC. **No GA4. No advertising pixels. No automatic budget increases.**  
-**Meta campaigns:** Accepted / frozen — **do not edit** Family or Owner unless a **verified** delivery or policy issue requires it.
+**Standing authorization (accepted 2026-11-30):** December setup accepted. On **December 1**, after Google ad review clears and **$120** total spending control is verified, **activate** existing `WA_AFH_Search_Dec2026` (**24576152357**) **without further human approval** within this scope. Meta remains frozen unless a verified issue. Contact human only for critical blockers or out-of-scope decisions.
 
-## Metrics to capture (from Dec 1)
+**Cap:** $300 total (Meta **$180** · Google **$120** · TikTok paid **$0**).  
+**Geo:** Washington State only.  
+**End:** December 30, 2026.  
+**Tracking:** **6B** — UTMs + owner claim ledger / GSC. **No GA4. No advertising pixels. No automatic budget increases. No additional campaigns.**  
+**Organic:** Preserve existing publication schedules.
+
+## Metrics (from Dec 1)
 
 | Metric | Source | Notes |
 |--------|--------|-------|
-| Spend | Meta / Google Ads Managers | Must not exceed channel or $300 caps |
-| Impressions | Ads Managers | |
-| Clicks | Ads Managers | |
-| CPC | Spend ÷ clicks | |
-| Delivery / status | Ads Managers | Scheduled → Active; flag disapprovals |
-| UTM landing activity | Manual / server logs if available | Weak under 6B |
-| **Owner registrations (aggregate)** | Admin ops / auth ledger | **Report separately** — not assumed ad-attributed |
-| **Listing claims (aggregate)** | Admin claim ledger | **Report separately** — not assumed ad-attributed |
-| Attributable ad conversions | Only if UTM/source proves path | Else record as **unavailable under 6B** |
+| Delivery / status | Meta + Google Ads | Active vs limited/disapproved |
+| Spend | Ads Managers | ≤ $180 Meta · ≤ $120 Google · ≤ $300 combined |
+| Impressions, clicks, CTR, CPC | Ads Managers | By campaign |
+| **Owner registrations (aggregate)** | Admin ledger | Report **separately** — not assumed ad-attributed |
+| **Listing claims (aggregate)** | Admin claim ledger | Report **separately** — not assumed ad-attributed |
+| Attributable ad conversions | UTM-proven only | Else **unavailable under 6B** |
 
-## Review schedule
+## Report schedule
 
 | When | Type | Deliverable |
 |------|------|-------------|
-| **2026-12-01** | Monitoring start | First delivery + spend snapshot → `paid_ads_dec2026_performance.csv` |
-| **2026-12-04** | First performance review | `paid_ads_dec2026_review_dec4.md` + CSV update |
-| **2026-12-07** | Comprehensive review | `paid_ads_dec2026_review_dec7.md` + CSV update |
+| **2026-12-01** | Launch results | Enable Google if review clear + $120 control OK; Meta+Google snapshot → `paid_ads_dec2026_performance.csv` + short launch note |
+| **2026-12-04** | Initial performance | `paid_ads_dec2026_review_dec4.md` + CSV |
+| **2026-12-07** | Comprehensive | `paid_ads_dec2026_review_dec7.md` + CSV |
 
-## Google Search ($120) — prep status
+## Assets in scope
 
-- Spec: `paid_ads_dec2026_plan.md` (Search only; total budget $120; Dec 1–30; WA geo; Family + Owner ad groups; 6B / no conversion pixels).  
-- **Auth handoff:** Google account chooser open — use **`admin@nationalcarehomefinder.com`** via “Use another account” (do not create Ads under personal Gmail unless intentional).  
-- Build **PAUSED** then launch only after auth + billing + explicit readiness; stay within $120.
+| Channel | Object | Cap | Status entering Dec |
+|---------|--------|----:|---------------------|
+| Meta | Family `120256143251710029` + Owner `120256143442620029` | $180 (account limit) | Scheduled Dec 1 — **frozen** |
+| Google | `WA_AFH_Search_Dec2026` `24576152357` | $120 total | Paused — **activate Dec 1** per standing auth |
+| TikTok paid | — | $0 | Skipped |
 
 ## Organic note
 
-Some organic agent timers (Pinterest Owner/Brand, Facebook Brand) were released to free monitoring slots for Dec 1/4/7 paid reviews. Organic placements remain in `video/placement_schedule_7day.md` / `publication_log.csv` — execute on schedule when capacity allows, without paid boosts.
+Some organic agent timers were released for paid-review slots. Organic placements remain in `video/placement_schedule_7day.md` / `publication_log.csv`.
