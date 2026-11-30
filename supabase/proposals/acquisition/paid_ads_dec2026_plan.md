@@ -48,7 +48,9 @@ Also:
 | TikTok Pixel | **Not present** | Same as Meta |
 | Owner registrations / listing claims | Admin claim ledger + `/owner` flows | Weekly report via `paid_ads_dec2026_performance.csv` |
 
-**Activation rule:** Campaigns stay **PAUSED / DRAFT** until (1) ad account ownership verified, (2) payment method authorized, (3) tracking approach accepted (pixels **or** explicit OK to run on UTMs + claim ledger only), (4) spend limits + end dates set.
+**Activation rule:** Campaigns stay **PAUSED / DRAFT** until (1) ad account ownership verified, (2) payment method authorized, (3) tracking gate passed — **6B APPROVED** (UTMs + claim ledger; GA4/pixels stay off production), (4) spend limits + end dates set, (5) explicit activation after paused build review.
+
+**TikTok note:** Approved $30 is **below** TikTok Ads Manager campaign minimum (**>$50**). Do not build TikTok until human chooses skip / raise / reallocate.
 
 ## UTM convention (all paid links)
 

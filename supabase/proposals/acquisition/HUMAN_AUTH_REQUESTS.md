@@ -2,21 +2,25 @@
 
 Credentials must **not** be committed to GitHub. Prefer remote desktop for passwords and payment forms.
 
-## Paid ads Dec 2026 (essential — blocks activation)
+## Paid ads Dec 2026
 
-Approved: **$300** total (Meta **$180** / Google **$90** / TikTok **$30**), WA only, Dec 1–30. Campaigns stay **off** until these clear.
+**6B approved** — UTMs + claim ledger; GA4/pixels stay off production. Cap **$300**. **$0 spent.**
 
-1. **Meta payment method** — Billing & payments for Business `1769624954096474` / ad account **National Care Home Finder WA Dec 2026** (`1169734869342170`). Add card; then set **account spending limit $180**.
-2. **Meta Ads phone verification** — Ads Manager setup checklist → Add phone + SMS code.
-3. **Tracking approval** — Reply **6A** (approve production Meta Pixel + Google tag ± TikTok Pixel + GA4 on production) **or** **6B** (activate on UTMs + claim ledger / GSC only, no new site tags).
-4. **Google Ads** — Sign in the intended business Google account in agent Chrome; confirm billing ready for ≤ $90 Dec Search.
-5. **TikTok Ads** — Authenticate ads access for ≤ $30 Dec (no duplicate organic account).
+### Do now (blocks Meta campaign build + payment handoff)
 
-Ad account already created under existing Business Manager (not a new Page). Organic IG schedules preserved.
+1. **Meta security checkpoint** — Remote Chrome shows “secure your account” for the personal Meta login used with Business Suite. Complete the security check and password step Meta requires, then reply here. (Agent will not reset passwords or click through without you.)
 
-## Organic / social (unchanged blockers)
+### Immediately after checkpoint (agent prepares screens, you enter only)
 
-1. **Instagram bio** — Logo + `/washington` link live; bio still empty until `@nationalcarehomefinder` Instagram login/Verify succeeds (do not use admin@ autofill).
-2. **YouTube** — Google eligibility restriction.
-3. **LinkedIn** — CAPTCHA / login.
-4. **TikTok organic** — Separate from Ads; still needs login/code if organic publish desired.
+2. **Meta payment method** for ad account `1169734869342170` + **phone SMS verify**.  
+3. Agent sets spend limit **$180** and leaves Family **$120** / Owner **$60** campaigns **PAUSED** until you confirm activation.
+
+### Decisions / auth still needed
+
+4. **TikTok $30** — Platform minimum campaign budget is **>$50** (ad group daily ≥ **$20**). $30 cannot launch as standard Ads Manager campaign. Reply: **skip TikTok Dec** · **approve raise TikTok to $50+ (new total)** · or **approve reallocation** (state from which platform).  
+5. **Google Ads** — Login + billing for ≤ **$90** Search (no hard Search minimum; use **total budget $90** Dec 1–30).
+
+## Organic (unchanged)
+
+- Instagram bio still empty (logo + link OK).  
+- YouTube eligibility / LinkedIn CAPTCHA / TikTok organic login as before.
