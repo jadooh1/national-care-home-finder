@@ -54,6 +54,7 @@ test("free access covers the public directory and owner onboarding", () => {
     "languages",
     "owner-account",
     "facility-claim",
+    "factual-corrections",
     "administrator-review",
     "oregon-unpublished",
   ]);

@@ -36,7 +36,13 @@ export default function Home() {
           <details name="home-nav"><summary>{es ? "Buscar un hogar" : "Find a Care Home"}</summary><div>
             <Link href="/washington">{nav.directory}</Link><Link href="/washington/map">{nav.map}</Link>
           </div></details>
-          <Link href="/owner">{es ? "Propietarios" : "For Owners"}</Link>
+          <details name="home-nav"><summary>{es ? "Propietarios" : "For Owners"}</summary><div>
+            <Link href="/services">{es ? "Servicios" : "Owner services"}</Link>
+            <Link href="/pricing">{es ? "Precios" : "Pricing"}</Link>
+            <Link href="/services/aspiring">{es ? "Aspirantes AFH" : "Aspiring AFH"}</Link>
+            <Link href="/early-access">{es ? "Acceso anticipado" : "Early access"}</Link>
+            <Link href="/owner">{es ? "Ingresar / reclamar" : "Sign in / claim"}</Link>
+          </div></details>
           <details name="home-nav"><summary>{es ? "Recursos" : "Resources"}</summary><div>
             <Link href="/washington/cities">{nav.cities}</Link><Link href="/washington/counties">{nav.counties}</Link>
             <Link href="/washington/demographics">{nav.aging}</Link><Link href="/washington/opportunity">{nav.market}</Link>
@@ -88,7 +94,8 @@ export default function Home() {
       <footer>
         <strong>{t.brand}</strong>
         <span>{t.footerLead}</span>
-        <Link className="owner-cta" href="/owner?mode=login">{t.ownerCta}</Link>
+        <Link className="owner-cta" href="/services">{es ? "Servicios para propietarios" : "Owner services"}</Link>
+        <Link className="owner-cta" href="/owner?mode=login" style={{ marginLeft: 10 }}>{t.ownerCta}</Link>
         <small>{t.footerDisclaimer}</small>
       </footer>
       <p className="coverage">{es ? (oregonAvailable ? t.noteWithOregon : t.noteWithoutOregon) : (homepageDirectoryNote(oregonAvailable) ?? HOMEPAGE_DIRECTORY_NOTE)}</p>

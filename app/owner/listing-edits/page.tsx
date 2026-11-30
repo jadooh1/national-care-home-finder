@@ -49,6 +49,10 @@ export default function OwnerListingEdits() {
   const historyCursor = useRef<Cursor | null>(null);
   const [facilityId, setFacilityId] = useState("");
   const [fieldName, setFieldName] = useState("description");
+  const [marketingField, setMarketingField] = useState<"gallery_urls" | "vacancy_announcement">("gallery_urls");
+  const [marketingValue, setMarketingValue] = useState("");
+  const [marketingNotice, setMarketingNotice] = useState("");
+  const [marketingError, setMarketingError] = useState("");
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const submittingRef = useRef(false);
@@ -184,6 +188,69 @@ export default function OwnerListingEdits() {
         <p style={{ fontSize: 13 }}>{text.privacy}</p>
         <button type="submit" disabled={busy} aria-busy={busy} style={{ border: 0, borderRadius: 9, background: "#176b53", color: "white", padding: "12px 19px", minHeight: 44 }}>{busy ? text.submitting : text.submit}</button>
       </form>}</section>
+      <section style={panel} aria-labelledby="marketing-heading">
+        <h2 id="marketing-heading">{locale === "es" ? "Galería y vacantes (Professional+)" : "Gallery and vacancy (Professional+)"}</h2>
+        <p>
+          {locale === "es"
+            ? "Disponible ahora para perfiles mejorados. Las URL de fotos deben ser HTTPS. Los anuncios de vacantes son declaraciones del propietario, no la capacidad DSHS."
+            : "Available now for enhanced profiles. Photo URLs must be HTTPS. Vacancy announcements are owner statements, not DSHS capacity."}
+        </p>
+        {approvedIds.length === 0 ? null : (
+          <form
+            onSubmit={async (event) => {
+              event.preventDefault();
+              setMarketingError("");
+              setMarketingNotice("");
+              const session = await supabase.auth.getSession();
+              const accessToken = session.data.session?.access_token;
+              if (!accessToken) {
+                setMarketingError(locale === "es" ? "Sesión requerida" : "Session required");
+                return;
+              }
+              const response = await fetch("/api/owner/marketing-fields", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  facilityId,
+                  fieldName: marketingField,
+                  value: marketingValue,
+                  accessToken,
+                }),
+              });
+              const payload = (await response.json()) as { ok?: boolean; error?: string };
+              if (!response.ok || !payload.ok) {
+                setMarketingError(payload.error || "unauthorized");
+                return;
+              }
+              setMarketingNotice(locale === "es" ? "Guardado" : "Saved");
+              setMarketingValue("");
+            }}
+          >
+            <label htmlFor="marketing-facility" style={{ display: "block" }}>{text.facility}</label>
+            <select id="marketing-facility" style={field} value={facilityId} onChange={(e) => setFacilityId(e.target.value)}>
+              {facilities.filter((f) => approvedIds.includes(f.id)).map((f) => (
+                <option key={f.id} value={f.id}>{f.canonical_name}</option>
+              ))}
+            </select>
+            <label htmlFor="marketing-field" style={{ display: "block", marginTop: 15 }}>
+              {locale === "es" ? "Campo" : "Field"}
+            </label>
+            <select id="marketing-field" style={field} value={marketingField} onChange={(e) => setMarketingField(e.target.value as "gallery_urls" | "vacancy_announcement")}>
+              <option value="gallery_urls">{locale === "es" ? "URLs de galería (una por línea)" : "Gallery URLs (one per line)"}</option>
+              <option value="vacancy_announcement">{locale === "es" ? "Anuncio de vacante" : "Vacancy announcement"}</option>
+            </select>
+            <label htmlFor="marketing-value" style={{ display: "block", marginTop: 15 }}>
+              {locale === "es" ? "Valor" : "Value"}
+            </label>
+            <textarea id="marketing-value" rows={5} style={field} value={marketingValue} onChange={(e) => setMarketingValue(e.target.value)} required />
+            {marketingError ? <p role="alert" style={{ color: "#9f2626" }}>{marketingError}</p> : null}
+            {marketingNotice ? <p role="status" style={{ color: "#176b53" }}>{marketingNotice}</p> : null}
+            <button type="submit" style={{ border: 0, borderRadius: 9, background: "#123c59", color: "white", padding: "12px 19px", minHeight: 44, marginTop: 10 }}>
+              {locale === "es" ? "Guardar marketing" : "Save marketing"}
+            </button>
+          </form>
+        )}
+      </section>
       <section style={panel}><h2>{text.publishedTitle}</h2><p>{text.publishedBody}</p>{published.length === 0 && !error && <p>{text.nonePublished}</p>}{published.map(item => <article key={`${item.facility_id}-${item.field_name}`} style={{ padding: 13, borderTop: "1px solid #dbe5eb" }}><strong>{facilityName(item.facility_id)}</strong> — {fieldLabel(item.field_name)}<p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.published_value}</p></article>)}</section>
       <section style={panel}><h2>{text.historyTitle}</h2><p>{text.historyBody}</p><div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}><button type="button" style={quietButton} onClick={() => { historyCursor.current = null; void refresh(uid); }}>{text.firstPage}</button>{publications.length === pageSize && <button type="button" style={quietButton} onClick={() => { const last = publications[publications.length - 1]; historyCursor.current = { before: last.created_at, beforeId: last.id }; void refresh(uid); }}>{text.older}</button>}</div><p>{text.pageSize}</p>{publications.length === 0 && <p>{text.noHistory}</p>}{publications.map(item => <article key={item.id} style={{ padding: 13, borderTop: "1px solid #dbe5eb" }}><strong>{facilityName(item.facility_id)}</strong> — {fieldLabel(item.field_name)}<p>{item.event_type === "withdrawn" ? text.withdrawn : text.published} · {formatStamp(item.created_at)}</p><p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.published_value}</p></article>)}</section>
       <section style={panel}><h2>{text.proposalsTitle}</h2><p>{text.proposalsBody}</p><div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}><button type="button" style={quietButton} onClick={() => { editCursor.current = null; void refresh(uid); }}>{text.firstPage}</button>{edits.length === pageSize && <button type="button" style={quietButton} onClick={() => { const last = edits[edits.length - 1]; editCursor.current = { before: last.created_at, beforeId: last.id }; void refresh(uid); }}>{text.older}</button>}</div><p>{text.pageSize}</p>{edits.length === 0 && <p>{text.noProposals}</p>}{edits.map(e => <article key={e.id} style={{ padding: 13, borderTop: "1px solid #dbe5eb" }}><strong>{facilityName(e.facility_id)}</strong> — {fieldLabel(e.field_name)}<p>{text.status} <strong>{codeLabel(e.review_status)}</strong> · {formatStamp(e.created_at)}</p></article>)}</section>

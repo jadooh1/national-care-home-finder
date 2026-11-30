@@ -61,6 +61,41 @@ export const WASHINGTON_PUBLIC_PAGES: readonly PublicPage[] = [
     title: "Washington adult family home market indicators",
     description: "Compare ZIP-code indicators for Washington adult family home supply and recorded licensed beds.",
   },
+  {
+    path: "/services",
+    title: "Washington AFH owner services",
+    description: "Owner services for Washington adult family homes: free claims, factual corrections, and proposed subscription plans. Production billing stays disabled until approved.",
+  },
+  {
+    path: "/services/aspiring",
+    title: "Aspiring AFH owner resources — Washington",
+    description: "Business intelligence and startup planning resources for aspiring Washington adult family home operators. Verified directory data only; no invented occupancy or profitability figures.",
+  },
+  {
+    path: "/pricing",
+    title: "Washington commercial pricing",
+    description: "Compare proposed Washington AFH owner subscription plans and aspiring-owner market products. No production charges until separately approved.",
+  },
+  {
+    path: "/early-access",
+    title: "Washington commercial early access",
+    description: "Voluntary early-access interest registration for Washington AFH owner and aspiring-owner commercial services. No payment required.",
+  },
+  {
+    path: "/services/reports/city",
+    title: "Washington city market intelligence report",
+    description: "Verified Washington city AFH counts and recorded licensed beds from directory aggregates. Occupancy and private-pay figures are not included.",
+  },
+  {
+    path: "/services/reports/county",
+    title: "Washington county market analysis",
+    description: "Verified Washington county AFH supply indicators from directory aggregates. Occupancy and profitability figures are not included.",
+  },
+  {
+    path: "/services/reports/feasibility",
+    title: "Washington location feasibility briefing",
+    description: "Combines verified city and county AFH directory aggregates for aspiring operators. No occupancy or profitability forecasts.",
+  },
 ];
 
 /**

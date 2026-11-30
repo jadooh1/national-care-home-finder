@@ -161,8 +161,17 @@ jobs:
       - name: Check the Option A premium ledger
         run: node --experimental-strip-types --test supabase/proposals/tests/premium_option_a.ts
 
+      - name: Check Washington commercial monetization acceleration
+        run: node --experimental-strip-types --test supabase/proposals/tests/commercial_monetization_acceleration.ts
+
+      - name: Check Washington commercial acceptance extensions
+        run: node --experimental-strip-types --test supabase/proposals/tests/commercial_acceptance_extension.ts
+
       - name: Check visitor feedback and analytics preparation
         run: node --experimental-strip-types --test supabase/proposals/tests/visitor_feedback_and_analytics.ts
+
+      - name: Check Vercel Web Analytics privacy and UTM preservation
+        run: node --experimental-strip-types --test supabase/proposals/tests/vercel_web_analytics_privacy.ts
 
       - name: Check the state directory preparation
         run: node --experimental-strip-types --test supabase/proposals/tests/state_directory_preparation.ts

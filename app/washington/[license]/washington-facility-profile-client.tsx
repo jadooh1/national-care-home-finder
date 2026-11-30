@@ -43,6 +43,7 @@ export default function WashingtonFacilityProfileClient({
   const text = copy[locale].profile;
   const [facility, setFacility] = useState<Facility | null>(initialFacility);
   const [published, setPublished] = useState<PublishedContent[]>([]);
+  const [marketing, setMarketing] = useState<{ fieldName: string; value: string }[]>([]);
   const [loading, setLoading] = useState(initialFacility === null);
   const [error, setError] = useState<"" | "unavailable">("");
   const [notFound, setNotFound] = useState(false);
@@ -111,6 +112,15 @@ export default function WashingtonFacilityProfileClient({
       }
       if (cancelled) return;
       setPublished(ownerText);
+      try {
+        const marketingResponse = await fetch(`/api/owner/marketing-fields?facilityId=${encodeURIComponent(home.id)}`);
+        const marketingPayload = (await marketingResponse.json()) as { ok?: boolean; fields?: { fieldName: string; value: string }[] };
+        if (!cancelled && marketingPayload.ok && Array.isArray(marketingPayload.fields)) {
+          setMarketing(marketingPayload.fields);
+        }
+      } catch {
+        if (!cancelled) setMarketing([]);
+      }
       setLoading(false);
     }
     void load();
@@ -170,6 +180,36 @@ export default function WashingtonFacilityProfileClient({
                   <div key={item.field_name}>
                     <h3 style={{ margin: "16px 0 6px", fontSize: 18 }}>{isPublishedField(item.field_name) ? text.published[item.field_name] : item.field_name}</h3>
                     <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.7, margin: 0 }}>{item.published_value}</p>
+                  </div>
+                ))}
+              </section>
+            )}
+            {marketing.length > 0 && (
+              <section className="print-omit" style={card} aria-labelledby="enhanced-profile-heading">
+                <h2 id="enhanced-profile-heading" style={{ margin: "0 0 10px", fontSize: 23 }}>
+                  {locale === "es" ? "Perfil mejorado del propietario" : "Enhanced owner profile"}
+                </h2>
+                {marketing.map((item) => (
+                  <div key={item.fieldName} style={{ marginTop: 12 }}>
+                    {item.fieldName === "vacancy_announcement" ? (
+                      <>
+                        <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>{locale === "es" ? "Anuncio de vacante" : "Vacancy announcement"}</h3>
+                        <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.7, margin: 0 }}>{item.value}</p>
+                        <p style={{ color: C.muted, fontSize: 13 }}>{locale === "es" ? "Declaración del propietario — no es la capacidad DSHS." : "Owner statement — not DSHS capacity."}</p>
+                      </>
+                    ) : (
+                      <>
+                        <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>{locale === "es" ? "Galería" : "Photo gallery"}</h3>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
+                          {item.value.split(/\n+/).map((url) => url.trim()).filter(Boolean).map((url) => (
+                            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={url} alt="" style={{ width: "100%", height: 120, objectFit: "cover", borderRadius: 10, border: `1px solid ${C.border}` }} />
+                            </a>
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </div>
                 ))}
               </section>

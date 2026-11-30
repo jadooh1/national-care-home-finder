@@ -1,12 +1,58 @@
 "use client";
 
+import { useEffect, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { LanguageSelector, useLanguage } from "./language";
+import { preserveCampaignParamsInPath } from "../lib/analytics";
 import { navigationCopy } from "../lib/locale";
+
+const LOCATION_EVENT = "nchf:location";
+let historyPatched = false;
+
+function ensureHistoryLocationEvents() {
+  if (historyPatched || typeof window === "undefined") return;
+  historyPatched = true;
+  const { pushState, replaceState } = window.history;
+  window.history.pushState = function pushStatePatched(...args) {
+    const result = pushState.apply(this, args as Parameters<History["pushState"]>);
+    window.dispatchEvent(new Event(LOCATION_EVENT));
+    return result;
+  };
+  window.history.replaceState = function replaceStatePatched(...args) {
+    const result = replaceState.apply(this, args as Parameters<History["replaceState"]>);
+    window.dispatchEvent(new Event(LOCATION_EVENT));
+    return result;
+  };
+}
+
+/** Read current search and stay in sync with soft-nav history rewrites. */
+function useCampaignSearch(): string {
+  const [campaignSearch, setCampaignSearch] = useState("");
+  useEffect(() => {
+    ensureHistoryLocationEvents();
+    const sync = () => setCampaignSearch(window.location.search);
+    sync();
+    window.addEventListener("popstate", sync);
+    window.addEventListener(LOCATION_EVENT, sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener(LOCATION_EVENT, sync);
+    };
+  }, []);
+  return campaignSearch;
+}
+
+/** Next.js Link that carries allowlisted campaign UTMs from the current URL. */
+export function CampaignAwareLink({ href, ...props }: ComponentProps<typeof Link>) {
+  const campaignSearch = useCampaignSearch();
+  const nextHref = preserveCampaignParamsInPath(String(href), campaignSearch);
+  return <Link href={nextHref} {...props} />;
+}
 
 export function WashingtonPublicHeader({ current }: { current?: "directory" | "map" | "cities" | "counties" | "demographics" | "opportunity" | "profile" }) {
   const { locale } = useLanguage();
   const copy = navigationCopy[locale];
+  const campaignSearch = useCampaignSearch();
   const links = [
     { id: "directory", href: "/washington", label: copy.directory },
     { id: "map", href: "/washington/map", label: copy.map },
@@ -69,7 +115,11 @@ export function WashingtonPublicHeader({ current }: { current?: "directory" | "m
           <summary>{copy.summary}</summary>
           <nav aria-label={copy.navLabel} className="wa-nav">
             {links.map((link) => (
-              <Link key={link.id} href={link.href} aria-current={current === link.id ? "page" : undefined}>
+              <Link
+                key={link.id}
+                href={preserveCampaignParamsInPath(link.href, campaignSearch)}
+                aria-current={current === link.id ? "page" : undefined}
+              >
                 {link.label}
               </Link>
             ))}

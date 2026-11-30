@@ -58,6 +58,13 @@ export function washingtonPublicRestConfig(
   };
 }
 
+/** False when Preview/Production builds omit publishable REST credentials. */
+export function isWashingtonPublicRestConfigured(
+  config: WashingtonPublicRestConfig = washingtonPublicRestConfig(),
+): boolean {
+  return restEndpoint(WASHINGTON_LISTED_FACILITIES_VIEW, config) !== null;
+}
+
 function restEndpoint(path: string, config: WashingtonPublicRestConfig): URL | null {
   try {
     const endpoint = new URL(`/rest/v1/${path}`, config.supabaseUrl);

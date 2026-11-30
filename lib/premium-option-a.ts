@@ -63,6 +63,12 @@ export const ENTITLEMENTS: readonly Entitlement[] = [
     es: "Enviar un reclamo del centro y ver el estado de la revisión.",
   },
   {
+    id: "factual-corrections",
+    tier: "free",
+    en: "Propose factual corrections to official listing fields for administrator review.",
+    es: "Proponer correcciones factuales a los campos oficiales para revisión administrativa.",
+  },
+  {
     id: "administrator-review",
     tier: "free",
     en: "An administrator can approve or reject a claim or a listing proposal.",
@@ -81,6 +87,9 @@ export const ENTITLEMENTS: readonly Entitlement[] = [
     es: "Mostrar la descripción, los servicios y las comodidades aprobados del propietario para un centro.",
   },
 ];
+
+/** Option A public text gate remains the single production entitlement for owner marketing copy. */
+export const OPTION_A_PUBLIC_TEXT_ENTITLEMENT = "owner-listing-text";
 
 export type DevelopmentCheckout = {
   mode: "development";

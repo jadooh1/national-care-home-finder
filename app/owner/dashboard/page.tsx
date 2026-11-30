@@ -24,6 +24,7 @@ import {
   rememberSubmittedClaim,
 } from "../../../lib/owner-dashboard";
 import { OWNER_FACILITY_COLUMNS, readManagedOwnerFacilities, searchOwnerFacilities, type OwnerFacilityClient } from "../../../lib/owner-facility-read";
+import { OWNER_PLANS, formatUsdCents } from "../../../lib/commercial-catalog";
 import { captureAndStripAuthCallback, recoveryPending, markRecoveryPending } from "../../../lib/password-recovery";
 import { supabase } from "../../../lib/supabase";
 
@@ -277,6 +278,12 @@ export default function OwnerDashboard() {
           <h2>{text.manage}</h2>
           <p>{text.manageBody}</p>
           <Link
+            href="/owner/analytics"
+            style={{ color: "#176b53", fontWeight: 700, marginRight: 14 }}
+          >
+            {locale === "es" ? "Analítica" : "Analytics"}
+          </Link>
+          <Link
             href="/owner/listing-edits"
             style={{
               display: "inline-block",
@@ -290,6 +297,34 @@ export default function OwnerDashboard() {
           >
             {text.manage}
           </Link>
+        </section>
+        <section style={card} aria-labelledby="owner-plans-heading">
+          <h2 id="owner-plans-heading">{locale === "es" ? "Planes comerciales (Washington)" : "Commercial plans (Washington)"}</h2>
+          <p>
+            {locale === "es"
+              ? "Su cuenta gratuita incluye reclamo y correcciones factuales. Los planes de pago están listos en el catálogo; los cargos en producción permanecen desactivados."
+              : "Your free account includes claims and factual corrections. Paid plans are catalogued; production charges remain disabled."}
+          </p>
+          <ul style={{ margin: "0 0 14px", paddingLeft: 18, lineHeight: 1.5 }}>
+            {OWNER_PLANS.map((plan) => (
+              <li key={plan.id}>
+                <strong>{plan[locale].name}</strong>
+                {" — "}
+                {plan.priceCents === 0
+                  ? locale === "es"
+                    ? "Gratis"
+                    : "Free"
+                  : `${formatUsdCents(plan.priceCents)}/${locale === "es" ? "mes" : "mo"}`}
+                {": "}
+                {plan[locale].summary}
+              </li>
+            ))}
+          </ul>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <Link href="/pricing" style={{ color: "#176b53", fontWeight: 700 }}>{locale === "es" ? "Comparar precios" : "Compare pricing"}</Link>
+            <Link href="/services" style={{ color: "#176b53", fontWeight: 700 }}>{locale === "es" ? "Servicios para propietarios" : "Owner services"}</Link>
+            <Link href="/early-access" style={{ color: "#176b53", fontWeight: 700 }}>{locale === "es" ? "Acceso anticipado" : "Early access"}</Link>
+          </div>
         </section>
         <section style={card}>
           <h2>{text.claimsTitle}</h2>

@@ -1,0 +1,248 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { CommercialShell, commercialColors as C } from "../../components/commercial-shell";
+import { useLanguage, usePageTitle } from "../../components/language";
+import {
+  ASPIRING_PRODUCTS,
+  OWNER_PLANS,
+  commercialCheckoutIntent,
+  formatUsdCents,
+  stripeTestModePrepared,
+  type OwnerPlanId,
+} from "../../lib/commercial-catalog";
+import { trackCommercialConversion } from "../../lib/commercial-conversion";
+
+export default function PricingPage() {
+  const { locale } = useLanguage();
+  const es = locale === "es";
+  usePageTitle(es ? "Precios comerciales — Washington" : "Washington commercial pricing");
+  const [notice, setNotice] = useState("");
+  const stripePrep = stripeTestModePrepared();
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+
+  useEffect(() => {
+    trackCommercialConversion("commercial_pricing_view", { path: "/pricing" });
+  }, []);
+
+  async function selectPlan(planId: OwnerPlanId) {
+    trackCommercialConversion("commercial_plan_select", { plan: planId, path: "/pricing" });
+    const plan = OWNER_PLANS.find((item) => item.id === planId);
+    if (!plan || plan.priceCents === 0) {
+      setNotice(es ? "El plan Gratis no requiere pago. Continúe con el registro de propietario." : "Free plan needs no payment. Continue with owner registration.");
+      return;
+    }
+    try {
+      const intent = commercialCheckoutIntent({
+        supabaseUrl,
+        sku: `owner-${plan.id}`,
+        amountCents: plan.priceCents,
+        interval: plan.interval,
+      });
+      const checkout = await fetch("/api/commercial/stripe/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sku: `owner-${plan.id}` }),
+      });
+      const checkoutPayload = (await checkout.json()) as { ok?: boolean; session?: { id: string; url: string }; note?: string };
+      trackCommercialConversion("commercial_checkout_blocked_prod", { plan: planId });
+      setNotice(
+        es
+          ? `${intent.message} Sesión test ${checkoutPayload.session?.id ?? "n/a"} — sin cargo.`
+          : `${intent.message} Test session ${checkoutPayload.session?.id ?? "n/a"} — no charge.`,
+      );
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Checkout unavailable.");
+    }
+  }
+
+  async function selectProduct(productId: string) {
+    trackCommercialConversion("commercial_aspiring_product_select", { product: productId, path: "/pricing" });
+    const product = ASPIRING_PRODUCTS.find((item) => item.id === productId);
+    if (!product) return;
+    if (product.id === "city-market-report") {
+      window.location.href = "/services/reports/city";
+      return;
+    }
+    if (product.id === "county-market-analysis") {
+      window.location.href = "/services/reports/county";
+      return;
+    }
+    if (product.id === "location-feasibility-report") {
+      window.location.href = "/services/reports/feasibility";
+      return;
+    }
+    try {
+      const intent = commercialCheckoutIntent({
+        supabaseUrl,
+        sku: `aspiring-${product.id}`,
+        amountCents: product.priceCents,
+        interval: product.interval,
+      });
+      const checkout = await fetch("/api/commercial/stripe/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sku: `aspiring-${product.id}` }),
+      });
+      const checkoutPayload = (await checkout.json()) as { ok?: boolean; session?: { id: string } };
+      trackCommercialConversion("commercial_checkout_blocked_prod", { product: productId });
+      setNotice(
+        es
+          ? `${intent.message} Sesión test ${checkoutPayload.session?.id ?? "n/a"} — sin cargo.`
+          : `${intent.message} Test session ${checkoutPayload.session?.id ?? "n/a"} — no charge.`,
+      );
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Checkout unavailable.");
+    }
+  }
+
+  return (
+    <CommercialShell current="pricing">
+      <h1 style={{ margin: "0 0 10px", fontSize: "clamp(28px, 4vw, 40px)" }}>
+        {es ? "Comparación de precios" : "Pricing comparison"}
+      </h1>
+      <p style={{ margin: "0 0 24px", maxWidth: 720, color: C.muted, lineHeight: 1.5 }}>
+        {es
+          ? "Estructura propuesta para propietarios y aspirantes en Washington. Los cargos con tarjeta en producción permanecen desactivados."
+          : "Proposed structure for Washington owners and aspiring operators. Production card charges remain disabled."}
+      </p>
+
+      <section aria-labelledby="owner-pricing-heading" style={{ marginBottom: 36 }}>
+        <h2 id="owner-pricing-heading" style={{ margin: "0 0 14px", fontSize: 22 }}>
+          {es ? "Suscripciones de propietarios" : "Owner subscriptions"}
+        </h2>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", background: C.white, minWidth: 640 }}>
+            <thead>
+              <tr style={{ background: C.navy, color: "#fff" }}>
+                <th style={th}>{es ? "Plan" : "Plan"}</th>
+                <th style={th}>{es ? "Precio" : "Price"}</th>
+                <th style={th}>{es ? "Incluye" : "Includes"}</th>
+                <th style={th}>{es ? "Acción" : "Action"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {OWNER_PLANS.map((plan) => {
+                const copy = plan[locale];
+                return (
+                  <tr key={plan.id} style={{ borderTop: `1px solid ${C.border}` }}>
+                    <td style={td}><strong>{copy.name}</strong></td>
+                    <td style={td}>
+                      {plan.priceCents === 0
+                        ? es
+                          ? "Gratis"
+                          : "Free"
+                        : `${formatUsdCents(plan.priceCents)}/${es ? "mes" : "mo"}`}
+                    </td>
+                    <td style={td}>{copy.summary}</td>
+                    <td style={td}>
+                      {plan.priceCents === 0 ? (
+                        <Link href="/owner?mode=register" style={{ color: C.teal, fontWeight: 800 }}>
+                          {es ? "Registrarse" : "Register"}
+                        </Link>
+                      ) : (
+                        <button type="button" onClick={() => selectPlan(plan.id)} style={buttonStyle}>
+                          {es ? "Solicitar (sin cargo)" : "Request (no charge)"}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="aspiring-pricing-heading" style={{ marginBottom: 28 }}>
+        <h2 id="aspiring-pricing-heading" style={{ margin: "0 0 14px", fontSize: 22 }}>
+          {es ? "Productos para aspirantes" : "Aspiring-owner products"}
+        </h2>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", background: C.white, minWidth: 640 }}>
+            <thead>
+              <tr style={{ background: C.navy, color: "#fff" }}>
+                <th style={th}>{es ? "Producto" : "Product"}</th>
+                <th style={th}>{es ? "Precio" : "Price"}</th>
+                <th style={th}>{es ? "Base de datos" : "Data basis"}</th>
+                <th style={th}>{es ? "Acción" : "Action"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ASPIRING_PRODUCTS.map((product) => {
+                const copy = product[locale];
+                return (
+                  <tr key={product.id} style={{ borderTop: `1px solid ${C.border}` }}>
+                    <td style={td}><strong>{copy.name}</strong></td>
+                    <td style={td}>
+                      {formatUsdCents(product.priceCents)}
+                      {product.interval === "month" ? (es ? "/mes" : "/mo") : ""}
+                    </td>
+                    <td style={td}>{product.dataBasis}</td>
+                    <td style={td}>
+                      <button type="button" onClick={() => selectProduct(product.id)} style={buttonStyle}>
+                        {es ? "Solicitar (sin cargo)" : "Request (no charge)"}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {notice ? (
+        <p role="status" style={{ padding: 14, background: "#e7f3f8", borderRadius: 10, border: `1px solid ${C.border}` }}>
+          {notice}
+        </p>
+      ) : null}
+
+      <p style={{ marginTop: 20, color: C.muted, fontSize: 14 }}>
+        {es ? "Preparación Stripe:" : "Stripe preparation:"} {stripePrep.note}{" "}
+        ({stripePrep.publishableKeyEnv} / {stripePrep.secretKeyEnv}; liveCharges={String(stripePrep.liveCharges)}).
+      </p>
+
+      <div style={{ marginTop: 20, display: "flex", flexWrap: "wrap", gap: 12 }}>
+        <Link href="/early-access" style={primaryCta}>
+          {es ? "Acceso anticipado voluntario" : "Voluntary early access"}
+        </Link>
+        <Link href="/services" style={secondaryCta}>
+          {es ? "Servicios para propietarios" : "Owner services"}
+        </Link>
+      </div>
+    </CommercialShell>
+  );
+}
+
+const th: React.CSSProperties = { textAlign: "left", padding: "12px 14px", fontWeight: 700 };
+const td: React.CSSProperties = { padding: "12px 14px", verticalAlign: "top", fontSize: 14, lineHeight: 1.45 };
+const buttonStyle: React.CSSProperties = {
+  background: C.teal,
+  color: "#fff",
+  border: 0,
+  borderRadius: 8,
+  padding: "8px 12px",
+  fontWeight: 800,
+  cursor: "pointer",
+};
+const primaryCta: React.CSSProperties = {
+  display: "inline-block",
+  background: C.navy,
+  color: "#fff",
+  fontWeight: 800,
+  textDecoration: "none",
+  padding: "12px 18px",
+  borderRadius: 10,
+};
+const secondaryCta: React.CSSProperties = {
+  display: "inline-block",
+  background: C.white,
+  color: C.navy,
+  fontWeight: 800,
+  textDecoration: "none",
+  padding: "12px 18px",
+  borderRadius: 10,
+  border: `1px solid ${C.border}`,
+};
