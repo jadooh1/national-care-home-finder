@@ -50,16 +50,27 @@ test("early-access registrations are persisted and measurable without raw email"
   if (!prepared.ok) return;
   assert.ok(prepared.record.contactHash);
   assert.doesNotMatch(prepared.record.contactHash, /owner@example/);
+  assert.equal(prepared.record.environment, "development");
   const saved = persistEarlyAccessRegistration(prepared.record);
   const found = findEarlyAccessById(saved.id);
   assert.ok(found);
   const receipt = publicEarlyAccessReceipt(saved);
   assert.equal(receipt.stored, true);
+  assert.equal(receipt.environment, "development");
   assert.equal("contactHash" in receipt, false);
   const counts = earlyAccessAggregateCounts();
   assert.ok(counts.total >= 1);
   assert.ok(counts.aspiring >= 1);
   assert.equal(prepareEarlyAccessRegistration({ interest: "nope" }).ok, false);
+});
+
+test("early-access writes are development Supabase host only", async () => {
+  const { earlyAccessWritesAllowed, EARLY_ACCESS_DEVELOPMENT_HOST } = await import(
+    "../../../lib/commercial-early-access.ts"
+  );
+  assert.equal(earlyAccessWritesAllowed(`https://${EARLY_ACCESS_DEVELOPMENT_HOST}`), true);
+  assert.equal(earlyAccessWritesAllowed("https://yiehgstweswxjakbcdzc.supabase.co"), false);
+  assert.equal(earlyAccessWritesAllowed(""), false);
 });
 
 test("city and county reports use verified directory aggregates only", () => {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CountyMarketReportClientFallback } from "../../../../components/market-report-client-fallback";
 import { buildCountyMarketReport, findCountyMarketRow } from "../../../../lib/market-intelligence-report";
 import {
   isWashingtonPublicRestConfigured,
@@ -35,13 +36,18 @@ export default async function CountyMarketReportPage({
     return (
       <main style={page}>
         <Shell>
-          <h1 style={h1}>County report unavailable</h1>
-          <p role="alert" style={lead}>
-            {configMissing
-              ? "This deployment is missing the public Supabase directory credentials (NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY). Enable them for Preview, then redeploy."
-              : "The Washington county market summary could not be loaded."}
-          </p>
-          <Link href="/washington/counties" style={cta}>Back to counties</Link>
+          {configMissing ? (
+            <>
+              <h1 style={h1}>Loading county report from directory client…</h1>
+              <CountyMarketReportClientFallback county={county} />
+            </>
+          ) : (
+            <>
+              <h1 style={h1}>County report unavailable</h1>
+              <p role="alert" style={lead}>The Washington county market summary could not be loaded.</p>
+              <Link href="/washington/counties" style={cta}>Back to counties</Link>
+            </>
+          )}
         </Shell>
       </main>
     );

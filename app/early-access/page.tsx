@@ -99,8 +99,8 @@ export default function EarlyAccessPage() {
       </h1>
       <p style={{ margin: "0 0 20px", maxWidth: 720, color: C.muted, lineHeight: 1.5 }}>
         {es
-          ? "Sin cargo. El interés se guarda en el servidor (el correo opcional se almacena solo como hash). Medible por ID de registro."
-          : "No charge. Interest is stored on the server (optional email is stored as a hash only). Measurable by registration ID."}
+          ? "Sin cargo. Solo el entorno de desarrollo (Supabase ajjsyloyihcqdomywhik) guarda registros. El correo opcional se almacena solo como hash."
+          : "No charge. Registrations are stored on the development Supabase project only (ajjsyloyihcqdomywhik). Optional email is stored as a hash only."}
       </p>
 
       {!ready ? (

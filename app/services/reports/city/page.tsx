@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CityMarketReportClientFallback } from "../../../../components/market-report-client-fallback";
 import { buildCityMarketReport, findCityMarketRow } from "../../../../lib/market-intelligence-report";
 import {
   isWashingtonPublicRestConfigured,
@@ -37,13 +38,18 @@ export default async function CityMarketReportPage({
     return (
       <main style={page}>
         <Shell>
-          <h1 style={h1}>City market report unavailable</h1>
-          <p role="alert" style={lead}>
-            {configMissing
-              ? "This deployment is missing the public Supabase directory credentials (NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY). Enable them for Preview, then redeploy."
-              : "The Washington city market summary could not be loaded. Try again shortly."}
-          </p>
-          <Link href="/washington/cities" style={cta}>Back to cities</Link>
+          {configMissing ? (
+            <>
+              <h1 style={h1}>Loading city report from directory client…</h1>
+              <CityMarketReportClientFallback city={city} county={county || undefined} />
+            </>
+          ) : (
+            <>
+              <h1 style={h1}>City market report unavailable</h1>
+              <p role="alert" style={lead}>The Washington city market summary could not be loaded. Try again shortly.</p>
+              <Link href="/washington/cities" style={cta}>Back to cities</Link>
+            </>
+          )}
         </Shell>
       </main>
     );

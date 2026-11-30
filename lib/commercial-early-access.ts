@@ -1,5 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 
+/** Development Supabase only — mirrored from commercial-catalog / premium-option-a. */
+export const EARLY_ACCESS_DEVELOPMENT_HOST = "ajjsyloyihcqdomywhik.supabase.co";
+
 export const EARLY_ACCESS_INTERESTS = [
   "owner-professional",
   "owner-premium",
@@ -18,7 +21,19 @@ export type EarlyAccessRecord = {
   createdAt: string;
   source: "api";
   charged: false;
+  environment: "development";
 };
+
+/** Early-access writes are development-only (ajjsyloyihcqdomywhik). */
+export function earlyAccessWritesAllowed(
+  supabaseUrl: string = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+): boolean {
+  try {
+    return new URL(supabaseUrl).hostname === EARLY_ACCESS_DEVELOPMENT_HOST;
+  } catch {
+    return false;
+  }
+}
 
 export type EarlyAccessInput = {
   interest: string;
@@ -80,6 +95,7 @@ export function prepareEarlyAccessRegistration(input: EarlyAccessInput): {
       createdAt: new Date().toISOString(),
       source: "api",
       charged: false,
+      environment: "development",
     },
   };
 }
@@ -119,6 +135,7 @@ export function publicEarlyAccessReceipt(record: EarlyAccessRecord): {
   createdAt: string;
   charged: false;
   stored: true;
+  environment: "development";
 } {
   return {
     id: record.id,
@@ -126,5 +143,6 @@ export function publicEarlyAccessReceipt(record: EarlyAccessRecord): {
     createdAt: record.createdAt,
     charged: false,
     stored: true,
+    environment: "development",
   };
 }

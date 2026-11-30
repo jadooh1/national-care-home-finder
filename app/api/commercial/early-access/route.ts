@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   earlyAccessAggregateCounts,
+  earlyAccessWritesAllowed,
   findEarlyAccessById,
   persistEarlyAccessRegistration,
   prepareEarlyAccessRegistration,
@@ -11,10 +12,20 @@ export const dynamic = "force-dynamic";
 
 /**
  * POST stores a voluntary early-access registration (no charge).
+ * Writes are allowed only when NEXT_PUBLIC_SUPABASE_URL is the development project.
  * Optional contact is hashed server-side; raw email is never persisted.
- * GET ?id= returns a public receipt; GET ?metrics=1&key= returns aggregates when EARLY_ACCESS_METRICS_KEY matches.
  */
 export async function POST(request: Request) {
+  if (!earlyAccessWritesAllowed()) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "development-only",
+        message: "Early-access registrations are stored on the development Supabase project only.",
+      },
+      { status: 403 },
+    );
+  }
   let body: unknown;
   try {
     body = await request.json();
@@ -40,6 +51,9 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  if (!earlyAccessWritesAllowed()) {
+    return NextResponse.json({ ok: false, error: "development-only" }, { status: 403 });
+  }
   const url = new URL(request.url);
   const id = url.searchParams.get("id");
   if (id) {
@@ -53,7 +67,7 @@ export async function GET(request: Request) {
     if (!key || provided !== key) {
       return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
     }
-    return NextResponse.json({ ok: true, counts: earlyAccessAggregateCounts() });
+    return NextResponse.json({ ok: true, counts: earlyAccessAggregateCounts(), environment: "development" });
   }
   return NextResponse.json({ ok: false, error: "bad-request" }, { status: 400 });
 }
