@@ -57,22 +57,40 @@ export default function PricingPage() {
     }
   }
 
-  function selectProduct(productId: string) {
+  async function selectProduct(productId: string) {
     trackCommercialConversion("commercial_aspiring_product_select", { product: productId, path: "/pricing" });
     const product = ASPIRING_PRODUCTS.find((item) => item.id === productId);
     if (!product) return;
-    const intent = commercialCheckoutIntent({
-      supabaseUrl,
-      sku: `aspiring-${product.id}`,
-      amountCents: product.priceCents,
-      interval: product.interval,
-    });
-    trackCommercialConversion("commercial_checkout_blocked_prod", { product: productId });
-    setNotice(
-      es
-        ? `${intent.message} Producto: ${product[locale].name}.`
-        : `${intent.message} Product: ${product[locale].name}.`,
-    );
+    if (product.id === "city-market-report") {
+      window.location.href = "/services/reports/city";
+      return;
+    }
+    if (product.id === "county-market-analysis") {
+      window.location.href = "/services/reports/county";
+      return;
+    }
+    try {
+      const intent = commercialCheckoutIntent({
+        supabaseUrl,
+        sku: `aspiring-${product.id}`,
+        amountCents: product.priceCents,
+        interval: product.interval,
+      });
+      const checkout = await fetch("/api/commercial/stripe/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sku: `aspiring-${product.id}` }),
+      });
+      const checkoutPayload = (await checkout.json()) as { ok?: boolean; session?: { id: string } };
+      trackCommercialConversion("commercial_checkout_blocked_prod", { product: productId });
+      setNotice(
+        es
+          ? `${intent.message} Sesión test ${checkoutPayload.session?.id ?? "n/a"} — sin cargo.`
+          : `${intent.message} Test session ${checkoutPayload.session?.id ?? "n/a"} — no charge.`,
+      );
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Checkout unavailable.");
+    }
   }
 
   return (
