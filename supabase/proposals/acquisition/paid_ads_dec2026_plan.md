@@ -21,8 +21,8 @@
 
 | Campaign | Lifetime | Dates | Geo | Destination | Creative | Status |
 |----------|---------:|-------|-----|-------------|----------|--------|
-| `WA_Dec2026_Family_Directory` | $120 | Dec 1–30 | WA, US | Family UTM URL below | `nchf-family-acquisition.mp4` | **PAUSED** until activation |
-| `WA_Dec2026_Owner_Claim` | $60 | Dec 1–30 | WA, US | Owner UTM URL below | `nchf-owner-acquisition.mp4` | **PAUSED** until activation |
+| `WA_Dec2026_Family_Directory` | $120 | Dec 1–30 | WA, US | Family UTM URL below | `nchf-family-acquisition.mp4` | **Scheduled Dec 1** — frozen |
+| `WA_Dec2026_Owner_Claim` | $60 | Dec 1–30 | WA, US | Owner UTM URL below | `nchf-owner-acquisition.mp4` | **Scheduled Dec 1** — frozen |
 
 Placements: Facebook + Instagram. No Advantage+ budget that can exceed $180 combined.
 
@@ -41,8 +41,8 @@ Primary text must include:
 **Type:** Search only (Search Partners **off**; Display expansion **off**).  
 **Budget:** Prefer **campaign total budget $120** with start **2026-12-01** and end **2026-12-30** (hard-caps period spend; avoids daily×30.4 overshoot). If UI forces average daily only: set **$4.00/day** and rely on account/campaign end date + manual pause at $120 — still monitor so Dec billed ≤ $120.  
 **Geo:** Washington, United States.  
-**Status:** **PAUSED** until Google Ads auth + billing + explicit activation.  
-**Bidding:** Manual CPC or Maximize Clicks with bid cap — **no** Smart Bidding that requires conversion pixels (6B).
+**Status:** Built **Paused** (ID `24576152357`); **standing auth** to **enable on Dec 1** after review clears + $120 control verified.  
+**Bidding:** Maximize clicks · max CPC $2.50 — **no** conversion-pixel Smart Bidding (6B).
 
 ### Ad group A — Families (~$80 of $120 intent)
 
@@ -83,14 +83,16 @@ RSA descriptions must carry the independence disclaimer. No government/DSHS affi
 - Landing URL matches offer (directory vs owner claim)  
 - No medical/guarantee claims  
 
-## Activation rule
+## Activation rule (accepted 2026-11-30)
 
-1. Meta personal security checkpoint cleared **by human** (agent does **not** retry failed Meta logins).  
-2. Meta: build PAUSED campaigns → payment + phone by human → spend limit $180 → activate only on explicit go.  
-3. Google: business login + billing → build PAUSED $120 Search → activate only on explicit go.  
-4. Never enable TikTok paid in December under this authorization.  
-5. Preserve organic Meta Planner / Pinterest / other organic schedules.
+1. Meta Family/Owner: Scheduled Dec 1 with $180 account limit — **frozen** unless verified issue.  
+2. Google Search: on **Dec 1**, after review clears and **$120** control verified, **enable without further approval**.  
+3. Never enable TikTok paid in December.  
+4. No new campaigns, no auto budget increases, WA only, end Dec 30, combined ≤ **$300**, **6B**.  
+5. Preserve organic publication schedules.  
+6. Contact human only for critical blockers or out-of-scope decisions.
 
 ## Monitoring (6B)
 
-`paid_ads_dec2026_performance.csv` — spend, clicks, UTM landings, owner registrations, listing claims from admin ledger.
+Dec 1 launch report · Dec 4 initial · Dec 7 comprehensive.  
+`paid_ads_dec2026_performance.csv` — spend, impressions, clicks, CTR, CPC; **aggregate** registrations & claims **separate** from attributable ad conversions.
