@@ -3,7 +3,7 @@
 **Cadence:** Every Monday (or next business day).  
 **Fill:** this file (copy a new dated section) + `weekly_acquisition_tracker.csv` + update `prospect_funnel_tracker_batch1.csv`.  
 **Baselines:** Owner claims **0** (2026-11-27). GSC Pages Indexed **277** / Not indexed **6,013** (2026-11-22).  
-**Guardrails:** No GA substitution; no paid ads; phases 2–3 held until Phase 1 response review.
+**Guardrails:** Production GA4/pixels off; Vercel Web Analytics aggregates only (when enabled at $0). Paid Dec ads capped at **$300**. Phases 2–3 held until Phase 1 response review.
 
 ---
 
@@ -62,12 +62,22 @@ Source: admin owner-claim ledger (human).
 
 Do not re-submit sitemap unless GSC shows an error.
 
+### 5b. Site analytics (Vercel aggregates — see also `daily_commercial_analytics.md`)
+
+| Metric | This week |
+|--------|----------:|
+| Visitors | |
+| Page views | |
+| Top referrer | |
+| Top geo | |
+
 ### 6. Spend
 
 | Item | This week USD | Cumulative USD | Cap |
 |------|--------------:|---------------:|----:|
 | Printing + postage | 0 | 0 | 150 |
-| Paid ads / boosts | 0 | 0 | **$0 — forbidden** |
+| Paid ads (Meta + Google) | 0 | 0 | **300** |
+| Vercel Web Analytics Plus / extra | 0 | 0 | **$0 — not authorized** |
 
 ### 7. Decisions / human blockers
 

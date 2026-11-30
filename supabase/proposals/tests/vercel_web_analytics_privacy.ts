@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import {
+  measurementIdReady,
+  redactAnalyticsPageUrl,
+} from "../../../lib/analytics.ts";
+
+const siteAnalytics = readFileSync("components/site-analytics.tsx", "utf8");
+const proposal = readFileSync(
+  "supabase/proposals/20261130070000_vercel_web_analytics_privacy.md",
+  "utf8",
+);
+const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+
+test("package includes @vercel/analytics and site mounts Analytics with beforeSend", () => {
+  assert.ok(pkg.dependencies["@vercel/analytics"]);
+  assert.match(siteAnalytics, /@vercel\/analytics\/next/);
+  assert.match(siteAnalytics, /beforeSend/);
+  assert.match(siteAnalytics, /redactAnalyticsPageUrl/);
+  assert.doesNotMatch(siteAnalytics, /fbq|fbevents/);
+  // Optional GA helper may remain for non-prod hosts, but only after measurementIdReady.
+  assert.match(siteAnalytics, /measurementIdReady/);
+});
+
+test("GA4 stays disabled on production hosts", () => {
+  assert.equal(measurementIdReady("www.nationalcarehomefinder.com", "G-DEVPREP01"), null);
+  assert.equal(measurementIdReady("nationalcarehomefinder.com", "G-ABC1234567"), null);
+});
+
+test("redactAnalyticsPageUrl keeps UTMs and drops sensitive query keys", () => {
+  const cleaned = redactAnalyticsPageUrl(
+    "/washington/758500?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=family&email=a@b.c&token=secret&diagnosis=dementia",
+  );
+  assert.equal(
+    cleaned,
+    "/washington/758500?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=family",
+  );
+  assert.equal(redactAnalyticsPageUrl("/owner?mode=login"), "/owner");
+  assert.equal(redactAnalyticsPageUrl("/washington"), "/washington");
+});
+
+test("proposal documents $0 cost gate and no Analytics Plus without approval", () => {
+  assert.match(proposal, /no additional charges/i);
+  assert.match(proposal, /Web Analytics Plus/);
+  assert.match(proposal, /\$10/);
+  assert.match(proposal, /GA4/);
+  assert.match(proposal, /Design 2/);
+});
