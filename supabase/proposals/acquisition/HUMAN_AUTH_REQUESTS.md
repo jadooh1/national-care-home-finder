@@ -1,16 +1,10 @@
 # Human authentication & payment requests
 
-## Paid ads Dec 2026 — do now
+## Paid ads Dec 2026
 
-**DESKTOP_READY_FOR_PAYMENT_AND_PHONE**
+**Meta:** Payment + phone done. Account spend limit **$180** set. Family **$120** + Owner **$60** **published / Scheduled for Dec 1**. **6B** (no GA4/pixels). **$0 spent** so far.
 
-1. **Meta payment** — remote Chrome Billing tab: Add payment method for ad account `1169734869342170`.  
-2. **Meta phone** — Account overview checklist: Add phone number + SMS.  
-3. After both: tell agent so spend limit **$180** can be set; campaigns stay **OFF** until you approve activation.
+Still needed for remaining $120 Google allocation:
 
-**Budgets locked:** Meta Family $120 + Owner $60 · Google $120 · TikTok paid skipped · total $300 · **6B** · **$0 spent**.
-
-## Later
-
-- Google Ads login for $120 Search (paused).  
-- TikTok organic when ready.
+1. **Google Ads** — Business login + billing; agent will build **PAUSED** then launch only on your go (≤ $120).  
+2. **TikTok organic** — When ready (paid skipped December).

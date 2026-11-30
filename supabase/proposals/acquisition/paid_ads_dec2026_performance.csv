@@ -1,5 +1,5 @@
 week_ending,channel,spend_usd,impressions,clicks,ctr,utm_landing_notes,owner_registrations,listing_claims,notes
-2026-12-07,meta,0,,,,,,WAIT checkpoint; paused build pending
-2026-12-07,google,0,,,,,,SPEC READY $120; auth pending
-2026-12-07,tiktok,0,,,,,,PAID_SKIPPED_DEC; organic when auth OK
-2026-12-07,TOTAL,0,,,,,,Cap remaining 300; $0 spent
+2026-11-30,meta,0,0,0,,scheduled_dec1_launch,0,0,Limit $180 set; Family $120 + Owner $60 ON Scheduled; 6B no pixels
+2026-11-30,google,0,,,,,,NOT_LAUNCHED; $120 authorized paused pending auth
+2026-11-30,tiktok,0,,,,,,PAID_SKIPPED_DEC
+2026-11-30,TOTAL,0,,,,,,Cap remaining 300

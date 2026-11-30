@@ -4,7 +4,7 @@
 **Claims baseline:** **0** legitimate production owner claims as of **2026-11-27**.  
 **Social:** Posts A/B1 **queued / suspended** (no auth retries).  
 **Hold:** Owner phases **2–3** until Phase 1 response review.  
-**Paid ads:** Dec 1–30 2026 **$300** — Meta **$180** / Google **$120** / TikTok paid **skipped** (`paid_ads_dec2026_plan.md`). Tracking **6B** (UTMs + claims). Meta checkpoint = human; campaigns **not live**. Organic schedules preserved; organic TikTok continues when auth resolves.
+**Paid ads:** Dec 1–30 2026 **$300** — Meta **$180** (Family+Owner **Scheduled Dec 1**, spend limit $180) / Google **$120** (not launched) / TikTok paid **skipped**. Tracking **6B**. See `paid_ads_dec2026_readiness.md`.
 
 ## Human actions only
 
