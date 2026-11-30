@@ -1,21 +1,16 @@
 # Human authentication & authorization requests
 
-## Vercel Web Analytics — cost + login (blocks production Enable)
+## Vercel Web Analytics — merge to main (production deploy)
 
-Code for privacy-friendly `@vercel/analytics` is on `development`. **Dashboard Enable is not done.**
+**Plan verified: Hobby — $0.** Dashboard Web Analytics **Enabled**. Analytics Plus **off**.
 
-1. Sign in to the Vercel team that owns `nationalcarehomefinder.com` (remote desktop or your account).  
-2. Confirm plan:  
-   - **Hobby:** Enable is **$0** within 50k events/mo — OK to Enable.  
-   - **Pro:** Events are **usage-billed** ($0.03/1k after credit). Reply **“approve Pro Web Analytics usage within existing credit / expect $0 invoice”** or **do not enable**.  
-3. **Do not** buy **Web Analytics Plus** ($10/mo) unless you separately approve that spend (needed only for dedicated UTM UI).  
-4. After $0 path confirmed: Project → Analytics → **Enable**, then deploy/merge the analytics code to production.
+Agent cannot open/merge the PR (GitHub 403 / main requires PR).
 
-## Paid ads (unchanged)
+Please merge: `cursor/vercel-web-analytics-5a8c` → `main`  
+Compare: https://github.com/jadooh1/national-care-home-finder/compare/main...cursor/vercel-web-analytics-5a8c  
 
-Standing Dec auth remains. Meta frozen. Google enable Dec 1 after review. Cap **$300**. **6B**.
+After merge, agent verifies production collection.
 
-## Optional
+## Paid ads
 
-- TikTok organic auth.  
-- Instagram bio.
+Standing Dec auth unchanged. Meta frozen. Google enable Dec 1 after review. Cap $300. 6B.

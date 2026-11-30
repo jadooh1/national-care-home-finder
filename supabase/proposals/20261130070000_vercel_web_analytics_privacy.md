@@ -20,7 +20,7 @@ Official pricing ([Vercel Web Analytics limits](https://vercel.com/docs/analytic
 2. **Do not purchase Web Analytics Plus** ($10/mo) without new spend approval.  
 3. Without Plus: still report **visitors, page views, referrers, geo** from the standard Analytics dashboard; treat **UTM** via allowlisted query retention in `beforeSend` + manual/ad platform UTM reports (paid ads already use UTMs).
 
-**Status 2026-11-30:** Vercel dashboard login not available in agent Chrome → plan not yet confirmed. Code + tests land first; **production Enable waits on human Vercel auth + $0 confirmation**.
+**Status 2026-11-30 (verified):** Team `amrasjad-6298` is on **Hobby**. Web Analytics **Enabled** on production project `national-care-home-finder-kkfa` via the Hobby “Included in your plan” path (**$0**; collection pauses at 50k events/mo; no payment method / no overage billing). **Analytics Plus not enabled.** Production deploy requires this narrow change on **`main`** (Vercel Production Branch).
 
 ## Privacy settings
 
