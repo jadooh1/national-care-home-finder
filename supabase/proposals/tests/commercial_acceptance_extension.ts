@@ -103,6 +103,7 @@ test("city and county reports use verified directory aggregates only", () => {
   assert.equal(findCountyMarketRow([{ county_name: "Yakima", total_afhs: 1, cities_represented: 1, homes_with_capacity: 1, known_licensed_beds: 1 }], "Yakima")?.county_name, "Yakima");
   assert.ok(existsSync("app/services/reports/city/page.tsx"));
   assert.ok(existsSync("app/services/reports/county/page.tsx"));
+  assert.ok(existsSync("app/services/reports/feasibility/page.tsx"));
 });
 
 test("owner marketing fields enforce entitlement and HTTPS gallery URLs", () => {

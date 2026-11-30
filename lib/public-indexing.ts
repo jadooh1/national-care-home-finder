@@ -91,6 +91,11 @@ export const WASHINGTON_PUBLIC_PAGES: readonly PublicPage[] = [
     title: "Washington county market analysis",
     description: "Verified Washington county AFH supply indicators from directory aggregates. Occupancy and profitability figures are not included.",
   },
+  {
+    path: "/services/reports/feasibility",
+    title: "Washington location feasibility briefing",
+    description: "Combines verified city and county AFH directory aggregates for aspiring operators. No occupancy or profitability forecasts.",
+  },
 ];
 
 /**
