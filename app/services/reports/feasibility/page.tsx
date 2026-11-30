@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ReportPurchaseCta } from "../../../../components/report-purchase-cta";
+import { analyzeCityCompetition, analyzeCountyCompetition } from "../../../../lib/market-competition";
 import {
   buildCityMarketReport,
   buildCountyMarketReport,
@@ -84,11 +85,15 @@ export default async function LocationFeasibilityPage({
 
   const cityReport = buildCityMarketReport(cityRow);
   const countyReport = buildCountyMarketReport(countyRow);
+  const cityCompetition = analyzeCityCompetition(cityRow, cities.rows);
+  const countyCompetition = analyzeCountyCompetition(countyRow, counties.rows);
   const fmt = (n: number) => n.toLocaleString("en-US");
   const cityShare =
     countyReport.verified.totalAfhs > 0
       ? ((cityReport.verified.totalAfhs / countyReport.verified.totalAfhs) * 100).toFixed(1)
       : "n/a";
+  const reportedAt = new Date(cityReport.generatedAt);
+  const pdfHref = `/api/commercial/reports/feasibility/pdf?city=${encodeURIComponent(cityRow.city_name)}&county=${encodeURIComponent(countyRow.county_name)}`;
 
   return (
     <main style={page}>
@@ -98,7 +103,8 @@ export default async function LocationFeasibilityPage({
           {cityReport.cityName}, {countyReport.countyName} County
         </h1>
         <p style={lead}>
-          Feasibility briefing from directory aggregates only · Generated {new Date(cityReport.generatedAt).toLocaleString("en-US")}
+          Feasibility briefing from directory aggregates only · Report date {reportedAt.toLocaleDateString("en-US")} ·
+          Generated {reportedAt.toLocaleString("en-US")}
         </p>
 
         <section style={card}>
@@ -121,29 +127,77 @@ export default async function LocationFeasibilityPage({
           <p style={{ color: C.muted, fontSize: 14, lineHeight: 1.5 }}>{cityReport.labels.capacityNote}</p>
         </section>
 
+        <section style={card} aria-labelledby="city-competition-heading">
+          <h2 id="city-competition-heading" style={h2}>Competition — city within county</h2>
+          <dl style={dl}>
+            <div><dt>Cities in county</dt><dd>{fmt(cityCompetition.countyPeerCount)}</dd></div>
+            <div><dt>Rank by AFH count</dt><dd>{cityCompetition.rankByAfhs} / {cityCompetition.countyPeerCount}</dd></div>
+            <div><dt>Rank by recorded beds</dt><dd>{cityCompetition.rankByBeds} / {cityCompetition.countyPeerCount}</dd></div>
+            <div><dt>Share of county AFHs</dt><dd>{cityCompetition.shareOfCountyAfhsPct?.toFixed(1) ?? "n/a"}%</dd></div>
+            <div><dt>Peer median AFHs</dt><dd>{cityCompetition.peerMedianAfhs == null ? "n/a" : fmt(cityCompetition.peerMedianAfhs)}</dd></div>
+            <div><dt>Peer median beds</dt><dd>{cityCompetition.peerMedianBeds == null ? "n/a" : fmt(cityCompetition.peerMedianBeds)}</dd></div>
+          </dl>
+          <h3 style={{ fontSize: 16 }}>Nearest city peers by AFH count</h3>
+          <ul>
+            {cityCompetition.nearestPeers.map((peer) => (
+              <li key={peer.cityName}>
+                {peer.cityName}: {fmt(peer.totalAfhs)} AFHs, {fmt(peer.knownLicensedBeds)} beds
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section style={card} aria-labelledby="county-competition-heading">
+          <h2 id="county-competition-heading" style={h2}>Competition — county statewide</h2>
+          <dl style={dl}>
+            <div><dt>Counties compared</dt><dd>{fmt(countyCompetition.statewideCountyCount)}</dd></div>
+            <div><dt>Rank by AFH count</dt><dd>{countyCompetition.rankByAfhs} / {countyCompetition.statewideCountyCount}</dd></div>
+            <div><dt>Rank by recorded beds</dt><dd>{countyCompetition.rankByBeds} / {countyCompetition.statewideCountyCount}</dd></div>
+            <div><dt>Statewide median AFHs</dt><dd>{countyCompetition.statewideMedianAfhs == null ? "n/a" : fmt(countyCompetition.statewideMedianAfhs)}</dd></div>
+            <div><dt>Statewide median beds</dt><dd>{countyCompetition.statewideMedianBeds == null ? "n/a" : fmt(countyCompetition.statewideMedianBeds)}</dd></div>
+          </dl>
+          <h3 style={{ fontSize: 16 }}>Nearest county peers by AFH count</h3>
+          <ul>
+            {countyCompetition.nearestPeers.map((peer) => (
+              <li key={peer.countyName}>
+                {peer.countyName}: {fmt(peer.totalAfhs)} AFHs, {fmt(peer.knownLicensedBeds)} beds
+              </li>
+            ))}
+          </ul>
+          <p style={{ color: C.muted, fontSize: 14, lineHeight: 1.5 }}>{cityCompetition.methodNote}</p>
+        </section>
+
         <section style={card}>
-          <h2 style={h2}>Excluded from this briefing</h2>
+          <h2 style={h2}>Data sources</h2>
+          <p>
+            <strong>verified-directory</strong> — <code>wa_city_market_summary</code> and{" "}
+            <code>wa_county_market_summary</code> (DSHS locator-derived listing data).
+          </p>
+          <p style={{ color: C.muted, fontSize: 14 }}>
+            Reporting date equals generation time above. Figures refresh when directory aggregates update.
+          </p>
+          <h3 style={{ fontSize: 16, marginTop: 16 }}>Excluded from this briefing</h3>
           <ul>
             {cityReport.labels.excludes.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
+          <p style={{ color: C.muted, fontSize: 14, lineHeight: 1.5 }}>
+            This briefing does not forecast demand, occupancy, private-pay rates, or profitability.
+          </p>
         </section>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-          <a
-            href={`/api/commercial/reports/feasibility/pdf?city=${encodeURIComponent(city)}&county=${encodeURIComponent(county)}`}
-            style={cta}
-          >
+          <a href={pdfHref} style={cta}>
             Download professional PDF
           </a>
           <Link href={cityReport.directoryHref} style={secondary}>
             Open directory
           </Link>
-          <Link href={`/services/reports/city?city=${encodeURIComponent(city)}&county=${encodeURIComponent(county)}`} style={secondary}>
+          <Link href={`/services/reports/city?city=${encodeURIComponent(cityRow.city_name)}&county=${encodeURIComponent(countyRow.county_name)}`} style={secondary}>
             City report
           </Link>
-          <Link href={`/services/reports/county?county=${encodeURIComponent(county)}`} style={secondary}>
+          <Link href={`/services/reports/county?county=${encodeURIComponent(countyRow.county_name)}`} style={secondary}>
             County report
           </Link>
           <Link href="/early-access?interest=aspiring" style={{ ...cta, background: C.teal }}>

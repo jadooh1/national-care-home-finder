@@ -48,7 +48,7 @@ export async function GET(request: Request) {
     entitled: access.entitled,
     path: "/api/commercial/reports/feasibility/pdf",
   });
-  const pdf = buildFeasibilityReportPdf(cityRow, countyRow);
+  const pdf = buildFeasibilityReportPdf(cityRow, countyRow, cities.rows, counties.rows);
   const filename = `wa-feasibility-${cityRow.city_name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`;
   return new NextResponse(Buffer.from(pdf), {
     status: 200,

@@ -104,9 +104,13 @@ export function buildCountyMarketReportPdf(
 export function feasibilityReportPdfLines(
   city: WashingtonCityMarketSummary,
   county: WashingtonCountyMarketSummary,
+  allCities: readonly WashingtonCityMarketSummary[],
+  allCounties: readonly WashingtonCountyMarketSummary[],
 ): string[] {
   const cityReport = buildCityMarketReport(city);
   const countyReport = buildCountyMarketReport(county);
+  const cityCompetition = analyzeCityCompetition(city, allCities);
+  const countyCompetition = analyzeCountyCompetition(county, allCounties);
   const share =
     countyReport.verified.totalAfhs > 0
       ? ((cityReport.verified.totalAfhs / countyReport.verified.totalAfhs) * 100).toFixed(1)
@@ -117,6 +121,7 @@ export function feasibilityReportPdfLines(
     `City: ${cityReport.cityName}`,
     `County: ${countyReport.countyName}`,
     `Report generated (UTC): ${reportedAt}`,
+    `Data basis: ${cityReport.labels.dataBasis}`,
     DATA_SOURCE,
     "",
     "City supply (verified directory)",
@@ -131,6 +136,34 @@ export function feasibilityReportPdfLines(
     `- City share of county AFHs: ${share}%`,
     cityReport.labels.capacityNote,
     "",
+    "Competition analysis — city within county (directory supply only)",
+    `- Cities in county compared: ${cityCompetition.countyPeerCount}`,
+    `- Rank by AFH count in county: ${cityCompetition.rankByAfhs} of ${cityCompetition.countyPeerCount}`,
+    `- Rank by recorded beds in county: ${cityCompetition.rankByBeds} of ${cityCompetition.countyPeerCount}`,
+    `- Share of county AFHs: ${cityCompetition.shareOfCountyAfhsPct?.toFixed(1) ?? "n/a"}%`,
+    `- County peer median AFHs: ${cityCompetition.peerMedianAfhs ?? "n/a"}`,
+    `- County peer median beds: ${cityCompetition.peerMedianBeds ?? "n/a"}`,
+    "- Nearest city peers by AFH count:",
+    ...cityCompetition.nearestPeers.map(
+      (peer) => `  • ${peer.cityName}: ${peer.totalAfhs} AFHs, ${peer.knownLicensedBeds} beds`,
+    ),
+    "",
+    "Competition analysis — county statewide (directory supply only)",
+    `- Washington counties compared: ${countyCompetition.statewideCountyCount}`,
+    `- Rank by AFH count statewide: ${countyCompetition.rankByAfhs} of ${countyCompetition.statewideCountyCount}`,
+    `- Rank by recorded beds statewide: ${countyCompetition.rankByBeds} of ${countyCompetition.statewideCountyCount}`,
+    `- Statewide median AFHs: ${countyCompetition.statewideMedianAfhs ?? "n/a"}`,
+    `- Statewide median beds: ${countyCompetition.statewideMedianBeds ?? "n/a"}`,
+    "- Nearest county peers by AFH count:",
+    ...countyCompetition.nearestPeers.map(
+      (peer) => `  • ${peer.countyName}: ${peer.totalAfhs} AFHs, ${peer.knownLicensedBeds} beds`,
+    ),
+    cityCompetition.methodNote,
+    "",
+    "Data sources",
+    "- verified-directory — wa_city_market_summary and wa_county_market_summary (DSHS locator-derived).",
+    "- Reporting date equals generation time above. Figures refresh when directory aggregates update.",
+    "",
     "Excluded from this briefing",
     ...cityReport.labels.excludes.map((item) => `- ${item}`),
     "",
@@ -141,6 +174,11 @@ export function feasibilityReportPdfLines(
 export function buildFeasibilityReportPdf(
   city: WashingtonCityMarketSummary,
   county: WashingtonCountyMarketSummary,
+  allCities: readonly WashingtonCityMarketSummary[],
+  allCounties: readonly WashingtonCountyMarketSummary[],
 ): Uint8Array {
-  return buildSimplePdf(feasibilityReportPdfLines(city, county), "Location Feasibility Briefing");
+  return buildSimplePdf(
+    feasibilityReportPdfLines(city, county, allCities, allCounties),
+    "Location Feasibility Briefing",
+  );
 }

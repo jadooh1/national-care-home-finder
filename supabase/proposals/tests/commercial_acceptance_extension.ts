@@ -185,19 +185,36 @@ test("UTM soft-nav fix is on this branch and assessment updated", () => {
 });
 
 test("competition analysis and PDF builders stay on verified directory facts", async () => {
-  const { analyzeCityCompetition } = await import("../../../lib/market-competition.ts");
+  const { analyzeCityCompetition, analyzeCountyCompetition } = await import("../../../lib/market-competition.ts");
   const { buildSimplePdf } = await import("../../../lib/simple-pdf.ts");
   const cities = [
     { county_name: "King", city_name: "Seattle", total_afhs: 100, homes_with_capacity: 90, known_licensed_beds: 500 },
     { county_name: "King", city_name: "Bellevue", total_afhs: 40, homes_with_capacity: 40, known_licensed_beds: 200 },
   ];
+  const counties = [
+    { county_name: "King", total_afhs: 140, cities_represented: 2, homes_with_capacity: 130, known_licensed_beds: 700 },
+    { county_name: "Yakima", total_afhs: 20, cities_represented: 3, homes_with_capacity: 15, known_licensed_beds: 70 },
+  ];
   const competition = analyzeCityCompetition(cities[0], cities);
   assert.equal(competition.rankByAfhs, 1);
   assert.match(competition.methodNote, /not occupancy|demand|profitability/i);
+  const countyCompetition = analyzeCountyCompetition(counties[0]!, counties);
+  assert.equal(countyCompetition.rankByAfhs, 1);
   const pdf = buildSimplePdf(["National Care Home Finder", "City: Seattle", competition.methodNote], "City");
   assert.ok(pdf.byteLength > 100);
   const head = Buffer.from(pdf.slice(0, 5)).toString("utf8");
   assert.equal(head, "%PDF-");
+  // Feasibility HTML/PDF parity (avoid importing extensionless app modules under node:test).
+  const feasibilityPage = readFileSync("app/services/reports/feasibility/page.tsx", "utf8");
+  const feasibilityPdf = readFileSync("lib/market-report-document.ts", "utf8");
+  assert.match(feasibilityPage, /analyzeCityCompetition/);
+  assert.match(feasibilityPage, /analyzeCountyCompetition/);
+  assert.match(feasibilityPage, /Data sources/);
+  assert.match(feasibilityPage, /does not forecast demand/);
+  assert.match(feasibilityPdf, /Competition analysis — city within county/);
+  assert.match(feasibilityPdf, /Competition analysis — county statewide/);
+  assert.match(feasibilityPdf, /does not forecast demand/);
+  assert.doesNotMatch(feasibilityPdf, /guaranteed occupancy|profit forecast/i);
 });
 
 test("commercial conversion tracking is blocked on production hosts", async () => {
