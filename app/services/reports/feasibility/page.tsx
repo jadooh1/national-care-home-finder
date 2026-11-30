@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReportPurchaseCta } from "../../../../components/report-purchase-cta";
 import {
   buildCityMarketReport,
   buildCountyMarketReport,
@@ -130,7 +131,13 @@ export default async function LocationFeasibilityPage({
         </section>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-          <Link href={cityReport.directoryHref} style={cta}>
+          <a
+            href={`/api/commercial/reports/feasibility/pdf?city=${encodeURIComponent(city)}&county=${encodeURIComponent(county)}`}
+            style={cta}
+          >
+            Download professional PDF
+          </a>
+          <Link href={cityReport.directoryHref} style={secondary}>
             Open directory
           </Link>
           <Link href={`/services/reports/city?city=${encodeURIComponent(city)}&county=${encodeURIComponent(county)}`} style={secondary}>
@@ -143,6 +150,10 @@ export default async function LocationFeasibilityPage({
             Early access
           </Link>
         </div>
+        <p style={{ color: C.muted, fontSize: 13, marginTop: 12 }}>
+          PDF uses verified directory aggregates only. Production billing stays disabled.
+        </p>
+        <ReportPurchaseCta kind="feasibility" />
       </Shell>
     </main>
   );

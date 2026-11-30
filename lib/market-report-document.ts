@@ -100,3 +100,47 @@ export function buildCountyMarketReportPdf(
 ): Uint8Array {
   return buildSimplePdf(countyReportPdfLines(subject, allCounties), "County Market Analysis");
 }
+
+export function feasibilityReportPdfLines(
+  city: WashingtonCityMarketSummary,
+  county: WashingtonCountyMarketSummary,
+): string[] {
+  const cityReport = buildCityMarketReport(city);
+  const countyReport = buildCountyMarketReport(county);
+  const share =
+    countyReport.verified.totalAfhs > 0
+      ? ((cityReport.verified.totalAfhs / countyReport.verified.totalAfhs) * 100).toFixed(1)
+      : "n/a";
+  const reportedAt = new Date(cityReport.generatedAt).toISOString();
+  return [
+    "National Care Home Finder — Location Feasibility Briefing (Washington)",
+    `City: ${cityReport.cityName}`,
+    `County: ${countyReport.countyName}`,
+    `Report generated (UTC): ${reportedAt}`,
+    DATA_SOURCE,
+    "",
+    "City supply (verified directory)",
+    `- Adult family homes: ${cityReport.verified.totalAfhs}`,
+    `- Homes with recorded capacity: ${cityReport.verified.homesWithCapacity}`,
+    `- Known licensed beds: ${cityReport.verified.knownLicensedBeds}`,
+    "",
+    "County context (verified directory)",
+    `- Adult family homes: ${countyReport.verified.totalAfhs}`,
+    `- Cities represented: ${countyReport.verified.citiesRepresented}`,
+    `- Known licensed beds: ${countyReport.verified.knownLicensedBeds}`,
+    `- City share of county AFHs: ${share}%`,
+    cityReport.labels.capacityNote,
+    "",
+    "Excluded from this briefing",
+    ...cityReport.labels.excludes.map((item) => `- ${item}`),
+    "",
+    "This briefing does not forecast demand, occupancy, private-pay rates, or profitability.",
+  ];
+}
+
+export function buildFeasibilityReportPdf(
+  city: WashingtonCityMarketSummary,
+  county: WashingtonCountyMarketSummary,
+): Uint8Array {
+  return buildSimplePdf(feasibilityReportPdfLines(city, county), "Location Feasibility Briefing");
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CountyMarketReportClientFallback } from "../../../../components/market-report-client-fallback";
+import { ReportPurchaseCta } from "../../../../components/report-purchase-cta";
 import { analyzeCountyCompetition } from "../../../../lib/market-competition";
 import { buildCountyMarketReport, findCountyMarketRow } from "../../../../lib/market-intelligence-report";
 import {
@@ -127,6 +128,7 @@ export default async function CountyMarketReportPage({
           <Link href="/services/reports/city" style={{ ...cta, background: C.white, color: C.navy, border: `1px solid ${C.border}` }}>City reports</Link>
           <Link href="/early-access?interest=aspiring" style={{ ...cta, background: C.teal }}>Early access</Link>
         </div>
+        <ReportPurchaseCta kind="county" />
       </Shell>
     </main>
   );
