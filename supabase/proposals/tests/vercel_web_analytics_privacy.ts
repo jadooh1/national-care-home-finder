@@ -30,14 +30,24 @@ test("GA4 stays disabled on production hosts", () => {
 
 test("redactAnalyticsPageUrl keeps UTMs and drops sensitive query keys", () => {
   const cleaned = redactAnalyticsPageUrl(
-    "/washington/758500?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=family&email=a@b.c&token=secret&diagnosis=dementia",
+    "https://www.nationalcarehomefinder.com/washington/758500?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=family&email=a@b.c&token=secret&diagnosis=dementia",
   );
   assert.equal(
     cleaned,
-    "/washington/758500?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=family",
+    "https://www.nationalcarehomefinder.com/washington/758500?utm_source=meta&utm_medium=paid&utm_campaign=wa_dec2026&utm_content=family",
   );
-  assert.equal(redactAnalyticsPageUrl("/owner?mode=login"), "/owner");
-  assert.equal(redactAnalyticsPageUrl("/washington"), "/washington");
+  assert.equal(
+    redactAnalyticsPageUrl("https://www.nationalcarehomefinder.com/owner?mode=login"),
+    "https://www.nationalcarehomefinder.com/owner",
+  );
+  assert.equal(
+    redactAnalyticsPageUrl("https://www.nationalcarehomefinder.com/washington"),
+    "https://www.nationalcarehomefinder.com/washington",
+  );
+  assert.equal(
+    redactAnalyticsPageUrl("/washington"),
+    "https://www.nationalcarehomefinder.com/washington",
+  );
 });
 
 test("proposal documents $0 cost gate and no Analytics Plus without approval", () => {

@@ -52,10 +52,14 @@ export function measurementIdReady(host: string, configured: string | undefined)
 /**
  * Strip sensitive query params from a page URL before Web Analytics ingest.
  * Keeps only allowlisted UTM keys; drops everything else in the query string.
+ * Returns an absolute URL — Vercel intake rejects path-only `url` values (400).
  */
 export function redactAnalyticsPageUrl(rawUrl: string): string {
   try {
-    const base = "https://nationalcarehomefinder.com";
+    const base =
+      typeof window !== "undefined" && window.location?.origin
+        ? window.location.origin
+        : "https://www.nationalcarehomefinder.com";
     const parsed = new URL(rawUrl, base);
     const kept = new URLSearchParams();
     for (const key of ANALYTICS_ALLOWED_UTM_KEYS) {
@@ -63,8 +67,8 @@ export function redactAnalyticsPageUrl(rawUrl: string): string {
       if (value && value.length <= 120) kept.set(key, value);
     }
     const query = kept.toString();
-    return `${parsed.pathname}${query ? `?${query}` : ""}`;
+    return `${parsed.origin}${parsed.pathname}${query ? `?${query}` : ""}`;
   } catch {
-    return "/";
+    return "https://www.nationalcarehomefinder.com/";
   }
 }
