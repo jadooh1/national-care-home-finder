@@ -27,10 +27,18 @@ Artifacts: `meta-spend-limit-180.png`, `meta-campaigns-live-dec2026.png`
 
 **Note:** Meta review may still finalize; confirm delivery on Dec 1. Spending limit excludes tax/fees.
 
+## Meta policy
+
+**Frozen:** Do not edit scheduled Family/Owner campaigns unless a verified delivery/policy issue arises.
+
 ## Other channels
 
 | Channel | Status |
 |---------|--------|
-| Google Search $120 | Spec ready; **not launched** (auth pending) |
+| Google Search $120 | Spec ready; **auth handoff open** — see `HUMAN_AUTH_REQUESTS.md` / `paid_ads_dec2026_monitoring.md` |
 | TikTok paid | Skipped December |
 | TikTok organic | Pending auth |
+
+## Monitoring
+
+Dec 1 start · Dec 4 first review · Dec 7 comprehensive — aggregates for registrations/claims reported **separately** from attributable ad conversions (6B).
