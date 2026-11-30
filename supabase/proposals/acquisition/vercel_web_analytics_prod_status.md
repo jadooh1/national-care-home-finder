@@ -29,8 +29,13 @@ Visitor aggregates for the daily template (`daily_commercial_analytics.md`) are 
 
 ## Follow-up (UTM soft-nav)
 
-Branch pushed: `cursor/wa-preserve-utm-analytics-5a8c`  
-Compare (open PR — agent token cannot `createPullRequest`):  
+Branch pushed: `cursor/wa-preserve-utm-analytics-5a8c` (commits include soft-nav UTM preserve + CI test + status docs).
+
+**Blocker:** GitHub App token cannot `createPullRequest` (403). Browser compare session is logged out (no Create PR button). Same path as #251/#252: a signed-in maintainer opens the compare URL once.
+
+Compare (Able to merge):  
 https://github.com/jadooh1/national-care-home-finder/compare/main...cursor/wa-preserve-utm-analytics-5a8c?expand=1
 
-After that PR merges, re-check `/washington?utm_*` pageview payloads keep allowlisted UTMs.
+Suggested title: `Preserve campaign UTMs on Washington soft-nav`
+
+After that PR exists, merge when CI is green, then re-check `/washington?utm_*` pageview payloads keep allowlisted UTMs and still strip `email`/`token`.
