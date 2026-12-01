@@ -8,6 +8,14 @@ import { EARLY_ACCESS_DEVELOPMENT_HOST } from "./commercial-early-access";
 
 let cached: SupabaseClient | null = null;
 
+export function isDeployedRuntime(): boolean {
+  return Boolean(
+    process.env.VERCEL ||
+      process.env.VERCEL_ENV ||
+      process.env.NCHF_REQUIRE_DURABLE_LEDGER === "1",
+  );
+}
+
 export function supabaseServiceRoleConfigured(): boolean {
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
   const key = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").trim();

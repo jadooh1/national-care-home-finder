@@ -23,8 +23,9 @@ Tables:
 ## Application wiring (-dev)
 
 - `lib/supabase-service.ts` — service-role client only when `NEXT_PUBLIC_SUPABASE_URL` host is `ajjsyloyihcqdomywhik`
-- `lib/commercial-ledger.ts` — durable writes when service role is set; `COMMERCIAL_LEDGER_BACKEND=memory` for unit tests
-- Webhook route awaits durable grant + `commercial_stripe_events` upsert
+- `lib/commercial-ledger.ts` — durable writes when service role is set; deployed hosts **fail closed** (no silent memory fallback); `COMMERCIAL_LEDGER_BACKEND=memory` for unit tests only
+- Webhook route uses atomic RPC `commercial_apply_stripe_webhook` (all-or-nothing; Stripe retry on rollback)
+- Marketing writes via `commercial_upsert_owner_marketing` (approved claim + active subscription); no direct authenticated table writes
 - Diagnostics: `GET /api/commercial/ledger/status` (development host only)
 
 ## Production cutover (future, human-authorized)

@@ -57,17 +57,8 @@ async function snapshotForFacility(facilityId: string, accessToken: string): Pro
     };
   }
 
-  // Preview / non-production acceptance: authenticated owners may exercise Professional
-  // marketing fields before live billing rows exist. Production stays entitlement-strict.
-  const vercelEnv = process.env.VERCEL_ENV ?? "";
-  if (snapshot.planId === "free" && vercelEnv && vercelEnv !== "production") {
-    snapshot = {
-      planId: "professional",
-      status: "active",
-      periodEnd: "2099-01-01T00:00:00.000Z",
-    };
-  }
-
+  // No environment-based unpaid bypass: marketing requires approved ownership
+  // (enforced in commercial_upsert_owner_marketing) plus an active paid plan.
   return { userId: auth.data.user.id, snapshot };
 }
 

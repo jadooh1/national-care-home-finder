@@ -118,7 +118,10 @@ test("owner marketing fields enforce entitlement and HTTPS gallery URLs", async 
     snapshot: { planId: "free", status: "canceled", periodEnd: null },
   });
   assert.equal(denied.ok, false);
-  if (!denied.ok) assert.equal(denied.status, 403);
+  if (!denied.ok) {
+    assert.equal(denied.status, 403);
+    assert.equal(denied.error, "unpaid-subscription");
+  }
   const allowed = await upsertOwnerMarketingRecord({
     facilityId: "00000000-0000-4000-8000-000000000101",
     fieldName: "vacancy_announcement",

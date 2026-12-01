@@ -1,7 +1,8 @@
 /**
  * Commercial ledger: product purchases + subscription entitlements.
- * Prefers durable Supabase tables on development when SUPABASE_SERVICE_ROLE_KEY is set.
- * Memory backend remains for unit tests (COMMERCIAL_LEDGER_BACKEND=memory) only.
+ * Durable Supabase on development when SUPABASE_SERVICE_ROLE_KEY is set.
+ * Deployed environments never silently fall back to memory.
+ * Memory backend is for explicit unit tests (COMMERCIAL_LEDGER_BACKEND=memory) only.
  * Never enables production card charges.
  */
 
@@ -10,6 +11,7 @@ import { EARLY_ACCESS_DEVELOPMENT_HOST } from "./commercial-early-access";
 import {
   commercialDurableLedgerAvailable,
   createServiceRoleSupabaseClient,
+  isDeployedRuntime,
 } from "./supabase-service";
 
 export type CommercialSku = `owner-${string}` | `aspiring-${string}`;
@@ -35,6 +37,15 @@ export type CommercialEventRecord = {
   name: string;
   dims: Record<string, string>;
   environment: "development";
+};
+
+export type StripeWebhookApplyResult = {
+  ok: boolean;
+  duplicate: boolean;
+  result?: string;
+  entitlementId?: string | null;
+  sku?: string | null;
+  status?: string | null;
 };
 
 const entitlementKey = "__nchfCommercialEntitlements";
@@ -75,8 +86,41 @@ export function commercialLedgerWritesAllowed(
   }
 }
 
+/**
+ * Resolve backend. Deployed -dev must use Supabase; memory only when explicitly
+ * requested off-deploy (unit tests). Never silently degrade on Vercel.
+ */
+export function resolveCommercialLedgerBackend(): "supabase" | "memory" {
+  const explicitMemory = process.env.COMMERCIAL_LEDGER_BACKEND === "memory";
+  const writesOnDevHost = commercialLedgerWritesAllowed();
+  const durable = commercialDurableLedgerAvailable();
+
+  if (explicitMemory) {
+    if (isDeployedRuntime() && writesOnDevHost) {
+      throw new Error("commercial-ledger-memory-forbidden-on-deploy");
+    }
+    return "memory";
+  }
+
+  if (durable) return "supabase";
+
+  if (isDeployedRuntime() && writesOnDevHost) {
+    throw new Error("commercial-ledger-durable-required");
+  }
+
+  return "memory";
+}
+
 function useDurable(): boolean {
-  return commercialLedgerWritesAllowed() && commercialDurableLedgerAvailable();
+  return resolveCommercialLedgerBackend() === "supabase";
+}
+
+export function commercialLedgerBackend(): "supabase" | "memory" | "unavailable" {
+  try {
+    return resolveCommercialLedgerBackend();
+  } catch {
+    return "unavailable";
+  }
 }
 
 function mapEntitlementRow(row: Record<string, unknown>): CommercialEntitlementRecord {
@@ -137,7 +181,7 @@ export async function grantCommercialEntitlement(input: {
         .single();
       if (error || !updated) throw new Error(error?.message ?? "entitlement-update-failed");
       if (input.kind === "one_time" && input.stripeSessionId) {
-        await client.from("commercial_purchases").upsert(
+        const { error: purchaseError } = await client.from("commercial_purchases").upsert(
           {
             entitlement_id: updated.id,
             subject_key: input.subjectKey,
@@ -148,9 +192,10 @@ export async function grantCommercialEntitlement(input: {
           },
           { onConflict: "stripe_session_id" },
         );
+        if (purchaseError) throw new Error(purchaseError.message);
       }
       if (input.kind === "subscription" && input.stripeSubscriptionId) {
-        await client.from("commercial_subscriptions").upsert(
+        const { error: subError } = await client.from("commercial_subscriptions").upsert(
           {
             entitlement_id: updated.id,
             subject_key: input.subjectKey,
@@ -163,6 +208,7 @@ export async function grantCommercialEntitlement(input: {
           },
           { onConflict: "stripe_subscription_id" },
         );
+        if (subError) throw new Error(subError.message);
       }
       return mapEntitlementRow(updated as Record<string, unknown>);
     }
@@ -187,7 +233,7 @@ export async function grantCommercialEntitlement(input: {
     if (error || !inserted) throw new Error(error?.message ?? "entitlement-insert-failed");
 
     if (input.kind === "one_time") {
-      await client.from("commercial_purchases").insert({
+      const { error: purchaseError } = await client.from("commercial_purchases").insert({
         entitlement_id: inserted.id,
         subject_key: input.subjectKey,
         owner_user_id: input.ownerUserId ?? null,
@@ -195,9 +241,10 @@ export async function grantCommercialEntitlement(input: {
         stripe_session_id: input.stripeSessionId ?? null,
         status: "completed",
       });
+      if (purchaseError) throw new Error(purchaseError.message);
     }
     if (input.kind === "subscription" && input.stripeSubscriptionId) {
-      await client.from("commercial_subscriptions").insert({
+      const { error: subError } = await client.from("commercial_subscriptions").insert({
         entitlement_id: inserted.id,
         subject_key: input.subjectKey,
         owner_user_id: input.ownerUserId ?? null,
@@ -206,6 +253,7 @@ export async function grantCommercialEntitlement(input: {
         status: "active",
         current_period_end: input.currentPeriodEnd ?? null,
       });
+      if (subError) throw new Error(subError.message);
     }
     return mapEntitlementRow(inserted as Record<string, unknown>);
   }
@@ -275,12 +323,13 @@ export async function cancelCommercialSubscription(
       .eq("id", String(row.id))
       .select("*")
       .single();
-    if (error || !updated) return null;
+    if (error || !updated) throw new Error(error?.message ?? "entitlement-cancel-failed");
     if (row.stripe_subscription_id) {
-      await client
+      const { error: subError } = await client
         .from("commercial_subscriptions")
         .update({ status: "canceled", updated_at: now, cancel_at_period_end: true })
         .eq("stripe_subscription_id", String(row.stripe_subscription_id));
+      if (subError) throw new Error(subError.message);
     }
     return mapEntitlementRow(updated as Record<string, unknown>);
   }
@@ -313,9 +362,9 @@ export async function renewCommercialSubscription(input: {
       .eq("id", String(row.id))
       .select("*")
       .single();
-    if (error || !updated) return null;
+    if (error || !updated) throw new Error(error?.message ?? "entitlement-renew-failed");
     if (row.stripe_subscription_id) {
-      await client
+      const { error: subError } = await client
         .from("commercial_subscriptions")
         .update({
           status: "active",
@@ -323,6 +372,7 @@ export async function renewCommercialSubscription(input: {
           updated_at: now,
         })
         .eq("stripe_subscription_id", String(row.stripe_subscription_id));
+      if (subError) throw new Error(subError.message);
     }
     return mapEntitlementRow(updated as Record<string, unknown>);
   }
@@ -358,13 +408,14 @@ export async function refundCommercialEntitlement(input: {
       .eq("id", row.id)
       .select("*")
       .single();
-    if (error || !updated) return null;
-    await client
+    if (error || !updated) throw new Error(error?.message ?? "entitlement-refund-failed");
+    const { error: purchaseError } = await client
       .from("commercial_purchases")
       .update({ status: "refunded" })
       .eq("subject_key", input.subjectKey)
       .eq("sku", input.sku)
       .eq("status", "completed");
+    if (purchaseError) throw new Error(purchaseError.message);
     return mapEntitlementRow(updated as Record<string, unknown>);
   }
 
@@ -382,8 +433,13 @@ export async function isDuplicateStripeWebhookEvent(eventId: string): Promise<bo
   if (!id) return false;
   if (useDurable()) {
     const client = createServiceRoleSupabaseClient();
-    const { data } = await client.from("commercial_stripe_events").select("event_id").eq("event_id", id).maybeSingle();
-    return Boolean(data);
+    const { data } = await client
+      .from("commercial_stripe_events")
+      .select("event_id,result")
+      .eq("event_id", id)
+      .maybeSingle();
+    // Only fully processed events are duplicates; failed rows may be retried.
+    return Boolean(data && (data as { result?: string }).result === "processed");
   }
   return memoryWebhookIds().has(id);
 }
@@ -400,7 +456,7 @@ export async function markStripeWebhookEventProcessed(
     const payloadHash = payload
       ? createHash("sha256").update(payload).digest("hex").slice(0, 64)
       : null;
-    await client.from("commercial_stripe_events").upsert(
+    const { error } = await client.from("commercial_stripe_events").upsert(
       {
         event_id: id,
         event_type: eventType,
@@ -410,6 +466,7 @@ export async function markStripeWebhookEventProcessed(
       },
       { onConflict: "event_id" },
     );
+    if (error) throw new Error(error.message);
     return;
   }
   const set = memoryWebhookIds();
@@ -420,10 +477,95 @@ export async function markStripeWebhookEventProcessed(
   }
 }
 
+/**
+ * Atomic webhook apply via Postgres RPC when durable.
+ * All entitlement + event claim mutations commit together or roll back together.
+ */
+export async function applyStripeWebhookAtomically(input: {
+  eventId: string;
+  eventType: string;
+  payload?: string;
+  action: "checkout_completed" | "renew" | "cancel" | "refund" | "payment_failed";
+  subjectKey?: string | null;
+  sku?: string | null;
+  kind?: "subscription" | "one_time" | null;
+  stripeSessionId?: string | null;
+  stripeSubscriptionId?: string | null;
+  currentPeriodEnd?: string | null;
+  ownerUserId?: string | null;
+}): Promise<StripeWebhookApplyResult> {
+  const eventId = input.eventId.trim();
+  if (!eventId) throw new Error("missing-event-id");
+
+  if (useDurable()) {
+    const client = createServiceRoleSupabaseClient();
+    const payloadHash = input.payload
+      ? createHash("sha256").update(input.payload).digest("hex").slice(0, 64)
+      : null;
+    const { data, error } = await client.rpc("commercial_apply_stripe_webhook", {
+      p_event_id: eventId,
+      p_event_type: input.eventType,
+      p_payload_hash: payloadHash,
+      p_subject_key: input.subjectKey ?? null,
+      p_sku: input.sku ?? null,
+      p_kind: input.kind ?? null,
+      p_stripe_session_id: input.stripeSessionId ?? null,
+      p_stripe_subscription_id: input.stripeSubscriptionId ?? null,
+      p_current_period_end: input.currentPeriodEnd ?? null,
+      p_owner_user_id: input.ownerUserId ?? null,
+      p_action: input.action,
+    });
+    if (error) throw new Error(error.message);
+    const row = (data ?? {}) as Record<string, unknown>;
+    return {
+      ok: row.ok !== false,
+      duplicate: Boolean(row.duplicate),
+      result: typeof row.result === "string" ? row.result : undefined,
+      entitlementId: row.entitlement_id ? String(row.entitlement_id) : null,
+      sku: row.sku ? String(row.sku) : null,
+      status: row.status ? String(row.status) : null,
+    };
+  }
+
+  // Memory path (unit tests): emulate claim + apply without partial silent success.
+  if (memoryWebhookIds().has(eventId)) {
+    return { ok: true, duplicate: true, result: "processed" };
+  }
+  try {
+    if (input.action === "checkout_completed" && input.subjectKey && input.sku && input.kind) {
+      await grantCommercialEntitlement({
+        subjectKey: input.subjectKey,
+        sku: input.sku,
+        kind: input.kind,
+        source: "stripe-test",
+        stripeSessionId: input.stripeSessionId,
+        stripeSubscriptionId: input.stripeSubscriptionId,
+        currentPeriodEnd: input.currentPeriodEnd,
+        ownerUserId: input.ownerUserId,
+      });
+    } else if (input.action === "renew" && input.stripeSubscriptionId && input.currentPeriodEnd) {
+      await renewCommercialSubscription({
+        subscriptionId: input.stripeSubscriptionId,
+        currentPeriodEnd: input.currentPeriodEnd,
+      });
+    } else if (input.action === "cancel" && input.stripeSubscriptionId) {
+      await cancelCommercialSubscription(input.stripeSubscriptionId);
+    } else if (input.action === "refund" && input.subjectKey && input.sku) {
+      await refundCommercialEntitlement({ subjectKey: input.subjectKey, sku: input.sku });
+    }
+    memoryWebhookIds().add(eventId);
+    return { ok: true, duplicate: false, result: "processed", sku: input.sku ?? null };
+  } catch (error) {
+    // Do not mark processed — safe retry.
+    throw error;
+  }
+}
+
 export async function listEntitlementsForSubject(subjectKey: string): Promise<CommercialEntitlementRecord[]> {
   if (useDurable()) {
     const client = createServiceRoleSupabaseClient();
-    const { data } = await client.from("commercial_entitlements").select("*").eq("subject_key", subjectKey);
+    const { data, error } = await client.from("commercial_entitlements").select("*").eq("subject_key", subjectKey);
+    if (error) throw new Error(error.message);
     return (data ?? []).map((row) => mapEntitlementRow(row as Record<string, unknown>));
   }
   return memoryEntitlements().filter((row) => row.subjectKey === subjectKey);
@@ -453,7 +595,7 @@ export async function recordCommercialEvent(
   };
   if (useDurable()) {
     const client = createServiceRoleSupabaseClient();
-    await client.from("commercial_audit_events").insert({
+    const { error } = await client.from("commercial_audit_events").insert({
       id: row.id,
       at: row.at,
       name,
@@ -461,6 +603,7 @@ export async function recordCommercialEvent(
       subject_key: subjectKey ?? dims.subjectKey ?? null,
       environment: "development",
     });
+    if (error) throw new Error(error.message);
     return row;
   }
   const list = memoryEvents();
@@ -472,7 +615,8 @@ export async function recordCommercialEvent(
 export async function commercialEventCounts(): Promise<Record<string, number>> {
   if (useDurable()) {
     const client = createServiceRoleSupabaseClient();
-    const { data } = await client.from("commercial_audit_events").select("name");
+    const { data, error } = await client.from("commercial_audit_events").select("name");
+    if (error) throw new Error(error.message);
     const counts: Record<string, number> = {};
     for (const row of data ?? []) {
       const name = String((row as { name?: string }).name ?? "");
@@ -491,7 +635,12 @@ export async function commercialEventCounts(): Promise<Record<string, number>> {
 export async function listAllEntitlements(): Promise<CommercialEntitlementRecord[]> {
   if (useDurable()) {
     const client = createServiceRoleSupabaseClient();
-    const { data } = await client.from("commercial_entitlements").select("*").order("updated_at", { ascending: false }).limit(500);
+    const { data, error } = await client
+      .from("commercial_entitlements")
+      .select("*")
+      .order("updated_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error(error.message);
     return (data ?? []).map((row) => mapEntitlementRow(row as Record<string, unknown>));
   }
   return [...memoryEntitlements()];
@@ -500,11 +649,12 @@ export async function listAllEntitlements(): Promise<CommercialEntitlementRecord
 export async function listRecentCommercialEvents(limit = 50): Promise<CommercialEventRecord[]> {
   if (useDurable()) {
     const client = createServiceRoleSupabaseClient();
-    const { data } = await client
+    const { data, error } = await client
       .from("commercial_audit_events")
       .select("*")
       .order("at", { ascending: false })
       .limit(limit);
+    if (error) throw new Error(error.message);
     return (data ?? []).map((row) => ({
       id: String((row as { id: string }).id),
       at: String((row as { at: string }).at),
@@ -514,8 +664,4 @@ export async function listRecentCommercialEvents(limit = 50): Promise<Commercial
     }));
   }
   return memoryEvents().slice(-limit).reverse();
-}
-
-export function commercialLedgerBackend(): "supabase" | "memory" {
-  return useDurable() ? "supabase" : "memory";
 }

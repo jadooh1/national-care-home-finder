@@ -9,10 +9,12 @@ Status: **code shipped; development SQL + service-role still human-gated**.
 - Production readiness (review only): `20261201121000_commercial_ledger_production.md`
 - Production SQL twin refuses apply: `20261201122000_commercial_ledger_production.sql`
 - Async durable ledger: `lib/commercial-ledger.ts` + `lib/supabase-service.ts`
-- Durable owner marketing: `lib/owner-marketing-fields.ts`
-- Webhook idempotency via `commercial_stripe_events`
+- Durable owner marketing via ownership+entitlement RPC (no authenticated table writes)
+- Atomic webhook RPC `commercial_apply_stripe_webhook` (partial failure → full rollback / Stripe retry)
+- Deployed environments refuse silent memory fallback
+- Access-guard tests: unauthorized owner, cross-owner, unpaid subscription
 - Diagnostics: `GET /api/commercial/ledger/status`
-- Unit tests (memory backend): commercial durable/lifecycle/PDF/launch suites pass
+- Unit tests (memory backend): commercial durable/lifecycle/PDF/launch/access-guard suites pass
 
 ## Live probe (post-deploy)
 

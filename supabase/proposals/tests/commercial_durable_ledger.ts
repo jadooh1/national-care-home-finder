@@ -28,6 +28,9 @@ test("commercial durable ledger SQL proposal and rollback exist for development 
   assert.match(sql, /app_admins/);
   assert.match(sql, /service_role/);
   assert.match(sql, /refuses browser\/jwt apply/);
+  assert.match(sql, /commercial_apply_stripe_webhook/);
+  assert.match(sql, /commercial_upsert_owner_marketing/);
+  assert.doesNotMatch(sql, /grant select, insert, update on table public\.commercial_owner_marketing to authenticated/);
   const prod = readFileSync("supabase/proposals/20261201121000_commercial_ledger_production.md", "utf8");
   assert.match(prod, /Do not apply on production/);
   assert.match(prod, /Rollback procedure/);
@@ -56,14 +59,16 @@ test("unit tests force memory ledger backend until service role is configured", 
 test("webhook and service role modules are wired for durable writes", () => {
   const webhook = readFileSync("app/api/commercial/stripe/webhook/route.ts", "utf8");
   assert.match(webhook, /await isDuplicateStripeWebhookEvent/);
-  assert.match(webhook, /await grantCommercialEntitlement/);
-  assert.match(webhook, /await markStripeWebhookEventProcessed/);
+  assert.match(webhook, /applyStripeWebhookAtomically/);
+  assert.match(webhook, /ledger-write-failed/);
   assert.match(webhook, /ledgerBackend/);
   assert.ok(existsSync("lib/supabase-service.ts"));
   const service = readFileSync("lib/supabase-service.ts", "utf8");
   assert.match(service, /SUPABASE_SERVICE_ROLE_KEY/);
   assert.match(service, /EARLY_ACCESS_DEVELOPMENT_HOST/);
+  assert.match(service, /isDeployedRuntime/);
   const ledger = readFileSync("lib/commercial-ledger.ts", "utf8");
   assert.match(ledger, /commercial_entitlements/);
-  assert.match(ledger, /commercial_stripe_events/);
+  assert.match(ledger, /commercial_apply_stripe_webhook/);
+  assert.match(ledger, /commercial-ledger-durable-required/);
 });

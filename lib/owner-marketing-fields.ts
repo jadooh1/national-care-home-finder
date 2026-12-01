@@ -1,6 +1,7 @@
 import {
   commercialDurableLedgerAvailable,
   createServiceRoleSupabaseClient,
+  isDeployedRuntime,
 } from "./supabase-service";
 import { commercialLedgerWritesAllowed } from "./commercial-ledger";
 
@@ -34,7 +35,17 @@ function records(): OwnerMarketingRecord[] {
 }
 
 function useDurableMarketing(): boolean {
-  return commercialLedgerWritesAllowed() && commercialDurableLedgerAvailable();
+  if (process.env.COMMERCIAL_LEDGER_BACKEND === "memory") {
+    if (isDeployedRuntime() && commercialLedgerWritesAllowed()) {
+      throw new Error("commercial-ledger-memory-forbidden-on-deploy");
+    }
+    return false;
+  }
+  if (commercialLedgerWritesAllowed() && commercialDurableLedgerAvailable()) return true;
+  if (isDeployedRuntime() && commercialLedgerWritesAllowed()) {
+    throw new Error("commercial-ledger-durable-required");
+  }
+  return false;
 }
 
 const FEATURE_MIN_PLAN: Record<"photo-gallery" | "vacancy-announcements", number> = {
@@ -83,21 +94,42 @@ export function validateOwnerMarketingValue(field: OwnerMarketingField, value: s
   return null;
 }
 
+function mapRpcError(message: string): { error: string; status: number } {
+  const lower = message.toLowerCase();
+  if (lower.includes("unauthorized-owner")) return { error: "unauthorized-owner", status: 403 };
+  if (lower.includes("cross-owner-forbidden")) return { error: "cross-owner-forbidden", status: 403 };
+  if (lower.includes("unpaid-subscription")) return { error: "unpaid-subscription", status: 403 };
+  if (lower.includes("unauthenticated")) return { error: "unauthenticated", status: 401 };
+  if (lower.includes("missing-facility")) return { error: "missing-facility", status: 400 };
+  if (lower.includes("invalid-field")) return { error: "invalid-field", status: 400 };
+  if (lower.includes("empty")) return { error: "empty", status: 400 };
+  return { error: message, status: 500 };
+}
+
 export async function upsertOwnerMarketingRecord(input: {
   facilityId: string;
   fieldName: OwnerMarketingField;
   value: string;
   userId: string;
   snapshot: MarketingEntitlementSnapshot;
+  /** When true, also require approved claim checks in memory/test path. */
+  requireApprovedClaim?: boolean;
+  approvedClaimUserIds?: string[];
 }): Promise<{ ok: true; record: OwnerMarketingRecord } | { ok: false; error: string; status: number }> {
   if (!input.userId) return { ok: false, error: "unauthenticated", status: 401 };
   if (!input.facilityId) return { ok: false, error: "missing-facility", status: 400 };
   const feature = featureForMarketingField(input.fieldName);
   if (!planAllows(input.snapshot, feature)) {
-    return { ok: false, error: "unauthorized", status: 403 };
+    return { ok: false, error: "unpaid-subscription", status: 403 };
   }
   const invalid = validateOwnerMarketingValue(input.fieldName, input.value);
   if (invalid) return { ok: false, error: invalid, status: 400 };
+
+  if (input.requireApprovedClaim) {
+    const allowed = (input.approvedClaimUserIds ?? []).includes(input.userId);
+    if (!allowed) return { ok: false, error: "unauthorized-owner", status: 403 };
+  }
+
   const next: OwnerMarketingRecord = {
     facilityId: input.facilityId,
     fieldName: input.fieldName,
@@ -108,21 +140,35 @@ export async function upsertOwnerMarketingRecord(input: {
 
   if (useDurableMarketing()) {
     const client = createServiceRoleSupabaseClient();
-    const { error } = await client.from("commercial_owner_marketing").upsert(
-      {
-        facility_id: next.facilityId,
-        owner_user_id: next.userId,
-        field_name: next.fieldName,
-        value: next.value,
-        updated_at: next.updatedAt,
+    const { data, error } = await client.rpc("commercial_upsert_owner_marketing", {
+      p_facility_id: next.facilityId,
+      p_owner_user_id: next.userId,
+      p_field_name: next.fieldName,
+      p_value: next.value,
+    });
+    if (error) {
+      const mapped = mapRpcError(error.message);
+      return { ok: false, error: mapped.error, status: mapped.status };
+    }
+    const row = data as Record<string, unknown> | null;
+    return {
+      ok: true,
+      record: {
+        facilityId: String(row?.facility_id ?? next.facilityId),
+        fieldName: (row?.field_name as OwnerMarketingField) ?? next.fieldName,
+        value: String(row?.value ?? next.value),
+        updatedAt: String(row?.updated_at ?? next.updatedAt),
+        userId: String(row?.owner_user_id ?? next.userId),
       },
-      { onConflict: "facility_id,field_name" },
-    );
-    if (error) return { ok: false, error: error.message, status: 500 };
-    return { ok: true, record: next };
+    };
   }
 
   const list = records();
+  // Cross-owner isolation in memory path: existing row owned by another user cannot be overwritten.
+  const existing = list.find((row) => row.facilityId === input.facilityId && row.fieldName === input.fieldName);
+  if (existing && existing.userId !== input.userId) {
+    return { ok: false, error: "cross-owner-forbidden", status: 403 };
+  }
   const idx = list.findIndex((row) => row.facilityId === input.facilityId && row.fieldName === input.fieldName);
   if (idx >= 0) list[idx] = next;
   else list.push(next);
@@ -132,10 +178,11 @@ export async function upsertOwnerMarketingRecord(input: {
 export async function listOwnerMarketingForFacility(facilityId: string): Promise<OwnerMarketingRecord[]> {
   if (useDurableMarketing()) {
     const client = createServiceRoleSupabaseClient();
-    const { data } = await client
+    const { data, error } = await client
       .from("commercial_owner_marketing")
       .select("facility_id,owner_user_id,field_name,value,updated_at")
       .eq("facility_id", facilityId);
+    if (error) throw new Error(error.message);
     return (data ?? []).map((row) => ({
       facilityId: String((row as { facility_id: string }).facility_id),
       fieldName: (row as { field_name: OwnerMarketingField }).field_name,
