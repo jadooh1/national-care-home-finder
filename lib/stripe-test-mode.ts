@@ -82,9 +82,12 @@ export async function createStripeTestCheckoutSession(input: {
             },
           },
         ];
+    const successUrl = input.successUrl.includes("{CHECKOUT_SESSION_ID}")
+      ? input.successUrl
+      : `${input.successUrl}${input.successUrl.includes("?") ? "&" : "?"}session_id={CHECKOUT_SESSION_ID}`;
     const session = await client.checkout.sessions.create({
       mode: input.interval === "month" ? "subscription" : "payment",
-      success_url: input.successUrl,
+      success_url: successUrl,
       cancel_url: input.cancelUrl,
       customer_email: input.customerEmail,
       line_items: lineItems,

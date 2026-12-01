@@ -33,7 +33,10 @@ export async function POST(request: Request) {
     sku: item.sku,
     priceCents: item.priceCents,
     interval: item.interval,
-    successUrl: typeof body.successUrl === "string" ? body.successUrl : `${origin}/pricing?checkout=success`,
+    successUrl:
+      typeof body.successUrl === "string"
+        ? body.successUrl
+        : `${origin}/pricing?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: typeof body.cancelUrl === "string" ? body.cancelUrl : `${origin}/pricing?checkout=cancel`,
     subjectKey,
   });

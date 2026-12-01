@@ -106,50 +106,126 @@ export async function syncStripeTestCatalog(): Promise<{
   return { ok: true, mode: "test", productionChargesEnabled: false, rows };
 }
 
+const DEV_WEBHOOK_PATH = "/api/commercial/stripe/webhook";
+const DEV_WEBHOOK_HOST = "national-care-home-finder-dev.vercel.app";
+
+/**
+ * Build the -dev Stripe webhook URL.
+ * Appends Vercel Protection Bypass for Automation as a query param so Stripe can
+ * POST without disabling project-wide Deployment Protection. Stripe cannot set
+ * custom headers, so the query form is required for this integration only.
+ */
+export function buildStripeDevWebhookUrl(baseUrl?: string): string {
+  const origin = (baseUrl ?? `https://${DEV_WEBHOOK_HOST}`).replace(/\/$/, "");
+  const url = new URL(`${origin}${DEV_WEBHOOK_PATH}`);
+  if (!url.hostname.includes(DEV_WEBHOOK_HOST)) {
+    throw new Error("dev-webhook-host-only");
+  }
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "";
+  if (bypass) {
+    url.searchParams.set("x-vercel-protection-bypass", bypass);
+  }
+  return url.toString();
+}
+
+function redactWebhookUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    if (u.searchParams.has("x-vercel-protection-bypass")) {
+      u.searchParams.set("x-vercel-protection-bypass", "[redacted]");
+    }
+    return u.toString();
+  } catch {
+    return "[invalid-url]";
+  }
+}
+
+const WEBHOOK_EVENTS = [
+  "checkout.session.completed",
+  "checkout.session.expired",
+  "customer.subscription.updated",
+  "customer.subscription.deleted",
+  "invoice.paid",
+  "invoice.payment_failed",
+  "charge.refunded",
+  "payment_intent.payment_failed",
+] as const;
+
 /** Ensure a development webhook endpoint exists for -dev only. */
-export async function ensureStripeTestWebhookEndpoint(url: string): Promise<{
+export async function ensureStripeTestWebhookEndpoint(url?: string): Promise<{
   ok: boolean;
   error?: string;
   endpointId?: string;
   /** Present only on create; Stripe does not re-return signing secrets. */
   signingSecret?: string;
   url?: string;
+  updated?: boolean;
+  bypassAttached?: boolean;
 }> {
   if (PRODUCTION_CHARGES_ENABLED) return { ok: false, error: "production-charges-blocked" };
   if (!stripeSecretConfigured()) return { ok: false, error: "missing-sk-test-key" };
   if (!commercialLedgerWritesAllowed()) return { ok: false, error: "development-only" };
-  if (!url.includes("national-care-home-finder-dev.vercel.app")) {
+
+  let targetUrl: string;
+  try {
+    targetUrl =
+      url && url.includes(DEV_WEBHOOK_HOST) && url.includes("x-vercel-protection-bypass=")
+        ? url
+        : buildStripeDevWebhookUrl();
+    if (!targetUrl.includes(DEV_WEBHOOK_HOST) || !targetUrl.includes(DEV_WEBHOOK_PATH)) {
+      return { ok: false, error: "dev-webhook-host-only" };
+    }
+  } catch {
     return { ok: false, error: "dev-webhook-host-only" };
   }
+
   const client = stripeClient();
   if (!client) return { ok: false, error: "stripe-client-unavailable" };
 
   const existing = await client.webhookEndpoints.list({ limit: 100 });
-  const found = existing.data.find((row) => row.url === url);
+  const found = existing.data.find(
+    (row) => row.url.includes(DEV_WEBHOOK_HOST) && row.url.includes(DEV_WEBHOOK_PATH),
+  );
+
   if (found) {
-    return { ok: true, endpointId: found.id, url: found.url };
+    if (found.url !== targetUrl) {
+      const updated = await client.webhookEndpoints.update(found.id, {
+        url: targetUrl,
+        disabled: false,
+        enabled_events: [...WEBHOOK_EVENTS],
+        metadata: { nchf_test: "1", nchf_env: "development", nchf_bypass: "automation" },
+        description: "NCHF development Stripe test webhook (-dev only, automation bypass)",
+      });
+      return {
+        ok: true,
+        endpointId: updated.id,
+        url: redactWebhookUrl(updated.url),
+        updated: true,
+        bypassAttached: Boolean(process.env.VERCEL_AUTOMATION_BYPASS_SECRET),
+      };
+    }
+    return {
+      ok: true,
+      endpointId: found.id,
+      url: redactWebhookUrl(found.url),
+      updated: false,
+      bypassAttached: found.url.includes("x-vercel-protection-bypass="),
+    };
   }
 
   const created = await client.webhookEndpoints.create({
-    url,
-    enabled_events: [
-      "checkout.session.completed",
-      "checkout.session.expired",
-      "customer.subscription.updated",
-      "customer.subscription.deleted",
-      "invoice.paid",
-      "invoice.payment_failed",
-      "charge.refunded",
-      "payment_intent.payment_failed",
-    ],
-    metadata: { nchf_test: "1", nchf_env: "development" },
-    description: "NCHF development Stripe test webhook (-dev only)",
+    url: targetUrl,
+    enabled_events: [...WEBHOOK_EVENTS],
+    metadata: { nchf_test: "1", nchf_env: "development", nchf_bypass: "automation" },
+    description: "NCHF development Stripe test webhook (-dev only, automation bypass)",
   });
 
   return {
     ok: true,
     endpointId: created.id,
-    url: created.url,
+    url: redactWebhookUrl(created.url),
     signingSecret: created.secret ?? undefined,
+    updated: false,
+    bypassAttached: Boolean(process.env.VERCEL_AUTOMATION_BYPASS_SECRET),
   };
 }

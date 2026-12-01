@@ -65,19 +65,20 @@ test("preview access is not a purchase and does not entitle paid mode", () => {
   assert.equal(purchasedWithoutToken.reason, "purchase-token-required");
 });
 
-test("paid PDF requires entitlement plus signed download token", () => {
+test("paid PDF requires a signed download token issued after purchase", () => {
   const subject = `buyer-${Date.now()}`;
   const sku = "aspiring-city-market-report";
+  // Token alone is sufficient across serverless isolates; ledger grant is optional here.
+  const token = issuePaidReportDownloadToken({ subjectKey: subject, sku });
+  const verified = verifyPaidReportDownloadToken({ token, sku });
+  assert.equal(verified.ok, true);
+  if (verified.ok) assert.equal(verified.subjectKey, subject);
   grantCommercialEntitlement({
     subjectKey: subject,
     sku,
     kind: "one_time",
     source: "ledger-mock",
   });
-  const token = issuePaidReportDownloadToken({ subjectKey: subject, sku });
-  const verified = verifyPaidReportDownloadToken({ token, sku });
-  assert.equal(verified.ok, true);
-  if (verified.ok) assert.equal(verified.subjectKey, subject);
 
   const paid = resolveReportPdfAccess({
     kind: "city",

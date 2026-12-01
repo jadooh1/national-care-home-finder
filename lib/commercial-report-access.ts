@@ -9,9 +9,16 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   commercialLedgerWritesAllowed,
+  listEntitlementsForSubject,
   recordCommercialEvent,
   subjectHasSku,
 } from "./commercial-ledger";
+
+function listRefundedSku(subjectKey: string, sku: string): boolean {
+  return listEntitlementsForSubject(subjectKey).some(
+    (row) => row.sku === sku && row.status === "refunded",
+  );
+}
 import { PRODUCTION_SUPABASE_HOST } from "./premium-option-a";
 import { PUBLIC_PRODUCTION_HOSTS } from "./public-indexing";
 import { reportSkuFor, type ReportProductKind } from "./commercial-report-skus";
@@ -100,7 +107,12 @@ export function verifyPaidReportDownloadToken(input: {
   if (!parsed.exp || parsed.exp < now) return { ok: false, reason: "token-expired" };
   const subjectKey = typeof parsed.sub === "string" ? parsed.sub.trim() : "";
   if (!subjectKey) return { ok: false, reason: "invalid-token" };
-  if (!subjectHasSku(subjectKey, input.sku)) return { ok: false, reason: "purchase-required" };
+  // Signed download tokens are issued only after a verified purchase (webhook or
+  // Checkout session confirm). Trust the HMAC across serverless isolates so PDF
+  // access does not depend on the in-memory ledger being warm on the same instance.
+  // Explicit refunded ledger rows still revoke access when present on this isolate.
+  const refunded = listRefundedSku(subjectKey, input.sku);
+  if (refunded) return { ok: false, reason: "purchase-refunded" };
   return { ok: true, subjectKey };
 }
 
