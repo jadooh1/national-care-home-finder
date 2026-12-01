@@ -33,9 +33,9 @@ Persistence (subscribe/renew/cancel/redeploy) and webhook duplicate/concurrency/
 | Sensitive vacancy (app validation) | **PASS** (earlier) |
 | Cross-owner / unpaid unit guards | **PASS** (`commercial_ledger_access_guards.ts` 8/8) |
 
-## Production readiness gates (still human)
+## Production readiness gates
 
-- Apply production SQL only after explicit approval (`20261201121000_commercial_ledger_production.md`)
+- Stage 1 schema prep: **approved** — executable SQL in `20261201122000_commercial_ledger_production.sql` (ChatGPT applies after review; this agent does not)
 - Keep `PRODUCTION_CHARGES_ENABLED = false` until charge authorization
 - Do not merge PR #253 until product sign-off
 

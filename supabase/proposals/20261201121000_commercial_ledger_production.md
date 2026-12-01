@@ -1,15 +1,23 @@
-# Commercial ledger — production migration readiness (review only)
+# Commercial ledger — production Stage 1 (executable SQL ready)
 
-**Do not apply on production in this change.** PR #253 stays draft. Live Stripe charges stay disabled (`PRODUCTION_CHARGES_ENABLED = false`). Advertising budgets are unchanged.
+**Stage 1 (schema preparation) is user-approved.** ChatGPT applies after independent review.  
+This agent does **not** apply production SQL, merge PR #253, deploy www, enable live charges, or change ads.
 
-## Scope
+## Files
 
-Durable commercial tables already proposed for **development** in:
+| File | Role |
+| --- | --- |
+| `20261201122000_commercial_ledger_production.sql` | Forward Stage 1 migration (`yiehgstweswxjakbcdzc` only) |
+| `20261201122000_commercial_ledger_production_ROLLBACK.sql` | Authorized rollback |
+| `20261201122000_commercial_ledger_production_VERIFY.sql` | Preflight / postflight |
+| `acquisition/commercial_ledger_production_stage1_prep.md` | Prep evidence |
+
+Development twin (already applied on `ajjsyloyihcqdomywhik`):
 
 - `20261201120000_commercial_ledger_development.sql`
-- Rollback: `20261201120000_commercial_ledger_development_ROLLBACK.sql`
+- `20261201120000_commercial_ledger_development_ROLLBACK.sql`
 
-Tables:
+## Tables
 
 | Table | Purpose |
 | --- | --- |
@@ -17,51 +25,58 @@ Tables:
 | `commercial_purchases` | One-time purchase rows (session idempotency) |
 | `commercial_subscriptions` | Subscription rows keyed by Stripe subscription id |
 | `commercial_stripe_events` | Webhook event_id primary key (idempotency) |
-| `commercial_audit_events` | Commercial audit trail (development environment marker) |
+| `commercial_audit_events` | Audit trail (`environment = production`) |
 | `commercial_owner_marketing` | Gallery URLs + vacancy announcements |
 
-## Application wiring (-dev)
+## Security (from verified development GO)
 
-- `lib/supabase-service.ts` — service-role client only when `NEXT_PUBLIC_SUPABASE_URL` host is `ajjsyloyihcqdomywhik`
-- `lib/commercial-ledger.ts` — durable writes when service role is set; deployed hosts **fail closed** (no silent memory fallback); `COMMERCIAL_LEDGER_BACKEND=memory` for unit tests only
-- Webhook route uses atomic RPC `commercial_apply_stripe_webhook` (all-or-nothing; Stripe retry on rollback)
-- Marketing writes via `commercial_upsert_owner_marketing` (`service_role` only; approved claim + active subscription); app route validates gallery/sensitive fields and supplies session-derived owner id — no authenticated EXECUTE or table writes
-- Diagnostics: `GET /api/commercial/ledger/status` (development host only)
+1. Marketing writes: `commercial_upsert_owner_marketing` — **service_role EXECUTE only**; app route validates HTTPS gallery URLs + sensitive copy and supplies session-derived owner id.
+2. Webhook grants: `commercial_apply_stripe_webhook` — atomic claim + mutate; duplicates/stale processing/failed reclaim; outer failure remains Stripe-retry safe.
+3. Owner RLS: `owner_user_id = auth.uid()` SELECT isolation; no authenticated INSERT/UPDATE/DELETE on ledger tables.
+4. Admin SELECT via `app_admins` when present.
+5. Least privilege: explicit `service_role` DML; marketing **no** direct INSERT/UPDATE; authenticated **no** marketing RPC EXECUTE.
+6. In-migration privilege verification aborts on grant drift.
+7. Keep `PRODUCTION_CHARGES_ENABLED = false` until a separate billing go-live approval.
 
-## Production cutover (future, human-authorized)
+## Operator apply (ChatGPT)
 
-1. Target only `yiehgstweswxjakbcdzc` with explicit session authorization settings (same style as premium owner-text gate).
-2. Refuse development project `ajjsyloyihcqdomywhik`.
-3. Keep `PRODUCTION_CHARGES_ENABLED = false` until a separate billing go-live approval.
-4. Never grant `anon` write access to ledger tables; server writes use `service_role` only from locked-down Route Handlers.
-5. Owner RLS: `owner_user_id = auth.uid()`; admin RLS via `app_admins`.
-6. Stripe webhook idempotency via `commercial_stripe_events.event_id` primary key.
-7. Ship a production twin SQL derived from the development proposal with host guards inverted (refuse development; require production authorization).
+```sql
+-- 1) Confirm session is production yiehgstweswxjakbcdzc + PITR/snapshot available.
+select set_config('nchf.commercial_ledger_target', 'yiehgstweswxjakbcdzc', true);
+select set_config('nchf.commercial_ledger_verify_mode', 'preflight', true);
+-- run VERIFY.sql
+
+select set_config('nchf.commercial_ledger_authorization', 'authorize-commercial-ledger-stage1', true);
+select set_config('nchf.commercial_ledger_target', 'yiehgstweswxjakbcdzc', true);
+select set_config('nchf.commercial_ledger_backup_confirmed', 'confirmed-pitr-or-snapshot', true);
+-- run production.sql
+
+select set_config('nchf.commercial_ledger_target', 'yiehgstweswxjakbcdzc', true);
+select set_config('nchf.commercial_ledger_verify_mode', 'postflight', true);
+-- run VERIFY.sql
+```
 
 ## Rollback procedure (production, when authorized)
 
-1. Disable Stripe webhook endpoint or pause webhook delivery.
+1. Pause any Stripe webhook delivery aimed at production hosts (none should be live-charging yet).
 2. Keep `PRODUCTION_CHARGES_ENABLED = false`.
-3. Snapshot entitlement tables.
-4. Run the production twin of `20261201120000_commercial_ledger_development_ROLLBACK.sql` inside an authorized session after backup.
-5. Restore from snapshot if any entitlement rows were incorrectly written.
-6. Re-enable read-only directory surfaces; do not re-enable card charges without a new approval.
+3. Confirm PITR/snapshot still available; set backup confirmation.
+4. Set `authorize-commercial-ledger-stage1-rollback` + production target; run `…_ROLLBACK.sql`.
+5. Re-run VERIFY preflight (objects absent) and confirm WA anchors intact.
 
-## Acceptance evidence expected before production apply
+## Prerequisites already satisfied on development
 
-- [ ] Development migration applied on `ajjsyloyihcqdomywhik` only.
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` set on Vercel `national-care-home-finder-dev` (never paste into chat).
-- [ ] `GET /api/commercial/ledger/status` reports `ledgerBackend: "supabase"`.
-- [ ] Webhook grants survive `-dev` redeploy / serverless restart.
-- [ ] Concurrent webhook retries are idempotent (`duplicate: true`).
-- [ ] Authenticated owner gallery/vacancy + analytics verified on `-dev`.
-- [ ] Admin revenue summary reads durable entitlements on `-dev`.
-- [ ] No `sk_live` / live webhook on www / `national-care-home-finder-kkfa`.
-- [ ] Production SQL twin + rollback reviewed; **not** applied until separate approval.
+- [x] Development migration on `ajjsyloyihcqdomywhik`
+- [x] `-dev` `ledgerBackend: supabase`
+- [x] Webhook idempotency / concurrency / persistence
+- [x] Authenticated gallery/vacancy + admin revenue on `-dev`
+- [x] Cross-owner / unpaid denials
+- [x] Executable production SQL + rollback + verify pushed to draft PR #253
 
-## Human blockers (this PR)
+## Still out of scope (separate approvals)
 
-1. Apply `20261201120000_commercial_ledger_development.sql` on development Supabase only.
-2. Provide `SUPABASE_SERVICE_ROLE_KEY` for development (agent env and/or Vercel `-dev`).
-3. Optional: `PGPASSWORD` for pooler apply instead of SQL editor.
-4. Final production migration apply and live Stripe activation remain out of scope.
+- Agent applying production SQL (ChatGPT applies after review)
+- Merging PR #253
+- Deploying www / production app wiring for durable ledger
+- Live Stripe charges / `sk_live`
+- Advertising budget changes

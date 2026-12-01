@@ -6,8 +6,9 @@ Status: **code shipped; development SQL + service-role still human-gated**.
 
 - Development schema + RLS: `20261201120000_commercial_ledger_development.sql`
 - Rollback: `20261201120000_commercial_ledger_development_ROLLBACK.sql`
-- Production readiness (review only): `20261201121000_commercial_ledger_production.md`
-- Production SQL twin refuses apply: `20261201122000_commercial_ledger_production.sql`
+- Production Stage 1 (executable, ChatGPT apply): `20261201121000_commercial_ledger_production.md`
+- Production SQL / rollback / verify: `20261201122000_commercial_ledger_production*.sql`
+- Stage 1 prep evidence: `acquisition/commercial_ledger_production_stage1_prep.md`
 - Async durable ledger: `lib/commercial-ledger.ts` + `lib/supabase-service.ts`
 - Durable owner marketing via ownership+entitlement RPC (`service_role` EXECUTE only; no authenticated EXECUTE/table writes)
 - Server route `/api/owner/marketing-fields` validates gallery/sensitive copy then passes session-derived `auth.getUser` owner id only

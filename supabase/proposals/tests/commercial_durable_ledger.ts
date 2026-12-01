@@ -36,8 +36,43 @@ test("commercial durable ledger SQL proposal and rollback exist for development 
     /grant execute on function public\.commercial_upsert_owner_marketing\(text, uuid, text, text\) to authenticated/,
   );
   const prod = readFileSync("supabase/proposals/20261201121000_commercial_ledger_production.md", "utf8");
-  assert.match(prod, /Do not apply on production/);
   assert.match(prod, /Rollback procedure/);
+  assert.match(prod, /yiehgstweswxjakbcdzc/);
+});
+
+test("production Stage 1 SQL is executable with host guards and least privilege", () => {
+  assert.ok(existsSync("supabase/proposals/20261201122000_commercial_ledger_production.sql"));
+  assert.ok(existsSync("supabase/proposals/20261201122000_commercial_ledger_production_ROLLBACK.sql"));
+  assert.ok(existsSync("supabase/proposals/20261201122000_commercial_ledger_production_VERIFY.sql"));
+  const prodSql = readFileSync("supabase/proposals/20261201122000_commercial_ledger_production.sql", "utf8");
+  assert.doesNotMatch(prodSql, /review-only; do not apply until separately authorized/);
+  assert.match(prodSql, /authorize-commercial-ledger-stage1/);
+  assert.match(prodSql, /yiehgstweswxjakbcdzc/);
+  assert.match(prodSql, /refuses browser\/jwt apply/);
+  assert.match(prodSql, /confirmed-pitr-or-snapshot/);
+  assert.match(prodSql, /commercial_apply_stripe_webhook/);
+  assert.match(prodSql, /commercial_upsert_owner_marketing/);
+  assert.match(prodSql, /grant execute on function public\.commercial_upsert_owner_marketing\(text, uuid, text, text\) to service_role/);
+  assert.doesNotMatch(
+    prodSql,
+    /grant execute on function public\.commercial_upsert_owner_marketing\(text, uuid, text, text\) to authenticated/,
+  );
+  assert.match(prodSql, /grant select, delete on table public\.commercial_owner_marketing to service_role/);
+  assert.doesNotMatch(prodSql, /grant select, insert, update on table public\.commercial_owner_marketing to service_role/);
+  assert.match(prodSql, /privilege verification/);
+  const rollback = readFileSync(
+    "supabase/proposals/20261201122000_commercial_ledger_production_ROLLBACK.sql",
+    "utf8",
+  );
+  assert.match(rollback, /authorize-commercial-ledger-stage1-rollback/);
+  assert.match(rollback, /drop table if exists public\.commercial_entitlements/);
+  const verify = readFileSync(
+    "supabase/proposals/20261201122000_commercial_ledger_production_VERIFY.sql",
+    "utf8",
+  );
+  assert.match(verify, /preflight/);
+  assert.match(verify, /postflight/);
+  assert.match(verify, /owner_claims/);
 });
 
 test("unit tests force memory ledger backend until service role is configured", async () => {
