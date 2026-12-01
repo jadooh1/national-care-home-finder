@@ -15,6 +15,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | Email sequences | `commercial_email_sequences.md` |
 | Sales one-pager | `commercial_sales_one_pager.md` |
 | QA smoke checklist | `commercial_qa_smoke_checklist.md` |
+| Spanish snippets | `commercial_spanish_snippets.md` |
 | Go-live gates | `commercial_go_live_gate_checklist.md` |
 
 ## Product surfaces
