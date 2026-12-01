@@ -165,7 +165,8 @@ as $$
     );
 $$;
 
--- Marketing upsert: enforces approved ownership + active subscription. No direct table writes for authenticated.
+-- Marketing upsert: enforces approved ownership + active subscription.
+-- EXECUTE granted to service_role ONLY (validated Next.js route). Not callable by authenticated/anon.
 create or replace function public.commercial_upsert_owner_marketing(
   p_facility_id text,
   p_owner_user_id uuid,
@@ -192,7 +193,8 @@ begin
   if p_value is null or btrim(p_value) = '' then
     raise exception 'empty' using errcode = '22023';
   end if;
-  -- Authenticated callers may only act as themselves; service_role has auth.uid() null.
+  -- Defense in depth: if a JWT is present, caller may only act as themselves.
+  -- Normal path is service_role (auth.uid() null) with p_owner_user_id from the server session.
   if v_caller is not null and v_caller is distinct from p_owner_user_id then
     raise exception 'cross-owner-forbidden' using errcode = '42501';
   end if;
@@ -446,8 +448,8 @@ grant execute on function public.commercial_owner_has_approved_claim(text, uuid)
 grant execute on function public.commercial_owner_has_active_subscription(uuid, text) to service_role;
 grant execute on function public.commercial_upsert_owner_marketing(text, uuid, text, text) to service_role;
 grant execute on function public.commercial_apply_stripe_webhook(text, text, text, text, text, text, text, text, timestamptz, uuid, text) to service_role;
--- Authenticated may call marketing upsert only as themselves (enforced inside function).
-grant execute on function public.commercial_upsert_owner_marketing(text, uuid, text, text) to authenticated;
+-- Intentionally NO execute grant to authenticated/anon on commercial_upsert_owner_marketing.
+-- Gallery URL HTTPS checks and sensitive-copy validation run only in the server route.
 
 -- RLS
 alter table public.commercial_entitlements enable row level security;
@@ -550,7 +552,8 @@ grant select on table public.commercial_subscriptions to authenticated;
 grant select on table public.commercial_audit_events to authenticated;
 grant select on table public.commercial_stripe_events to authenticated;
 grant select on table public.commercial_owner_marketing to authenticated;
--- No insert/update/delete grants on marketing for authenticated (RPC only).
+-- No insert/update/delete grants on marketing for authenticated.
+-- No execute on commercial_upsert_owner_marketing for authenticated (service_role + server route only).
 
 -- service_role: table access for ledger reads/grants outside webhook RPC; marketing writes via RPC.
 grant all on table public.commercial_entitlements to service_role;

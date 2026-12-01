@@ -25,7 +25,7 @@ Tables:
 - `lib/supabase-service.ts` — service-role client only when `NEXT_PUBLIC_SUPABASE_URL` host is `ajjsyloyihcqdomywhik`
 - `lib/commercial-ledger.ts` — durable writes when service role is set; deployed hosts **fail closed** (no silent memory fallback); `COMMERCIAL_LEDGER_BACKEND=memory` for unit tests only
 - Webhook route uses atomic RPC `commercial_apply_stripe_webhook` (all-or-nothing; Stripe retry on rollback)
-- Marketing writes via `commercial_upsert_owner_marketing` (approved claim + active subscription); no direct authenticated table writes
+- Marketing writes via `commercial_upsert_owner_marketing` (`service_role` only; approved claim + active subscription); app route validates gallery/sensitive fields and supplies session-derived owner id — no authenticated EXECUTE or table writes
 - Diagnostics: `GET /api/commercial/ledger/status` (development host only)
 
 ## Production cutover (future, human-authorized)

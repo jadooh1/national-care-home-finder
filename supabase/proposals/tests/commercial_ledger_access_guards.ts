@@ -34,6 +34,35 @@ test("migration removes authenticated marketing write grants and uses ownership 
   assert.match(sql, /drop policy if exists commercial_owner_marketing_owner_upsert/);
 });
 
+test("authenticated cannot EXECUTE commercial_upsert_owner_marketing (service_role only)", () => {
+  const sql = readFileSync("supabase/proposals/20261201120000_commercial_ledger_development.sql", "utf8");
+  // Must revoke from authenticated and never re-grant execute to authenticated/anon.
+  assert.match(
+    sql,
+    /revoke all on function public\.commercial_upsert_owner_marketing\(text, uuid, text, text\) from public, anon, authenticated/,
+  );
+  assert.match(
+    sql,
+    /grant execute on function public\.commercial_upsert_owner_marketing\(text, uuid, text, text\) to service_role/,
+  );
+  assert.doesNotMatch(
+    sql,
+    /grant execute on function public\.commercial_upsert_owner_marketing\(text, uuid, text, text\) to authenticated/,
+  );
+  assert.doesNotMatch(
+    sql,
+    /grant execute on function public\.commercial_upsert_owner_marketing\(text, uuid, text, text\) to anon/,
+  );
+  assert.match(sql, /Intentionally NO execute grant to authenticated\/anon on commercial_upsert_owner_marketing/);
+
+  const route = readFileSync("app/api/owner/marketing-fields/route.ts", "utf8");
+  assert.match(route, /auth\.getUser\(accessToken\)/);
+  assert.match(route, /userId: auth\.data\.user\.id/);
+  assert.match(route, /Session-derived owner only/);
+  assert.match(route, /validateOwnerMarketingValue/);
+  assert.doesNotMatch(route, /userId:\s*body\.(ownerUserId|userId)/);
+});
+
 test("unauthorized owner without approved claim cannot write marketing", async () => {
   const denied = await upsertOwnerMarketingRecord({
     facilityId: facilityA,

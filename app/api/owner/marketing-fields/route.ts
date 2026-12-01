@@ -9,11 +9,16 @@ import {
   isOwnerMarketingField,
   listOwnerMarketingForFacility,
   upsertOwnerMarketingRecord,
+  validateOwnerMarketingValue,
 } from "../../../../lib/owner-marketing-fields";
 import { createPublicSupabaseClient } from "../../../../lib/supabase";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Resolve plan + owner identity from the authenticated session only.
+ * Never trust a client-supplied user id for marketing writes.
+ */
 async function snapshotForFacility(facilityId: string, accessToken: string): Promise<{
   userId: string | null;
   snapshot: FacilityEntitlementSnapshot;
@@ -79,6 +84,9 @@ export async function POST(request: Request) {
     fieldName?: string;
     value?: string;
     accessToken?: string;
+    /** Ignored — owner identity comes only from the session. */
+    ownerUserId?: string;
+    userId?: string;
     /** Test-only override; ignored unless COMMERCIAL_ENTITLEMENT_TEST_HOOK=1 */
     testSnapshot?: FacilityEntitlementSnapshot;
   };
@@ -97,6 +105,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "invalid-field" }, { status: 400 });
   }
 
+  // Application-level validation (HTTPS gallery URLs, sensitive copy) before any durable RPC.
+  const invalid = validateOwnerMarketingValue(fieldName, value);
+  if (invalid) {
+    return NextResponse.json({ ok: false, error: invalid }, { status: 400 });
+  }
+
   if (process.env.COMMERCIAL_ENTITLEMENT_TEST_HOOK === "1" && body.testSnapshot && body.testSnapshot.planId) {
     const result = await upsertOwnerMarketingRecord({
       facilityId,
@@ -113,6 +127,7 @@ export async function POST(request: Request) {
   const { userId, snapshot } = await snapshotForFacility(facilityId, accessToken);
   if (!userId) return NextResponse.json({ ok: false, error: "unauthenticated" }, { status: 401 });
 
+  // Session-derived owner only — never body.ownerUserId / body.userId.
   const result = await upsertOwnerMarketingRecord({
     facilityId,
     fieldName,

@@ -139,6 +139,7 @@ export async function upsertOwnerMarketingRecord(input: {
   };
 
   if (useDurableMarketing()) {
+    // service_role RPC only — authenticated clients cannot EXECUTE this function.
     const client = createServiceRoleSupabaseClient();
     const { data, error } = await client.rpc("commercial_upsert_owner_marketing", {
       p_facility_id: next.facilityId,

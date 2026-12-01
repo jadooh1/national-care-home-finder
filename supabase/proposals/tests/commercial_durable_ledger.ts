@@ -31,6 +31,10 @@ test("commercial durable ledger SQL proposal and rollback exist for development 
   assert.match(sql, /commercial_apply_stripe_webhook/);
   assert.match(sql, /commercial_upsert_owner_marketing/);
   assert.doesNotMatch(sql, /grant select, insert, update on table public\.commercial_owner_marketing to authenticated/);
+  assert.doesNotMatch(
+    sql,
+    /grant execute on function public\.commercial_upsert_owner_marketing\(text, uuid, text, text\) to authenticated/,
+  );
   const prod = readFileSync("supabase/proposals/20261201121000_commercial_ledger_production.md", "utf8");
   assert.match(prod, /Do not apply on production/);
   assert.match(prod, /Rollback procedure/);
