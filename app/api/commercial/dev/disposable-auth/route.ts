@@ -28,12 +28,27 @@ export async function POST(request: Request) {
     body = {};
   }
   const role = body.role === "admin" ? "admin" : "owner";
-  const facilityId =
-    typeof body.facilityId === "string" && body.facilityId
-      ? body.facilityId
-      : "00000000-0000-4000-8000-000000000101";
-
   const client = createServiceRoleSupabaseClient();
+
+  let facilityId =
+    typeof body.facilityId === "string" && body.facilityId ? body.facilityId : "";
+  if (role === "owner" && !facilityId) {
+    const { data: facility, error: facilityError } = await client
+      .from("facilities")
+      .select("id")
+      .eq("state_code", "WA")
+      .not("id", "is", null)
+      .limit(1)
+      .maybeSingle();
+    if (facilityError || !facility?.id) {
+      return NextResponse.json({
+        ok: false,
+        error: facilityError?.message ?? "no-wa-facility",
+      }, { status: 500 });
+    }
+    facilityId = String(facility.id);
+  }
+
   const email = `nchf-disposable-${role}-${Date.now()}-${randomBytes(3).toString("hex")}@example.com`;
   const password = `Nchf-Dev-${randomBytes(9).toString("base64url")}!`;
 
@@ -56,30 +71,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: error.message, userId, email }, { status: 500 });
     }
   } else {
-    const { error: claimError } = await client.from("owner_claims").upsert(
-      {
-        facility_id: facilityId,
-        claimant_user_id: userId,
-        verification_status: "approved",
-      },
-      { onConflict: "facility_id,claimant_user_id" },
-    );
-    // Some schemas may lack the composite unique — fall back to insert ignore.
-    if (claimError) {
-      const inserted = await client.from("owner_claims").insert({
-        facility_id: facilityId,
-        claimant_user_id: userId,
-        verification_status: "approved",
-      });
-      if (inserted.error) {
-        return NextResponse.json({
-          ok: false,
-          error: inserted.error.message,
-          userId,
-          email,
-          note: "user created; claim insert failed",
-        }, { status: 500 });
-      }
+    const inserted = await client.from("owner_claims").insert({
+      facility_id: facilityId,
+      claimant_user_id: userId,
+      verification_status: "approved",
+    });
+    if (inserted.error) {
+      return NextResponse.json({
+        ok: false,
+        error: inserted.error.message,
+        userId,
+        email,
+        facilityId,
+        note: "user created; claim insert failed",
+      }, { status: 500 });
     }
     await grantCommercialEntitlement({
       subjectKey: userId,
