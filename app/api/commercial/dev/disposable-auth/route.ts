@@ -21,13 +21,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "durable-ledger-required" }, { status: 503 });
   }
 
-  let body: { role?: "owner" | "admin"; facilityId?: string };
+  let body: { role?: "owner" | "admin"; facilityId?: string; grantEntitlement?: boolean };
   try {
     body = (await request.json()) as typeof body;
   } catch {
     body = {};
   }
   const role = body.role === "admin" ? "admin" : "owner";
+  const grantEntitlement = body.grantEntitlement !== false;
   const client = createServiceRoleSupabaseClient();
 
   let facilityId =
@@ -97,15 +98,17 @@ export async function POST(request: Request) {
         note: "user created; claim insert failed",
       }, { status: 500 });
     }
-    await grantCommercialEntitlement({
-      subjectKey: userId,
-      sku: "owner-professional",
-      kind: "subscription",
-      source: "ledger-mock",
-      ownerUserId: userId,
-      currentPeriodEnd: "2099-01-01T00:00:00.000Z",
-      stripeSubscriptionId: `sub_disp_${Date.now()}`,
-    });
+    if (grantEntitlement) {
+      await grantCommercialEntitlement({
+        subjectKey: userId,
+        sku: "owner-professional",
+        kind: "subscription",
+        source: "ledger-mock",
+        ownerUserId: userId,
+        currentPeriodEnd: "2099-01-01T00:00:00.000Z",
+        stripeSubscriptionId: `sub_disp_${Date.now()}`,
+      });
+    }
   }
 
   const session = await client.auth.signInWithPassword({ email, password });

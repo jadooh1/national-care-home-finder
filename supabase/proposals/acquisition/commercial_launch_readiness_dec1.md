@@ -37,13 +37,10 @@ After `20261201123000_…_grants_development.sql`, ChatGPT reported RPC EXECUTE 
 
 ## Unavoidable action
 
-Apply **`20261201124500_commercial_ledger_service_role_repair_development.sql`** on **`ajjsyloyihcqdomywhik` only**.
-
-Then on `-dev`:
-
-1. `GET /api/commercial/dev/permission-probe` → expect `ok: true`
-2. Re-run gallery + vacancy + admin revenue + live unpaid/cross-owner denies
-3. Flip this document to **GO** only when those pass
+1. Apply **`20261201124500_commercial_ledger_service_role_repair_development.sql`** on **`ajjsyloyihcqdomywhik` only** (includes `has_*_privilege` verification).
+2. Confirm the Vercel `SUPABASE_SERVICE_ROLE_KEY` for `national-care-home-finder-dev` is the **service_role** secret for that same project (JWT `role=service_role` or current `sb_secret_` service key). Mis-labeled keys explain Auth-admin success with intermittent table/RPC `permission denied`.
+3. On `-dev`, `GET /api/commercial/dev/permission-probe` must return `ok: true` with `marketingRpcReachable: true` and `keyJwtRole: "service_role"` (or `keyFormat: "secret"`).
+4. Re-run gallery + vacancy + admin revenue + live unpaid/cross-owner denies, then flip this document to **GO**.
 
 ## Caps / billing / ads
 

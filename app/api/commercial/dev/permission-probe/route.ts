@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { commercialLedgerBackend, commercialLedgerWritesAllowed } from "../../../../../lib/commercial-ledger";
-import { createServiceRoleSupabaseClient } from "../../../../../lib/supabase-service";
+import {
+  createServiceRoleSupabaseClient,
+  serviceRoleKeyDiagnostics,
+} from "../../../../../lib/supabase-service";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +16,16 @@ export async function GET() {
     return NextResponse.json({ ok: false, error: "development-only" }, { status: 403 });
   }
 
-  const out: Record<string, boolean | string> = {
+  const keyDiag = serviceRoleKeyDiagnostics();
+  const out: Record<string, boolean | string | number | null> = {
     ledgerBackend: commercialLedgerBackend(),
+    keyFormat: keyDiag.format,
+    keyJwtRole: keyDiag.jwtRole,
+    keyLength: keyDiag.length,
   };
 
   try {
+    // Bypass module cache so each probe uses fresh headers.
     const client = createServiceRoleSupabaseClient();
 
     const entitlements = await client.from("commercial_entitlements").select("id").limit(1);
