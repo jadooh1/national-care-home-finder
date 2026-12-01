@@ -11,7 +11,6 @@ import {
   commercialLedgerWritesAllowed,
   listEntitlementsForSubject,
   recordCommercialEvent,
-  subjectHasSku,
 } from "./commercial-ledger";
 
 function listRefundedSku(subjectKey: string, sku: string): boolean {
