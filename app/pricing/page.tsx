@@ -27,6 +27,78 @@ export default function PricingPage() {
     trackCommercialConversion("commercial_pricing_view", { path: "/pricing" });
   }, []);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") !== "success") return;
+    const sessionId = params.get("session_id") ?? "";
+    if (!sessionId.startsWith("cs_test_")) {
+      setNotice(
+        es
+          ? "Pago test recibido. La facturación de producción sigue desactivada."
+          : "Test checkout received. Production billing remains disabled.",
+      );
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/commercial/stripe/checkout/confirm", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ sessionId }),
+        });
+        const payload = (await res.json()) as {
+          ok?: boolean;
+          sku?: string;
+          kind?: string;
+          downloadToken?: string | null;
+          error?: string;
+        };
+        if (cancelled) return;
+        if (!payload.ok) {
+          setNotice(
+            es
+              ? `No se pudo confirmar la sesión test (${payload.error ?? res.status}).`
+              : `Could not confirm test session (${payload.error ?? res.status}).`,
+          );
+          return;
+        }
+        if (payload.downloadToken && payload.sku?.includes("county")) {
+          const href = `/api/commercial/reports/county/pdf?county=King&mode=purchased&token=${encodeURIComponent(payload.downloadToken)}`;
+          setNotice(
+            es
+              ? `Compra test confirmada (${payload.sku}). PDF: ${href}`
+              : `Test purchase confirmed (${payload.sku}). PDF: ${href}`,
+          );
+        } else if (payload.downloadToken && payload.sku?.includes("city")) {
+          const href = `/api/commercial/reports/city/pdf?city=Seattle&mode=purchased&token=${encodeURIComponent(payload.downloadToken)}`;
+          setNotice(
+            es
+              ? `Compra test confirmada (${payload.sku}). PDF: ${href}`
+              : `Test purchase confirmed (${payload.sku}). PDF: ${href}`,
+          );
+        } else {
+          setNotice(
+            es
+              ? `Suscripción/compra test confirmada (${payload.sku ?? "ok"}). Facturación de producción desactivada.`
+              : `Test purchase confirmed (${payload.sku ?? "ok"}). Production billing disabled.`,
+          );
+        }
+        trackCommercialConversion("commercial_checkout_confirmed", {
+          path: "/pricing",
+          sku: payload.sku ?? "unknown",
+        });
+      } catch {
+        if (!cancelled) {
+          setNotice(es ? "Error al confirmar el pago test." : "Error confirming test checkout.");
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [es]);
+
   async function selectPlan(planId: OwnerPlanId) {
     trackCommercialConversion("commercial_plan_select", { plan: planId, path: "/pricing" });
     const plan = OWNER_PLANS.find((item) => item.id === planId);
@@ -99,8 +171,15 @@ export default function PricingPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ sku: `aspiring-${product.id}` }),
       });
-      const checkoutPayload = (await checkout.json()) as { ok?: boolean; session?: { id: string } };
+      const checkoutPayload = (await checkout.json()) as {
+        ok?: boolean;
+        session?: { id: string; url?: string; provider?: string };
+      };
       trackCommercialConversion("commercial_checkout_blocked_prod", { product: productId });
+      if (checkoutPayload.session?.provider === "stripe-api" && checkoutPayload.session.url) {
+        window.location.href = checkoutPayload.session.url;
+        return;
+      }
       setNotice(
         es
           ? `${intent.message} Sesión test ${checkoutPayload.session?.id ?? "n/a"} — sin cargo.`
