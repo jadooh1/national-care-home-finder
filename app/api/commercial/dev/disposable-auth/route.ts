@@ -60,7 +60,8 @@ export async function POST(request: Request) {
   }
 
   const email = `nchf-disposable-${role}-${Date.now()}-${randomBytes(3).toString("hex")}@example.com`;
-  const password = `Nchf-Dev-${randomBytes(9).toString("base64url")}!`;
+  // Supabase password policy: upper, lower, and digit required.
+  const password = `Nchf-Dev-${randomBytes(6).toString("hex")}A1!`;
 
   const created = await client.auth.admin.createUser({
     email,
