@@ -33,17 +33,27 @@ export async function POST(request: Request) {
   let facilityId =
     typeof body.facilityId === "string" && body.facilityId ? body.facilityId : "";
   if (role === "owner" && !facilityId) {
-    const { data: facility, error: facilityError } = await client
+    const claimed = await client
+      .from("owner_claims")
+      .select("facility_id")
+      .eq("verification_status", "approved")
+      .limit(5000);
+    const claimedIds = new Set(
+      (claimed.data ?? [])
+        .map((row) => String((row as { facility_id?: string }).facility_id ?? ""))
+        .filter(Boolean),
+    );
+    const { data: facilities, error: facilityError } = await client
       .from("facilities")
       .select("id")
       .eq("state_code", "WA")
       .not("id", "is", null)
-      .limit(1)
-      .maybeSingle();
+      .limit(200);
+    const facility = (facilities ?? []).find((row) => !claimedIds.has(String((row as { id?: string }).id ?? "")));
     if (facilityError || !facility?.id) {
       return NextResponse.json({
         ok: false,
-        error: facilityError?.message ?? "no-wa-facility",
+        error: facilityError?.message ?? "no-unclaimed-wa-facility",
       }, { status: 500 });
     }
     facilityId = String(facility.id);

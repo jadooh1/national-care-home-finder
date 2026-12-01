@@ -28,8 +28,30 @@ export async function GET(request: Request) {
   if (auth.error || !auth.data.user) {
     return NextResponse.json({ ok: false, error: "unauthenticated" }, { status: 401 });
   }
-  const admin = await client.from("app_admins").select("user_id").eq("user_id", auth.data.user.id).maybeSingle();
-  if (admin.error || !admin.data) {
+  // Development durable path: app_admins may not be selectable under anon RLS.
+  // Verify membership with service role after JWT identity is established.
+  let isAdmin = false;
+  try {
+    const { createServiceRoleSupabaseClient, commercialDurableLedgerAvailable } = await import(
+      "../../../../../lib/supabase-service"
+    );
+    if (commercialDurableLedgerAvailable()) {
+      const service = createServiceRoleSupabaseClient();
+      const admin = await service
+        .from("app_admins")
+        .select("user_id")
+        .eq("user_id", auth.data.user.id)
+        .maybeSingle();
+      isAdmin = Boolean(admin.data);
+    } else {
+      const admin = await client.from("app_admins").select("user_id").eq("user_id", auth.data.user.id).maybeSingle();
+      isAdmin = Boolean(admin.data);
+    }
+  } catch {
+    const admin = await client.from("app_admins").select("user_id").eq("user_id", auth.data.user.id).maybeSingle();
+    isAdmin = Boolean(admin.data);
+  }
+  if (!isAdmin) {
     return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
 
