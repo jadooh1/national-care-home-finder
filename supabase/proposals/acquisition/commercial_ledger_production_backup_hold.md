@@ -4,12 +4,12 @@
 
 | Item | Status |
 |------|--------|
-| Overall | **Partial System Degradation** (minor) — last checked via status API |
-| Active incident | **Auth Service Not Starting Correctly** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — investigating |
+| Overall | **All Systems Operational** (as of ~22:51 UTC) |
+| Auth incident | **Auth Service Not Starting Correctly after Restore** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — status **monitoring** (fix rolled to production; team fixing affected projects) |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes |
-| Last agent check | 2026-12-01 ~22:30 UTC — incident still **identified** (unchanged since 21:18 UTC; fix validation proceeding); credential still **missing** |
+| Last agent check | 2026-12-01 ~23:00 UTC — platform operational; incident still **monitoring** (not fully closed); credential still **missing** |
 
-**Recommendation:** **HOLD Stage 1 production migration execution** until the Auth incident is resolved (or confirmed irrelevant) **and** an encrypted production dump is verified in the persistent store.
+**Recommendation:** **HOLD Stage 1 production migration execution** until (1) the Auth incident is fully resolved/closed **or** confirmed irrelevant to a read-only `pg_dump`, **and** (2) an encrypted production dump is verified in the persistent store. Platform health improved, but **`NCHF_PROD_DATABASE_URL` remains the blocker for backup.**
 
 ## Credential entry (secure)
 
