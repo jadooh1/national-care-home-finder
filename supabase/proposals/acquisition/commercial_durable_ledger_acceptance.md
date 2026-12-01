@@ -19,12 +19,14 @@ Status: **code shipped; development SQL + service-role still human-gated**.
 
 ## Live probe (post-deploy)
 
-`GET https://national-care-home-finder-dev.vercel.app/api/commercial/ledger/status` returned:
+After migration `8bebdf8` + Vercel `SUPABASE_SERVICE_ROLE_KEY` + redeploy:
 
-- `ledgerBackend: "memory"`
-- `serviceRoleConfigured: false`
-- `durableAvailable: false`
+- `ledgerBackend: "supabase"`
+- `serviceRoleConfigured: true`
+- `durableAvailable: true`
 - `productionChargesEnabled: false`
+
+See `commercial_launch_readiness_dec1.md` for persistence/webhook/auth evidence.
 
 ## Apply instruction (ChatGPT / development only)
 
