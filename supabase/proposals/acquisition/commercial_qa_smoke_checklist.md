@@ -1,0 +1,35 @@
+# Commercial QA smoke checklist (-dev / test mode)
+
+Run against `national-care-home-finder-dev` with protection bypass when automated.  
+Do **not** enable live billing. Washington only.
+
+## Pricing & early access
+
+- [ ] `/pricing` loads EN/ES; launch SKUs show $29.99 / $19.99 / $49.99  
+- [ ] Early-access links from pricing work  
+- [ ] `/early-access` submits interest without requiring live payment  
+
+## Owner path (disposable / approved claim on -dev)
+
+- [ ] Gallery HTTPS write succeeds with Professional entitlement  
+- [ ] Vacancy write succeeds; sensitive copy rejected  
+- [ ] Cross-owner write denied  
+- [ ] Unpaid write denied  
+- [ ] Owner analytics returns aggregates only  
+
+## Aspiring path
+
+- [ ] City/county report pages load  
+- [ ] Test checkout → webhook → download token (when exercising -dev)  
+
+## Admin / ledger
+
+- [ ] `/api/commercial/ledger/status` → `ledgerBackend: supabase` on -dev  
+- [ ] Admin commercial summary readable with admin session  
+- [ ] `productionChargesEnabled: false`  
+
+## Explicit non-goals
+
+- Production SQL apply  
+- www live charges  
+- Ad budget changes  
