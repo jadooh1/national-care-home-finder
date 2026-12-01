@@ -39,6 +39,10 @@ That workflow checks out the pull request, installs the existing dependencies wi
 
 There is no `package-lock.json` yet, so GitHub installs from the semver ranges already declared in `package.json`. Adding a lockfile should be a separate reviewed change. Do not add packages only to make the workflow pass.
 
+### Commercial ledger (development)
+
+Washington commercial entitlements on `-dev` use durable Supabase tables when `SUPABASE_SERVICE_ROLE_KEY` is configured against development host `ajjsyloyihcqdomywhik`. Unit tests force `COMMERCIAL_LEDGER_BACKEND=memory`. Schema proposal: `supabase/proposals/20261201120000_commercial_ledger_development.sql` (do not apply to production). Status probe: `GET /api/commercial/ledger/status`.
+
 ### Production boundary
 
 These actions need an explicit human approval first, and they are out of scope for the normal draft-PR loop:
@@ -47,5 +51,6 @@ These actions need an explicit human approval first, and they are out of scope f
 - Deploying to Vercel or changing Vercel project settings
 - Changing production Supabase settings, tables, policies, functions, or data
 - Changing environment variables, secrets, or DNS
+- Applying commercial ledger SQL to production or enabling live Stripe charges
 
 Do not commit `.env` files or put API keys in the repository, workflow logs, or chat. `.gitignore` ignores `.env`, `.env.*` (except `.env.example`), `node_modules`, and `.next`.

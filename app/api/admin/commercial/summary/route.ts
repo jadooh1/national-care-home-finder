@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { earlyAccessAggregateCounts, earlyAccessWritesAllowed } from "../../../../../lib/commercial-early-access";
 import {
   commercialEventCounts,
+  commercialLedgerBackend,
   commercialLedgerWritesAllowed,
   listAllEntitlements,
   listRecentCommercialEvents,
@@ -32,11 +33,13 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
 
-  const entitlements = listAllEntitlements();
+  const entitlements = await listAllEntitlements();
+  const recent = await listRecentCommercialEvents(40);
   return NextResponse.json({
     ok: true,
     environment: "development",
     productionChargesEnabled: false,
+    ledgerBackend: commercialLedgerBackend(),
     stripe: {
       secretConfigured: stripeSecretConfigured(),
       webhookSecretConfigured: Boolean(process.env.STRIPE_WEBHOOK_SECRET),
@@ -62,8 +65,8 @@ export async function GET(request: Request) {
       source: row.source,
       updatedAt: row.updatedAt,
     })),
-    events: commercialEventCounts(),
-    recentEvents: listRecentCommercialEvents(40).map((row) => ({
+    events: await commercialEventCounts(),
+    recentEvents: recent.map((row) => ({
       id: row.id,
       at: row.at,
       name: row.name,

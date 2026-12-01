@@ -4,7 +4,7 @@
  */
 
 import { ASPIRING_PRODUCTS, OWNER_PLANS } from "./commercial-catalog";
-import { listAllEntitlements, type CommercialEntitlementRecord } from "./commercial-ledger";
+import { type CommercialEntitlementRecord } from "./commercial-ledger";
 import { LAUNCH_PRODUCTS } from "./commercial-launch-products";
 
 function priceCentsForSku(sku: string): number {
@@ -41,7 +41,7 @@ export type CommercialRevenueSummary = {
 };
 
 export function summarizeCommercialRevenue(
-  rows: CommercialEntitlementRecord[] = listAllEntitlements(),
+  rows: CommercialEntitlementRecord[],
 ): CommercialRevenueSummary {
   const active = rows.filter((row) => row.status === "active");
   const bySkuMap = new Map<string, { activeCount: number; estimatedCents: number; kinds: Set<string> }>();

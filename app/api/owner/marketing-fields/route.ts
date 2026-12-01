@@ -42,15 +42,14 @@ async function snapshotForFacility(facilityId: string, accessToken: string): Pro
 
   // Stripe test ledger Professional / higher unlocks marketing fields without Option A row.
   const subjectKeys = [auth.data.user.id, auth.data.user.email ?? ""].filter(Boolean);
-  if (
-    snapshot.planId === "free" &&
-    subjectKeys.some(
-      (key) =>
-        subjectHasSku(key, "owner-professional") ||
-        subjectHasSku(key, "owner-premium") ||
-        subjectHasSku(key, "owner-elite"),
-    )
-  ) {
+  const ledgerChecks = await Promise.all(
+    subjectKeys.flatMap((key) => [
+      subjectHasSku(key, "owner-professional"),
+      subjectHasSku(key, "owner-premium"),
+      subjectHasSku(key, "owner-elite"),
+    ]),
+  );
+  if (snapshot.planId === "free" && ledgerChecks.some(Boolean)) {
     snapshot = {
       planId: "professional",
       status: "active",
@@ -75,7 +74,7 @@ async function snapshotForFacility(facilityId: string, accessToken: string): Pro
 export async function GET(request: Request) {
   const facilityId = new URL(request.url).searchParams.get("facilityId") ?? "";
   if (!facilityId) return NextResponse.json({ ok: false, error: "missing-facility" }, { status: 400 });
-  const rows = listOwnerMarketingForFacility(facilityId).map((row) => ({
+  const rows = (await listOwnerMarketingForFacility(facilityId)).map((row) => ({
     fieldName: row.fieldName,
     value: row.value,
     updatedAt: row.updatedAt,
@@ -108,7 +107,7 @@ export async function POST(request: Request) {
   }
 
   if (process.env.COMMERCIAL_ENTITLEMENT_TEST_HOOK === "1" && body.testSnapshot && body.testSnapshot.planId) {
-    const result = upsertOwnerMarketingRecord({
+    const result = await upsertOwnerMarketingRecord({
       facilityId,
       fieldName,
       value,
@@ -123,7 +122,7 @@ export async function POST(request: Request) {
   const { userId, snapshot } = await snapshotForFacility(facilityId, accessToken);
   if (!userId) return NextResponse.json({ ok: false, error: "unauthenticated" }, { status: 401 });
 
-  const result = upsertOwnerMarketingRecord({
+  const result = await upsertOwnerMarketingRecord({
     facilityId,
     fieldName,
     value,

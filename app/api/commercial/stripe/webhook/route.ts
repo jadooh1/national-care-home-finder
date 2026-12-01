@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { PRODUCTION_CHARGES_ENABLED } from "../../../../../lib/commercial-catalog";
 import {
   cancelCommercialSubscription,
+  commercialLedgerBackend,
   commercialLedgerWritesAllowed,
   grantCommercialEntitlement,
   isDuplicateStripeWebhookEvent,
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
   }
 
   const eventId = typeof event.id === "string" ? event.id : "";
-  if (eventId && isDuplicateStripeWebhookEvent(eventId)) {
+  if (eventId && (await isDuplicateStripeWebhookEvent(eventId))) {
     return NextResponse.json({
       ok: true,
       received: true,
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
       type: event.type ?? "unknown",
       id: eventId,
       testMode: true,
+      ledgerBackend: commercialLedgerBackend(),
       note: "Duplicate webhook ignored — entitlement unchanged.",
     });
   }
@@ -81,7 +83,7 @@ export async function POST(request: Request) {
   if (commercialLedgerWritesAllowed()) {
     if (event.type === "checkout.session.completed" && sku) {
       const mode = object.mode === "subscription" ? "subscription" : "one_time";
-      grantCommercialEntitlement({
+      await grantCommercialEntitlement({
         subjectKey: customer,
         sku,
         kind: mode,
@@ -94,7 +96,11 @@ export async function POST(request: Request) {
       if (sku.startsWith("aspiring-")) {
         downloadToken = issuePaidReportDownloadToken({ subjectKey: customer, sku });
       }
-      recordCommercialEvent("commercial_webhook_checkout_completed", { sku, path: "/api/commercial/stripe/webhook" });
+      await recordCommercialEvent(
+        "commercial_webhook_checkout_completed",
+        { sku, path: "/api/commercial/stripe/webhook" },
+        customer,
+      );
     }
 
     if (event.type === "invoice.paid" && subscriptionId) {
@@ -102,32 +108,36 @@ export async function POST(request: Request) {
         typeof object.period_end === "number"
           ? new Date(object.period_end * 1000).toISOString()
           : new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-      const row = renewCommercialSubscription({ subscriptionId, currentPeriodEnd: periodEnd });
+      const row = await renewCommercialSubscription({ subscriptionId, currentPeriodEnd: periodEnd });
       renewed = Boolean(row);
       if (row) {
-        recordCommercialEvent("commercial_subscription_renewed", {
-          sku: row.sku,
-          path: "/api/commercial/stripe/webhook",
-        });
+        await recordCommercialEvent(
+          "commercial_subscription_renewed",
+          {
+            sku: row.sku,
+            path: "/api/commercial/stripe/webhook",
+          },
+          row.subjectKey,
+        );
       }
     }
 
     if (event.type === "customer.subscription.deleted" && subscriptionId) {
-      cancelCommercialSubscription(subscriptionId);
+      await cancelCommercialSubscription(subscriptionId);
       entitlementRevoked = true;
-      recordCommercialEvent("commercial_webhook_subscription_canceled", {
+      await recordCommercialEvent("commercial_webhook_subscription_canceled", {
         sku: sku || "unknown",
         path: "/api/commercial/stripe/webhook",
-      });
+      }, customer);
     }
 
     if (event.type === "charge.refunded" && sku) {
-      refundCommercialEntitlement({ subjectKey: customer, sku });
+      await refundCommercialEntitlement({ subjectKey: customer, sku });
       entitlementRevoked = true;
-      recordCommercialEvent("commercial_purchase_refunded", {
+      await recordCommercialEvent("commercial_purchase_refunded", {
         sku,
         path: "/api/commercial/stripe/webhook",
-      });
+      }, customer);
     }
 
     if (
@@ -135,13 +145,13 @@ export async function POST(request: Request) {
       event.type === "payment_intent.payment_failed" ||
       event.type === "invoice.payment_failed"
     ) {
-      recordCommercialEvent("commercial_webhook_payment_failed", {
+      await recordCommercialEvent("commercial_webhook_payment_failed", {
         sku: sku || "unknown",
         path: "/api/commercial/stripe/webhook",
-      });
+      }, customer);
     }
 
-    if (eventId) markStripeWebhookEventProcessed(eventId);
+    if (eventId) await markStripeWebhookEventProcessed(eventId, event.type ?? "unknown", payload);
   }
 
   return NextResponse.json({
@@ -152,6 +162,7 @@ export async function POST(request: Request) {
     id: eventId || null,
     testMode: true,
     ledgerUpdated: commercialLedgerWritesAllowed(),
+    ledgerBackend: commercialLedgerBackend(),
     entitlementGranted,
     entitlementRevoked,
     renewed,

@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const subscription = createStripeTestSubscription(sku);
   if (commercialLedgerWritesAllowed()) {
     const subjectKey = typeof body.subjectKey === "string" && body.subjectKey ? body.subjectKey : "anonymous-dev";
-    grantCommercialEntitlement({
+    await grantCommercialEntitlement({
       subjectKey,
       sku,
       kind: "subscription",
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       stripeSubscriptionId: subscription.id,
       currentPeriodEnd: "2099-01-01T00:00:00.000Z",
     });
-    recordCommercialEvent("commercial_subscription_created", { sku, path: "/api/commercial/stripe/subscription" });
+    await recordCommercialEvent("commercial_subscription_created", { sku, path: "/api/commercial/stripe/subscription" }, subjectKey);
   }
   return NextResponse.json({ ok: true, subscription });
 }
@@ -58,8 +58,8 @@ export async function DELETE(request: Request) {
     sku: typeof body.sku === "string" ? body.sku : undefined,
   });
   if (commercialLedgerWritesAllowed()) {
-    cancelCommercialSubscription(subscriptionId);
-    recordCommercialEvent("commercial_subscription_canceled", {
+    await cancelCommercialSubscription(subscriptionId);
+    await recordCommercialEvent("commercial_subscription_canceled", {
       sku: body.sku || "unknown",
       path: "/api/commercial/stripe/subscription",
     });

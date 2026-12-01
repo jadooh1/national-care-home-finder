@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { PRODUCTION_CHARGES_ENABLED } from "../../../../../lib/commercial-catalog";
 import {
   cancelCommercialSubscription,
+  commercialLedgerBackend,
   commercialLedgerWritesAllowed,
   grantCommercialEntitlement,
   recordCommercialEvent,
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
       provider = "stripe-api";
       stripeSubscriptionId = subscription.id;
     }
-    grantCommercialEntitlement({
+    await grantCommercialEntitlement({
       subjectKey,
       sku,
       kind: "subscription",
@@ -62,12 +63,13 @@ export async function POST(request: Request) {
       stripeSubscriptionId,
       currentPeriodEnd: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
     });
-    recordCommercialEvent("commercial_subscription_created", { sku, path: "/api/commercial/stripe/lifecycle" });
+    await recordCommercialEvent("commercial_subscription_created", { sku, path: "/api/commercial/stripe/lifecycle" }, subjectKey);
     return NextResponse.json({
       ok: true,
       action,
       subscription: { ...subscription, id: stripeSubscriptionId, provider },
-      entitled: subjectHasSku(subjectKey, sku),
+      entitled: await subjectHasSku(subjectKey, sku),
+      ledgerBackend: commercialLedgerBackend(),
     });
   }
 
@@ -75,45 +77,46 @@ export async function POST(request: Request) {
     const subscriptionId = typeof body.subscriptionId === "string" ? body.subscriptionId : "";
     if (!subscriptionId) return NextResponse.json({ ok: false, error: "missing-subscription" }, { status: 400 });
     const nextEnd = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-    const renewed = renewCommercialSubscription({ subscriptionId, currentPeriodEnd: nextEnd });
+    const renewed = await renewCommercialSubscription({ subscriptionId, currentPeriodEnd: nextEnd });
     if (!renewed) return NextResponse.json({ ok: false, error: "not-found" }, { status: 404 });
-    recordCommercialEvent("commercial_subscription_renewed", {
+    await recordCommercialEvent("commercial_subscription_renewed", {
       sku: renewed.sku,
       path: "/api/commercial/stripe/lifecycle",
-    });
-    return NextResponse.json({ ok: true, action, entitlement: renewed });
+    }, renewed.subjectKey);
+    return NextResponse.json({ ok: true, action, entitlement: renewed, ledgerBackend: commercialLedgerBackend() });
   }
 
   if (action === "cancel") {
     const subscriptionId = typeof body.subscriptionId === "string" ? body.subscriptionId : "";
     if (!subscriptionId) return NextResponse.json({ ok: false, error: "missing-subscription" }, { status: 400 });
     const canceled = await cancelStripeTestSubscription({ subscriptionId, sku: sku || undefined });
-    cancelCommercialSubscription(subscriptionId);
-    recordCommercialEvent("commercial_subscription_canceled", {
+    await cancelCommercialSubscription(subscriptionId);
+    await recordCommercialEvent("commercial_subscription_canceled", {
       sku: sku || "unknown",
       path: "/api/commercial/stripe/lifecycle",
-    });
-    return NextResponse.json({ ok: true, action, subscription: canceled });
+    }, subjectKey);
+    return NextResponse.json({ ok: true, action, subscription: canceled, ledgerBackend: commercialLedgerBackend() });
   }
 
   if (action === "refund") {
     if (!sku) return NextResponse.json({ ok: false, error: "missing-sku" }, { status: 400 });
-    const refunded = refundCommercialEntitlement({ subjectKey, sku });
+    const refunded = await refundCommercialEntitlement({ subjectKey, sku });
     if (!refunded) return NextResponse.json({ ok: false, error: "not-found" }, { status: 404 });
-    recordCommercialEvent("commercial_purchase_refunded", { sku, path: "/api/commercial/stripe/lifecycle" });
+    await recordCommercialEvent("commercial_purchase_refunded", { sku, path: "/api/commercial/stripe/lifecycle" }, subjectKey);
     return NextResponse.json({
       ok: true,
       action,
       entitlement: refunded,
-      entitledAfter: subjectHasSku(subjectKey, sku),
+      entitledAfter: await subjectHasSku(subjectKey, sku),
+      ledgerBackend: commercialLedgerBackend(),
     });
   }
 
   if (action === "payment_failed") {
-    recordCommercialEvent("commercial_webhook_payment_failed", {
+    await recordCommercialEvent("commercial_webhook_payment_failed", {
       sku: sku || "unknown",
       path: "/api/commercial/stripe/lifecycle",
-    });
+    }, subjectKey);
     return NextResponse.json({
       ok: true,
       action,

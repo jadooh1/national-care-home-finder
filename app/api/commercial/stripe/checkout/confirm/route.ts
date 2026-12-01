@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { PRODUCTION_CHARGES_ENABLED } from "../../../../../../lib/commercial-catalog";
 import {
+  commercialLedgerBackend,
   commercialLedgerWritesAllowed,
   grantCommercialEntitlement,
   recordCommercialEvent,
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
     sessionId;
 
   const kind = session.mode === "subscription" ? "subscription" : "one_time";
-  grantCommercialEntitlement({
+  await grantCommercialEntitlement({
     subjectKey,
     sku,
     kind,
@@ -76,7 +77,11 @@ export async function POST(request: Request) {
     stripeSubscriptionId: typeof session.subscription === "string" ? session.subscription : null,
     currentPeriodEnd: kind === "subscription" ? "2099-01-01T00:00:00.000Z" : null,
   });
-  recordCommercialEvent("commercial_checkout_confirmed", { sku, path: "/api/commercial/stripe/checkout/confirm" });
+  await recordCommercialEvent(
+    "commercial_checkout_confirmed",
+    { sku, path: "/api/commercial/stripe/checkout/confirm" },
+    subjectKey,
+  );
 
   const downloadToken = sku.startsWith("aspiring-")
     ? issuePaidReportDownloadToken({ subjectKey, sku })
@@ -87,11 +92,12 @@ export async function POST(request: Request) {
     subjectKey,
     sku,
     kind,
-    entitled: subjectHasSku(subjectKey, sku),
+    entitled: await subjectHasSku(subjectKey, sku),
     downloadToken,
     sessionId: session.id,
     subscriptionId: typeof session.subscription === "string" ? session.subscription : null,
     testMode: true,
     productionChargesEnabled: false,
+    ledgerBackend: commercialLedgerBackend(),
   });
 }

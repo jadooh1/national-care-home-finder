@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const county = (url.searchParams.get("county") ?? "").trim();
   if (!county) return NextResponse.json({ ok: false, error: "missing-county" }, { status: 400 });
-  const access = resolveReportPdfAccess({
+  const access = await resolveReportPdfAccess({
     kind: "county",
     subjectKey: url.searchParams.get("subjectKey"),
     mode: url.searchParams.get("mode"),
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   if (!loaded.ok) return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
   const row = findCountyMarketRow(loaded.rows, county);
   if (!row) return NextResponse.json({ ok: false, error: "not-found" }, { status: 404 });
-  recordReportPdfDownload({
+  await recordReportPdfDownload({
     kind: "county",
     entitled: access.entitled,
     preview: access.preview,

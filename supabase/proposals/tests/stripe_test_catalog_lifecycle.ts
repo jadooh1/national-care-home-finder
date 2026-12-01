@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+
+process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+
 import { PRODUCTION_CHARGES_ENABLED } from "../../../lib/commercial-catalog.ts";
 import {
   cancelCommercialSubscription,
@@ -29,11 +32,11 @@ test("stripe test catalog covers owner Professional Premium Elite and aspiring p
   assert.equal(items.find((item) => item.sku === "owner-elite")?.priceCents, 9999);
 });
 
-test("subscription renew cancel refund and duplicate webhook idempotency", () => {
+test("subscription renew cancel refund and duplicate webhook idempotency", async () => {
   const subject = `life-${Date.now()}`;
   const sku = "owner-professional";
   const subId = `sub_test_${Date.now()}`;
-  grantCommercialEntitlement({
+  await grantCommercialEntitlement({
     subjectKey: subject,
     sku,
     kind: "subscription",
@@ -41,30 +44,30 @@ test("subscription renew cancel refund and duplicate webhook idempotency", () =>
     stripeSubscriptionId: subId,
     currentPeriodEnd: "2099-01-01T00:00:00.000Z",
   });
-  assert.equal(subjectHasSku(subject, sku), true);
+  assert.equal(await subjectHasSku(subject, sku), true);
 
-  const renewed = renewCommercialSubscription({
+  const renewed = await renewCommercialSubscription({
     subscriptionId: subId,
     currentPeriodEnd: "2099-02-01T00:00:00.000Z",
   });
   assert.ok(renewed);
   assert.equal(renewed?.currentPeriodEnd, "2099-02-01T00:00:00.000Z");
 
-  cancelCommercialSubscription(subId);
-  assert.equal(subjectHasSku(subject, sku), false);
+  await cancelCommercialSubscription(subId);
+  assert.equal(await subjectHasSku(subject, sku), false);
 
-  grantCommercialEntitlement({
+  await grantCommercialEntitlement({
     subjectKey: subject,
     sku: "aspiring-city-market-report",
     kind: "one_time",
     source: "stripe-test",
   });
-  assert.equal(subjectHasSku(subject, "aspiring-city-market-report"), true);
-  refundCommercialEntitlement({ subjectKey: subject, sku: "aspiring-city-market-report" });
-  assert.equal(subjectHasSku(subject, "aspiring-city-market-report"), false);
+  assert.equal(await subjectHasSku(subject, "aspiring-city-market-report"), true);
+  await refundCommercialEntitlement({ subjectKey: subject, sku: "aspiring-city-market-report" });
+  assert.equal(await subjectHasSku(subject, "aspiring-city-market-report"), false);
 
   const eventId = `evt_dup_${Date.now()}`;
-  assert.equal(isDuplicateStripeWebhookEvent(eventId), false);
-  markStripeWebhookEventProcessed(eventId);
-  assert.equal(isDuplicateStripeWebhookEvent(eventId), true);
+  assert.equal(await isDuplicateStripeWebhookEvent(eventId), false);
+  await markStripeWebhookEventProcessed(eventId);
+  assert.equal(await isDuplicateStripeWebhookEvent(eventId), true);
 });

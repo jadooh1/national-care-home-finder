@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!recorded.ok) {
     return NextResponse.json({ ok: false, error: recorded.error }, { status: 400 });
   }
-  recordCommercialEvent("commercial_owner_engagement", {
+  await recordCommercialEvent("commercial_owner_engagement", {
     event,
     path: "/api/owner/engagement",
   });

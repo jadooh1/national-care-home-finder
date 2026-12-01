@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import test from "node:test";
+
+process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+
 import { PRODUCTION_CHARGES_ENABLED, canUseCommercialFeature, defaultOwnerEntitlement } from "../../../lib/commercial-catalog.ts";
 import { assertLaunchCatalogAligned, LAUNCH_PRODUCTS } from "../../../lib/commercial-launch-products.ts";
 import {
   grantCommercialEntitlement,
+  listAllEntitlements,
   subjectHasSku,
 } from "../../../lib/commercial-ledger.ts";
 import { issuePaidReportDownloadToken, resolveReportPdfAccess } from "../../../lib/commercial-report-access.ts";
@@ -26,29 +30,29 @@ test("three launch products are priced and catalog-aligned with billing off", ()
   );
 });
 
-test("purchased city/county PDFs require entitlement plus signed token; subjectKey alone fails", () => {
+test("purchased city/county PDFs require entitlement plus signed token; subjectKey alone fails", async () => {
   const subject = `launch-buyer-${Date.now()}`;
-  const purchased = resolveReportPdfAccess({ kind: "city", subjectKey: subject, mode: "purchased" });
+  const purchased = await resolveReportPdfAccess({ kind: "city", subjectKey: subject, mode: "purchased" });
   assert.equal(purchased.allowed, false);
   assert.equal(purchased.reason, "purchase-token-required");
-  grantCommercialEntitlement({
+  await grantCommercialEntitlement({
     subjectKey: subject,
     sku: "aspiring-city-market-report",
     kind: "one_time",
     source: "ledger-mock",
   });
-  assert.equal(subjectHasSku(subject, "aspiring-city-market-report"), true);
+  assert.equal(await subjectHasSku(subject, "aspiring-city-market-report"), true);
   const token = issuePaidReportDownloadToken({ subjectKey: subject, sku: "aspiring-city-market-report" });
-  const entitled = resolveReportPdfAccess({ kind: "city", mode: "purchased", token });
+  const entitled = await resolveReportPdfAccess({ kind: "city", mode: "purchased", token });
   assert.equal(entitled.allowed, true);
   assert.equal(entitled.entitled, true);
   assert.equal(entitled.purchased, true);
   assert.equal(entitled.preview, false);
-  const countyPurchased = resolveReportPdfAccess({ kind: "county", subjectKey: "nobody", mode: "purchased" });
+  const countyPurchased = await resolveReportPdfAccess({ kind: "county", subjectKey: "nobody", mode: "purchased" });
   assert.equal(countyPurchased.allowed, false);
 });
 
-test("owner engagement aggregates stay privacy-preserving and revenue rollup uses launch prices", () => {
+test("owner engagement aggregates stay privacy-preserving and revenue rollup uses launch prices", async () => {
   const facilityId = `facility-${Date.now()}`;
   assert.equal(recordOwnerEngagement({ facilityId, event: "profile_view" }).ok, true);
   assert.equal(recordOwnerEngagement({ facilityId, event: "gallery_open" }).ok, true);
@@ -58,19 +62,19 @@ test("owner engagement aggregates stay privacy-preserving and revenue rollup use
   assert.match(aggregates.windowNote, /No visitor identity/i);
 
   const subject = `rev-${Date.now()}`;
-  grantCommercialEntitlement({
+  await grantCommercialEntitlement({
     subjectKey: subject,
     sku: "owner-professional",
     kind: "subscription",
     source: "ledger-mock",
   });
-  grantCommercialEntitlement({
+  await grantCommercialEntitlement({
     subjectKey: subject,
     sku: "aspiring-county-market-analysis",
     kind: "one_time",
     source: "ledger-mock",
   });
-  const revenue = summarizeCommercialRevenue();
+  const revenue = summarizeCommercialRevenue(await listAllEntitlements());
   assert.equal(revenue.estimatedMrrCents >= 2999, true);
   assert.equal(revenue.estimatedOneTimeRevenueCents >= 4999, true);
   assert.equal(revenue.customers.some((row) => row.subjectKey === subject), true);

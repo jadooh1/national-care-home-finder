@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   // Mock path: optional simulate success/failed for lifecycle tests without live Stripe keys.
   if (session.provider === "mock" && body.simulate && commercialLedgerWritesAllowed()) {
     if (body.simulate === "success") {
-      grantCommercialEntitlement({
+      await grantCommercialEntitlement({
         subjectKey,
         sku: item.sku,
         kind: item.kind,
@@ -54,13 +54,13 @@ export async function POST(request: Request) {
         stripeSessionId: session.id,
         currentPeriodEnd: item.kind === "subscription" ? "2099-01-01T00:00:00.000Z" : null,
       });
-      recordCommercialEvent("commercial_checkout_success", { sku: item.sku, path: "/pricing" });
+      await recordCommercialEvent("commercial_checkout_success", { sku: item.sku, path: "/pricing" }, subjectKey);
       purchaseRecorded = true;
       if (item.sku.startsWith("aspiring-")) {
         downloadToken = issuePaidReportDownloadToken({ subjectKey, sku: item.sku });
       }
     } else {
-      recordCommercialEvent("commercial_checkout_failed", { sku: item.sku, path: "/pricing" });
+      await recordCommercialEvent("commercial_checkout_failed", { sku: item.sku, path: "/pricing" }, subjectKey);
       return NextResponse.json({
         ok: false,
         outcome: "failed",
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
       }, { status: 402 });
     }
   } else if (commercialLedgerWritesAllowed()) {
-    recordCommercialEvent("commercial_checkout_started", { sku: item.sku, path: "/pricing" });
+    await recordCommercialEvent("commercial_checkout_started", { sku: item.sku, path: "/pricing" }, subjectKey);
   }
 
   return NextResponse.json({

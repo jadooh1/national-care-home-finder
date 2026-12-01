@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "missing-city-or-county" }, { status: 400 });
   }
 
-  const access = resolveReportPdfAccess({
+  const access = await resolveReportPdfAccess({
     kind: "feasibility",
     subjectKey: url.searchParams.get("subjectKey"),
     mode: url.searchParams.get("mode"),
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "not-found" }, { status: 404 });
   }
 
-  recordReportPdfDownload({
+  await recordReportPdfDownload({
     kind: "feasibility",
     entitled: access.entitled,
     preview: access.preview,

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
+
+process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+
 import { PRODUCTION_CHARGES_ENABLED } from "../../../lib/commercial-catalog.ts";
 import { grantCommercialEntitlement } from "../../../lib/commercial-ledger.ts";
 import {
@@ -12,7 +15,7 @@ import {
 } from "../../../lib/commercial-report-access.ts";
 import { verifyStripeTestWebhookSignature } from "../../../lib/stripe-test-mode.ts";
 
-test("production hosts and production Supabase cannot use preview PDF bypass", () => {
+test("production hosts and production Supabase cannot use preview PDF bypass", async () => {
   assert.equal(PRODUCTION_CHARGES_ENABLED, false);
   assert.equal(isPublicProductionHost("www.nationalcarehomefinder.com"), true);
   assert.equal(isPublicProductionHost("nationalcarehomefinder.com"), true);
@@ -34,7 +37,7 @@ test("production hosts and production Supabase cannot use preview PDF bypass", (
     false,
   );
 
-  const blocked = resolveReportPdfAccess({
+  const blocked = await resolveReportPdfAccess({
     kind: "city",
     mode: "preview",
     host: "www.nationalcarehomefinder.com",
@@ -45,8 +48,8 @@ test("production hosts and production Supabase cannot use preview PDF bypass", (
   assert.equal(blocked.reason, "purchase-required");
 });
 
-test("preview access is not a purchase and does not entitle paid mode", () => {
-  const preview = resolveReportPdfAccess({
+test("preview access is not a purchase and does not entitle paid mode", async () => {
+  const preview = await resolveReportPdfAccess({
     kind: "city",
     mode: "preview",
     host: "national-care-home-finder-dev.vercel.app",
@@ -55,7 +58,7 @@ test("preview access is not a purchase and does not entitle paid mode", () => {
   assert.equal(preview.purchased, false);
   assert.equal(preview.entitled, false);
 
-  const purchasedWithoutToken = resolveReportPdfAccess({
+  const purchasedWithoutToken = await resolveReportPdfAccess({
     kind: "city",
     mode: "purchased",
     subjectKey: "anyone",
@@ -65,22 +68,22 @@ test("preview access is not a purchase and does not entitle paid mode", () => {
   assert.equal(purchasedWithoutToken.reason, "purchase-token-required");
 });
 
-test("paid PDF requires a signed download token issued after purchase", () => {
+test("paid PDF requires a signed download token issued after purchase", async () => {
   const subject = `buyer-${Date.now()}`;
   const sku = "aspiring-city-market-report";
   // Token alone is sufficient across serverless isolates; ledger grant is optional here.
   const token = issuePaidReportDownloadToken({ subjectKey: subject, sku });
-  const verified = verifyPaidReportDownloadToken({ token, sku });
+  const verified = await verifyPaidReportDownloadToken({ token, sku });
   assert.equal(verified.ok, true);
   if (verified.ok) assert.equal(verified.subjectKey, subject);
-  grantCommercialEntitlement({
+  await grantCommercialEntitlement({
     subjectKey: subject,
     sku,
     kind: "one_time",
     source: "ledger-mock",
   });
 
-  const paid = resolveReportPdfAccess({
+  const paid = await resolveReportPdfAccess({
     kind: "city",
     mode: "purchased",
     token,
@@ -91,7 +94,7 @@ test("paid PDF requires a signed download token issued after purchase", () => {
   assert.equal(paid.entitled, true);
   assert.equal(paid.preview, false);
 
-  const spoof = resolveReportPdfAccess({
+  const spoof = await resolveReportPdfAccess({
     kind: "city",
     mode: "purchased",
     subjectKey: subject,

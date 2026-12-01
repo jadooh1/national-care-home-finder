@@ -106,10 +106,11 @@ test("city and county reports use verified directory aggregates only", () => {
   assert.ok(existsSync("app/services/reports/feasibility/page.tsx"));
 });
 
-test("owner marketing fields enforce entitlement and HTTPS gallery URLs", () => {
+test("owner marketing fields enforce entitlement and HTTPS gallery URLs", async () => {
+  process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
   assert.equal(validateOwnerMarketingValue("gallery_urls", "http://insecure.example/a.jpg"), "invalid-gallery");
   assert.equal(validateOwnerMarketingValue("gallery_urls", "https://cdn.example/a.jpg"), null);
-  const denied = upsertOwnerMarketingRecord({
+  const denied = await upsertOwnerMarketingRecord({
     facilityId: "00000000-0000-4000-8000-000000000101",
     fieldName: "gallery_urls",
     value: "https://cdn.example/a.jpg",
@@ -118,7 +119,7 @@ test("owner marketing fields enforce entitlement and HTTPS gallery URLs", () => 
   });
   assert.equal(denied.ok, false);
   if (!denied.ok) assert.equal(denied.status, 403);
-  const allowed = upsertOwnerMarketingRecord({
+  const allowed = await upsertOwnerMarketingRecord({
     facilityId: "00000000-0000-4000-8000-000000000101",
     fieldName: "vacancy_announcement",
     value: "One private-pay opening expected next month.",

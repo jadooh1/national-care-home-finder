@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     const subjectKey = typeof body.subjectKey === "string" && body.subjectKey
       ? body.subjectKey
       : userId;
-    if (!subjectKey || !subjectHasSku(subjectKey, productSku)) {
+    if (!subjectKey || !(await subjectHasSku(subjectKey, productSku))) {
       return NextResponse.json({
         ok: false,
         allowed: false,

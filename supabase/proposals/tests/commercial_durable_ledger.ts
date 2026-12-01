@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import test from "node:test";
+
+process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+
+import {
+  commercialLedgerBackend,
+  grantCommercialEntitlement,
+  isDuplicateStripeWebhookEvent,
+  listAllEntitlements,
+  markStripeWebhookEventProcessed,
+  subjectHasSku,
+} from "../../../lib/commercial-ledger.ts";
+
+test("commercial durable ledger SQL proposal and rollback exist for development only", () => {
+  assert.ok(existsSync("supabase/proposals/20261201120000_commercial_ledger_development.sql"));
+  assert.ok(existsSync("supabase/proposals/20261201120000_commercial_ledger_development_ROLLBACK.sql"));
+  assert.ok(existsSync("supabase/proposals/20261201121000_commercial_ledger_production.md"));
+  const sql = readFileSync("supabase/proposals/20261201120000_commercial_ledger_development.sql", "utf8");
+  assert.match(sql, /commercial_entitlements/);
+  assert.match(sql, /commercial_purchases/);
+  assert.match(sql, /commercial_subscriptions/);
+  assert.match(sql, /commercial_stripe_events/);
+  assert.match(sql, /commercial_audit_events/);
+  assert.match(sql, /commercial_owner_marketing/);
+  assert.match(sql, /enable row level security/);
+  assert.match(sql, /app_admins/);
+  assert.match(sql, /service_role/);
+  assert.match(sql, /refuses browser\/jwt apply/);
+  const prod = readFileSync("supabase/proposals/20261201121000_commercial_ledger_production.md", "utf8");
+  assert.match(prod, /Do not apply on production/);
+  assert.match(prod, /Rollback procedure/);
+});
+
+test("unit tests force memory ledger backend until service role is configured", async () => {
+  assert.equal(commercialLedgerBackend(), "memory");
+  const subject = `durable-unit-${Date.now()}`;
+  await grantCommercialEntitlement({
+    subjectKey: subject,
+    sku: "owner-professional",
+    kind: "subscription",
+    source: "ledger-mock",
+    stripeSubscriptionId: `sub_${Date.now()}`,
+    currentPeriodEnd: "2099-01-01T00:00:00.000Z",
+  });
+  assert.equal(await subjectHasSku(subject, "owner-professional"), true);
+  const rows = await listAllEntitlements();
+  assert.ok(rows.some((row) => row.subjectKey === subject));
+  const eventId = `evt_unit_${Date.now()}`;
+  assert.equal(await isDuplicateStripeWebhookEvent(eventId), false);
+  await markStripeWebhookEventProcessed(eventId, "checkout.session.completed");
+  assert.equal(await isDuplicateStripeWebhookEvent(eventId), true);
+});
+
+test("webhook and service role modules are wired for durable writes", () => {
+  const webhook = readFileSync("app/api/commercial/stripe/webhook/route.ts", "utf8");
+  assert.match(webhook, /await isDuplicateStripeWebhookEvent/);
+  assert.match(webhook, /await grantCommercialEntitlement/);
+  assert.match(webhook, /await markStripeWebhookEventProcessed/);
+  assert.match(webhook, /ledgerBackend/);
+  assert.ok(existsSync("lib/supabase-service.ts"));
+  const service = readFileSync("lib/supabase-service.ts", "utf8");
+  assert.match(service, /SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(service, /EARLY_ACCESS_DEVELOPMENT_HOST/);
+  const ledger = readFileSync("lib/commercial-ledger.ts", "utf8");
+  assert.match(ledger, /commercial_entitlements/);
+  assert.match(ledger, /commercial_stripe_events/);
+});

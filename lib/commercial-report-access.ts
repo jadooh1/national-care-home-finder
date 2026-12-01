@@ -12,12 +12,6 @@ import {
   listEntitlementsForSubject,
   recordCommercialEvent,
 } from "./commercial-ledger";
-
-function listRefundedSku(subjectKey: string, sku: string): boolean {
-  return listEntitlementsForSubject(subjectKey).some(
-    (row) => row.sku === sku && row.status === "refunded",
-  );
-}
 import { PRODUCTION_SUPABASE_HOST } from "./premium-option-a";
 import { PUBLIC_PRODUCTION_HOSTS } from "./public-indexing";
 import { reportSkuFor, type ReportProductKind } from "./commercial-report-skus";
@@ -26,6 +20,11 @@ export type { ReportProductKind } from "./commercial-report-skus";
 export { REPORT_SKU, reportSkuFor } from "./commercial-report-skus";
 
 const TOKEN_TTL_SEC = 60 * 60 * 12; // 12h
+
+async function listRefundedSku(subjectKey: string, sku: string): Promise<boolean> {
+  const rows = await listEntitlementsForSubject(subjectKey);
+  return rows.some((row) => row.sku === sku && row.status === "refunded");
+}
 
 function productionSupabaseConfigured(
   supabaseUrl: string = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
@@ -78,11 +77,11 @@ export function issuePaidReportDownloadToken(input: {
   return `${body}.${sig}`;
 }
 
-export function verifyPaidReportDownloadToken(input: {
+export async function verifyPaidReportDownloadToken(input: {
   token: string;
   sku: string;
   nowSec?: number;
-}): { ok: true; subjectKey: string } | { ok: false; reason: string } {
+}): Promise<{ ok: true; subjectKey: string } | { ok: false; reason: string }> {
   const parts = input.token.split(".");
   if (parts.length !== 2) return { ok: false, reason: "invalid-token" };
   const [body, sig] = parts;
@@ -109,19 +108,19 @@ export function verifyPaidReportDownloadToken(input: {
   // Signed download tokens are issued only after a verified purchase (webhook or
   // Checkout session confirm). Trust the HMAC across serverless isolates so PDF
   // access does not depend on the in-memory ledger being warm on the same instance.
-  // Explicit refunded ledger rows still revoke access when present on this isolate.
-  const refunded = listRefundedSku(subjectKey, input.sku);
+  // Explicit refunded ledger rows still revoke access when present.
+  const refunded = await listRefundedSku(subjectKey, input.sku);
   if (refunded) return { ok: false, reason: "purchase-refunded" };
   return { ok: true, subjectKey };
 }
 
-export function resolveReportPdfAccess(input: {
+export async function resolveReportPdfAccess(input: {
   kind: ReportProductKind;
   subjectKey?: string | null;
   mode?: string | null;
   token?: string | null;
   host?: string | null;
-}): {
+}): Promise<{
   allowed: boolean;
   entitled: boolean;
   developmentOnly: boolean;
@@ -129,7 +128,7 @@ export function resolveReportPdfAccess(input: {
   purchased: boolean;
   sku: string;
   reason?: string;
-} {
+}> {
   const sku = reportSkuFor(input.kind);
   const developmentOnly = commercialPreviewDownloadsAllowed({ host: input.host });
   const mode = (input.mode ?? "").trim().toLowerCase();
@@ -139,7 +138,7 @@ export function resolveReportPdfAccess(input: {
 
   // Paid path: signed token proves checkout subject + active entitlement.
   if (token) {
-    const verified = verifyPaidReportDownloadToken({ token, sku });
+    const verified = await verifyPaidReportDownloadToken({ token, sku });
     if (verified.ok) {
       return {
         allowed: true,
@@ -200,15 +199,15 @@ export function resolveReportPdfAccess(input: {
   };
 }
 
-export function recordReportPdfDownload(input: {
+export async function recordReportPdfDownload(input: {
   kind: ReportProductKind;
   entitled: boolean;
   preview: boolean;
   purchased: boolean;
   path: string;
-}): void {
+}): Promise<void> {
   if (!commercialLedgerWritesAllowed()) return;
-  recordCommercialEvent("commercial_report_pdf_download", {
+  await recordCommercialEvent("commercial_report_pdf_download", {
     sku: reportSkuFor(input.kind),
     path: input.path,
     entitled: input.entitled ? "1" : "0",

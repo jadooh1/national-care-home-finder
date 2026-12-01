@@ -70,12 +70,14 @@ export async function POST(request: Request) {
 
   // Launch Professional (ledger or Option A elite-mapped premium) unlocks aggregate analytics.
   const subjectKeys = [auth.data.user.id, auth.data.user.email ?? ""].filter(Boolean);
-  const ledgerProfessional = subjectKeys.some(
-    (key) =>
-      subjectHasSku(key, "owner-professional") ||
-      subjectHasSku(key, "owner-premium") ||
+  const ledgerChecks = await Promise.all(
+    subjectKeys.flatMap((key) => [
+      subjectHasSku(key, "owner-professional"),
+      subjectHasSku(key, "owner-premium"),
       subjectHasSku(key, "owner-elite"),
+    ]),
   );
+  const ledgerProfessional = ledgerChecks.some(Boolean);
   const professionalOk =
     ledgerProfessional ||
     snapshot.planId === "professional" ||
@@ -92,7 +94,7 @@ export async function POST(request: Request) {
   }
 
   const engagement = ownerEngagementAggregates(facilityIds);
-  const counts = commercialEventCounts();
+  const counts = await commercialEventCounts();
   return NextResponse.json({
     ok: true,
     planId: snapshot.planId,
