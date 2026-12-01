@@ -86,7 +86,7 @@ export default function PricingPage() {
         }
         trackCommercialConversion("commercial_checkout_confirmed", {
           path: "/pricing",
-          sku: payload.sku ?? "unknown",
+          product: payload.sku ?? "unknown",
         });
       } catch {
         if (!cancelled) {

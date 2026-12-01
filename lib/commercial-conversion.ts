@@ -12,6 +12,7 @@ export const COMMERCIAL_CONVERSION_EVENTS = [
   "commercial_plan_select",
   "commercial_aspiring_product_select",
   "commercial_checkout_blocked_prod",
+  "commercial_checkout_confirmed",
 ] as const;
 
 export type CommercialConversionEvent = (typeof COMMERCIAL_CONVERSION_EVENTS)[number];
