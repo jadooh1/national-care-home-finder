@@ -14,6 +14,15 @@ Status: **code shipped; development SQL + service-role still human-gated**.
 - Diagnostics: `GET /api/commercial/ledger/status`
 - Unit tests (memory backend): commercial durable/lifecycle/PDF/launch suites pass
 
+## Live probe (post-deploy)
+
+`GET https://national-care-home-finder-dev.vercel.app/api/commercial/ledger/status` returned:
+
+- `ledgerBackend: "memory"`
+- `serviceRoleConfigured: false`
+- `durableAvailable: false`
+- `productionChargesEnabled: false`
+
 ## Not done (blocked)
 
 1. Apply development SQL on `ajjsyloyihcqdomywhik` only.
