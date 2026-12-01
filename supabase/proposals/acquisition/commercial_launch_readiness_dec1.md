@@ -2,54 +2,51 @@
 
 **Date:** 2026-12-01  
 **Branch:** `cursor/wa-monetization-acceleration-5a8c` (draft)  
-**Migration applied:** `8bebdf8` commercial ledger on `ajjsyloyihcqdomywhik`  
+**Verdict: NO-GO** (development service_role privileges regressing; live gallery/admin acceptance incomplete)  
 **Host:** `https://national-care-home-finder-dev.vercel.app`  
 **Non-goals held:** PR draft · `PRODUCTION_CHARGES_ENABLED=false` · WA exclusive · ad budgets unchanged · no production SQL
 
-## Durable ledger status
+## Durable ledger status (still configured)
 
 | Check | Result |
 |-------|--------|
-| Redeploy after `SUPABASE_SERVICE_ROLE_KEY` | Ready |
 | `GET /api/commercial/ledger/status` | `ledgerBackend: "supabase"` · `serviceRoleConfigured: true` · `silentMemoryFallback: false` |
 | Production charges | `false` |
 
-## Persistence
+## Previously passed (not re-run)
+
+Persistence (subscribe/renew/cancel/redeploy), webhook duplicate/concurrency/invalid-signature, disposable owner claim + analytics, sensitive vacancy rejection — documented in earlier commit evidence under the same file history.
+
+## Remaining acceptance (this pass)
 
 | Check | Result |
 |-------|--------|
-| Subscribe `owner-professional` via lifecycle | `entitled: true`, `ledgerBackend: supabase` |
-| Renew subscription | Updated durable row (`fc8dd5e3-…`) |
-| Webhook one-time city grant | `entitlementGranted: true` + download token |
-| County entitlement after redeploy | Still `allowed: true` |
-| Cancel professional | Entitlement check → `product-not-entitled` |
-| One-time county remains after cancel | Still allowed |
+| Disposable owner create (`owner_claims` insert) | **PASS** — service_role can write claims |
+| Disposable admin create (`app_admins`) | **FAIL** — `permission denied for table app_admins` |
+| Gallery durable write | **FAIL** — `permission denied for function commercial_upsert_owner_marketing` |
+| Vacancy durable write | **FAIL** — same RPC permission error |
+| Lifecycle / entitlements write | **FAIL** — `permission denied for table commercial_entitlements` (Vercel logs) |
+| Webhook atomic apply | **FAIL** — `permission denied for function commercial_apply_stripe_webhook` |
+| Admin revenue summary | **BLOCKED** by app_admins grant |
+| Cross-owner + unpaid denial (unit guards) | **PASS** — `commercial_ledger_access_guards.ts` 8/8 |
+| Live cross-owner / unpaid durable deny | **BLOCKED** until RPC privileges restored |
 
-## Webhook atomicity / concurrency / recovery
+## Root cause for this pass
 
-| Check | Result |
-|-------|--------|
-| Duplicate event id | `duplicate: true` (200) |
-| 5× concurrent identical events | 1 grant + 4 duplicates (`ledgerBackend: supabase`) |
-| Invalid signature | `400 invalid-signature` (no entitlement side effect) |
-| Follow-up unique county event | Granted + download token |
+After `20261201123000_…_grants_development.sql`, ChatGPT reported RPC EXECUTE OK for `service_role`, but the live Vercel service-role client now receives Postgres `permission denied` for commercial tables and both commercial RPCs. Auth admin APIs still work (disposable user create), so the configured key is privileged for Auth, but table/function GRANTs expected by the ledger path are incomplete or inconsistent.
 
-## Authenticated owner / admin
+## Unavoidable action
 
-| Check | Result |
-|-------|--------|
-| Disposable owner create + WA claim + Professional grant | **PASS** |
-| Owner analytics (session) | **PASS** (`ok: true`, aggregates returned) |
-| Sensitive vacancy rejection | **PASS** (`error: sensitive`) |
-| Gallery / vacancy durable write | **BLOCKED** — `permission denied for function commercial_upsert_owner_marketing` (service_role EXECUTE missing/incomplete after apply) |
-| Disposable admin → revenue summary | **BLOCKED** — `permission denied for table app_admins` on service_role insert/select path |
-| Grant patch prepared | `20261201123000_commercial_ledger_service_role_grants_development.sql` (development only) |
+Apply **`20261201124500_commercial_ledger_service_role_repair_development.sql`** on **`ajjsyloyihcqdomywhik` only**.
 
-## Remaining unavoidable action
+Then on `-dev`:
 
-ChatGPT/human: apply **`20261201123000_commercial_ledger_service_role_grants_development.sql`** on **`ajjsyloyihcqdomywhik` only**, then re-run gallery/vacancy + admin revenue acceptance on `-dev`.
+1. `GET /api/commercial/dev/permission-probe` → expect `ok: true`
+2. Re-run gallery + vacancy + admin revenue + live unpaid/cross-owner denies
+3. Flip this document to **GO** only when those pass
 
 ## Caps / billing / ads
 
 - Live Stripe charges: **disabled**
-- Advertising budgets: **unchanged** (separate Dec 1 paid-ads launch already logged on `development`)
+- Advertising budgets: **unchanged**
+- Production database: **untouched**
