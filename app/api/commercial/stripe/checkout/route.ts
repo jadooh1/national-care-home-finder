@@ -27,15 +27,16 @@ export async function POST(request: Request) {
   if (!item) return NextResponse.json({ ok: false, error: "unknown-sku" }, { status: 400 });
 
   const origin = new URL(request.url).origin;
+  const subjectKey = typeof body.subjectKey === "string" && body.subjectKey ? body.subjectKey : "anonymous-dev";
+
   const session = await createStripeTestCheckoutSession({
     sku: item.sku,
     priceCents: item.priceCents,
     interval: item.interval,
     successUrl: typeof body.successUrl === "string" ? body.successUrl : `${origin}/pricing?checkout=success`,
     cancelUrl: typeof body.cancelUrl === "string" ? body.cancelUrl : `${origin}/pricing?checkout=cancel`,
+    subjectKey,
   });
-
-  const subjectKey = typeof body.subjectKey === "string" && body.subjectKey ? body.subjectKey : "anonymous-dev";
   let downloadToken: string | null = null;
   let purchaseRecorded = false;
 

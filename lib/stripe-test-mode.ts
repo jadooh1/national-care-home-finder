@@ -61,6 +61,7 @@ export async function createStripeTestCheckoutSession(input: {
   successUrl: string;
   cancelUrl: string;
   customerEmail?: string;
+  subjectKey?: string;
 }): Promise<StripeTestCheckoutSession> {
   if (PRODUCTION_CHARGES_ENABLED) {
     throw new Error("Production charges unexpectedly enabled.");
@@ -87,7 +88,11 @@ export async function createStripeTestCheckoutSession(input: {
       cancel_url: input.cancelUrl,
       customer_email: input.customerEmail,
       line_items: lineItems,
-      metadata: { sku: input.sku, nchf_test: "1" },
+      metadata: {
+        sku: input.sku,
+        nchf_test: "1",
+        ...(input.subjectKey ? { subjectKey: input.subjectKey } : {}),
+      },
       payment_method_types: ["card"],
     });
     return {

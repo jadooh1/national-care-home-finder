@@ -57,7 +57,14 @@ export async function POST(request: Request) {
   const object = event.data?.object ?? {};
   const metadata = typeof object.metadata === "object" && object.metadata ? (object.metadata as Record<string, unknown>) : {};
   const sku = typeof metadata.sku === "string" ? metadata.sku : "";
-  const customer = typeof object.customer === "string" ? object.customer : "stripe-customer";
+  const customer =
+    typeof metadata.subjectKey === "string" && metadata.subjectKey
+      ? metadata.subjectKey
+      : typeof object.customer === "string"
+        ? object.customer
+        : typeof object.customer_email === "string"
+          ? object.customer_email
+          : "stripe-customer";
   const sessionId = typeof object.id === "string" ? object.id : null;
   const subscriptionId =
     typeof object.subscription === "string"
