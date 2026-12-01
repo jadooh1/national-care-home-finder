@@ -7,7 +7,7 @@
 | Overall | **Partial System Degradation** (minor) — last checked via status API |
 | Active incident | **Auth Service Not Starting Correctly** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — investigating |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes |
-| Last agent check | 2026-12-01 ~19:30 UTC — incident still **investigating** (update: working on a fix; restart-after-restore workaround); credential still **missing** |
+| Last agent check | 2026-12-01 ~20:00 UTC — incident status **identified** (staging fix under test; dashboard restart workaround); credential still **missing** |
 
 **Recommendation:** **HOLD Stage 1 production migration execution** until the Auth incident is resolved (or confirmed irrelevant) **and** an encrypted production dump is verified in the persistent store.
 
@@ -48,6 +48,7 @@ See `commercial_ledger_security_rollback_checklist.md`. Application sandbox/mock
 | Owner FAQ | `commercial_owner_faq.md` |
 | Aspiring FAQ | `commercial_aspiring_faq.md` |
 | Support playbook | `commercial_support_playbook.md` |
+| Go-live gate checklist | `commercial_go_live_gate_checklist.md` |
 | Pricing UI early-access CTA | `/pricing` |
 
 ## Explicit non-actions

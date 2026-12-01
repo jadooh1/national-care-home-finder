@@ -1,0 +1,30 @@
+# Commercial go-live gate checklist (post–Stage 1)
+
+Do **not** execute until Stage 1 hold clears and product approves each gate.
+
+## Gate 0 — Stage 1 database (current hold)
+
+- [ ] Supabase Auth incident resolved / confirmed irrelevant  
+- [ ] Encrypted production dump verified in persistent store  
+- [ ] ChatGPT applies `20261201122000_commercial_ledger_production.sql`  
+- [ ] VERIFY postflight green  
+
+## Gate 1 — App wiring (separate approval)
+
+- [ ] Production app may use durable ledger (host unlock design reviewed)  
+- [ ] `SUPABASE_SERVICE_ROLE_KEY` on production host only if least-privilege reviewed  
+- [ ] No silent memory fallback on production deploy  
+
+## Gate 2 — Live billing (separate approval)
+
+- [ ] Flip `PRODUCTION_CHARGES_ENABLED` only after explicit charge approval  
+- [ ] Live Stripe webhook on production URL  
+- [ ] `sk_live` never on `-dev`; test keys never on www  
+
+## Gate 3 — Launch ops
+
+- [ ] Owner + aspiring support playbooks staffed  
+- [ ] Pricing / early-access / report CTAs reviewed  
+- [ ] Advertising budgets unchanged unless separately approved  
+
+Washington exclusive for this launch slice.
