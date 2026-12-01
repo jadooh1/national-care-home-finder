@@ -38,6 +38,12 @@ Development twin (already applied on `ajjsyloyihcqdomywhik`):
 6. In-migration privilege verification aborts on grant drift.
 7. Keep `PRODUCTION_CHARGES_ENABLED = false` until a separate billing go-live approval.
 
+## Pre-apply hold (2026-12-01)
+
+- Supabase status showed **Partial System Degradation** with active incident **Auth Service Not Starting Correctly** (investigating).
+- Free Plan has no scheduled backups — require a successful encrypted manual `pg_dump` of `yiehgstweswxjakbcdzc` before setting `nchf.commercial_ledger_backup_confirmed`.
+- See `acquisition/commercial_ledger_production_backup_hold.md`.
+
 ## Operator apply (ChatGPT)
 
 ```sql

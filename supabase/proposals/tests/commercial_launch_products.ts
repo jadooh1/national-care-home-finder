@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 import test from "node:test";
 
 process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+process.env.NEXT_PUBLIC_SUPABASE_URL = "https://ajjsyloyihcqdomywhik.supabase.co";
 
 import { PRODUCTION_CHARGES_ENABLED, canUseCommercialFeature, defaultOwnerEntitlement } from "../../../lib/commercial-catalog.ts";
 import { assertLaunchCatalogAligned, LAUNCH_PRODUCTS } from "../../../lib/commercial-launch-products.ts";

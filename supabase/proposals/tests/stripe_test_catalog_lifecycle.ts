@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+process.env.NEXT_PUBLIC_SUPABASE_URL = "https://ajjsyloyihcqdomywhik.supabase.co";
 
 import { PRODUCTION_CHARGES_ENABLED } from "../../../lib/commercial-catalog.ts";
 import {

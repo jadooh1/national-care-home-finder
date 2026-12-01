@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+process.env.NEXT_PUBLIC_SUPABASE_URL = "https://ajjsyloyihcqdomywhik.supabase.co";
 
 import {
   commercialLedgerBackend,

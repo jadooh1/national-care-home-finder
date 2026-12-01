@@ -8,6 +8,7 @@
 
 import { createHash, randomUUID } from "node:crypto";
 import { EARLY_ACCESS_DEVELOPMENT_HOST } from "./commercial-early-access";
+import { PRODUCTION_SUPABASE_HOST } from "./premium-option-a";
 import {
   commercialDurableLedgerAvailable,
   createServiceRoleSupabaseClient,
@@ -22,7 +23,8 @@ export type CommercialEntitlementRecord = {
   sku: string;
   kind: "subscription" | "one_time";
   status: "active" | "canceled" | "past_due" | "incomplete" | "refunded";
-  source: "stripe-test" | "ledger-mock";
+  /** stripe = live; stripe-test / ledger-mock = sandbox only (never authorize on production host). */
+  source: "stripe" | "stripe-test" | "ledger-mock";
   createdAt: string;
   updatedAt: string;
   currentPeriodEnd: string | null;
@@ -86,14 +88,51 @@ export function commercialLedgerWritesAllowed(
   }
 }
 
+/** True when the configured Supabase URL is the production project host. */
+export function isCommercialProductionHost(
+  supabaseUrl: string = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+): boolean {
+  try {
+    return new URL(supabaseUrl).hostname === PRODUCTION_SUPABASE_HOST;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sandbox / mock entitlement sources. These may unlock features on development
+ * only. They must never authorize paid features against the production host.
+ */
+export function isSandboxCommercialSource(
+  source: CommercialEntitlementRecord["source"] | string | null | undefined,
+): boolean {
+  return source === "stripe-test" || source === "ledger-mock";
+}
+
 /**
  * Resolve backend. Deployed -dev must use Supabase; memory only when explicitly
  * requested off-deploy (unit tests). Never silently degrade on Vercel.
+ * Production host never uses an authorizing memory ledger.
  */
 export function resolveCommercialLedgerBackend(): "supabase" | "memory" {
   const explicitMemory = process.env.COMMERCIAL_LEDGER_BACKEND === "memory";
   const writesOnDevHost = commercialLedgerWritesAllowed();
+  const productionHost = isCommercialProductionHost();
   const durable = commercialDurableLedgerAvailable();
+
+  if (productionHost) {
+    if (explicitMemory && !isDeployedRuntime()) {
+      // Local unit tests may force memory even if URL briefly points at production;
+      // paid-feature helpers still refuse sandbox sources on the production host.
+      return "memory";
+    }
+    if (durable) return "supabase";
+    if (isDeployedRuntime()) {
+      throw new Error("commercial-ledger-production-memory-forbidden");
+    }
+    // Non-deployed + production URL without durable credentials: no authorizing backend.
+    throw new Error("commercial-ledger-production-durable-required");
+  }
 
   if (explicitMemory) {
     if (isDeployedRuntime() && writesOnDevHost) {
@@ -130,7 +169,12 @@ function mapEntitlementRow(row: Record<string, unknown>): CommercialEntitlementR
     sku: String(row.sku),
     kind: row.kind === "subscription" ? "subscription" : "one_time",
     status: row.status as CommercialEntitlementRecord["status"],
-    source: row.source === "stripe-test" ? "stripe-test" : "ledger-mock",
+    source:
+      row.source === "stripe"
+        ? "stripe"
+        : row.source === "stripe-test"
+          ? "stripe-test"
+          : "ledger-mock",
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
     currentPeriodEnd: row.current_period_end ? String(row.current_period_end) : null,
@@ -151,6 +195,10 @@ export async function grantCommercialEntitlement(input: {
   stripeSubscriptionId?: string | null;
   ownerUserId?: string | null;
 }): Promise<CommercialEntitlementRecord> {
+  if (isCommercialProductionHost()) {
+    // Production host: refuse all app-side entitlement grants until live billing is separately approved.
+    throw new Error("commercial-ledger-production-grant-forbidden");
+  }
   const status = input.status ?? "active";
   const source = input.source ?? "ledger-mock";
   const now = new Date().toISOString();
@@ -572,6 +620,21 @@ export async function listEntitlementsForSubject(subjectKey: string): Promise<Co
 }
 
 export async function subjectHasSku(subjectKey: string, sku: string): Promise<boolean> {
+  if (isCommercialProductionHost()) {
+    // Production: sandbox/mock sources never authorize paid features.
+    // Until durable production ledger + live `stripe` source are authorized, deny.
+    if (!useDurable()) return false;
+    const prodRows = await listEntitlementsForSubject(subjectKey);
+    return prodRows.some(
+      (row) =>
+        row.sku === sku &&
+        row.status === "active" &&
+        row.source === "stripe" &&
+        !isSandboxCommercialSource(row.source) &&
+        (row.kind === "one_time" || !row.currentPeriodEnd || Date.parse(row.currentPeriodEnd) > Date.now()),
+    );
+  }
+
   const rows = await listEntitlementsForSubject(subjectKey);
   return rows.some(
     (row) =>

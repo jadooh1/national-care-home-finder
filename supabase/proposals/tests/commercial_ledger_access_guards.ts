@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+process.env.NEXT_PUBLIC_SUPABASE_URL = "https://ajjsyloyihcqdomywhik.supabase.co";
 delete process.env.VERCEL;
 delete process.env.VERCEL_ENV;
 delete process.env.NCHF_REQUIRE_DURABLE_LEDGER;
@@ -176,6 +177,38 @@ test("deployed environments refuse silent memory fallback", () => {
   process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
   delete process.env.NCHF_REQUIRE_DURABLE_LEDGER;
   assert.equal(resolveCommercialLedgerBackend(), "memory");
+});
+
+test("production host refuses sandbox/mock entitlement authorization", async () => {
+  const previousUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const previousBackend = process.env.COMMERCIAL_LEDGER_BACKEND;
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://yiehgstweswxjakbcdzc.supabase.co";
+  process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+  delete process.env.NCHF_REQUIRE_DURABLE_LEDGER;
+  delete process.env.VERCEL;
+  delete process.env.VERCEL_ENV;
+
+  assert.equal(resolveCommercialLedgerBackend(), "memory");
+
+  await assert.rejects(
+    () =>
+      grantCommercialEntitlement({
+        subjectKey: "prod-sandbox-user",
+        sku: "owner-professional",
+        kind: "subscription",
+        source: "ledger-mock",
+        currentPeriodEnd: "2099-01-01T00:00:00.000Z",
+      }),
+    /commercial-ledger-production-grant-forbidden/,
+  );
+  assert.equal(await subjectHasSku("prod-sandbox-user", "owner-professional"), false);
+
+  if (previousUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  else process.env.NEXT_PUBLIC_SUPABASE_URL = previousUrl;
+  if (previousBackend === undefined) delete process.env.COMMERCIAL_LEDGER_BACKEND;
+  else process.env.COMMERCIAL_LEDGER_BACKEND = previousBackend;
+  process.env.COMMERCIAL_LEDGER_BACKEND = "memory";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://ajjsyloyihcqdomywhik.supabase.co";
 });
 
 test("paid owner with claim can write marketing in memory path", async () => {
