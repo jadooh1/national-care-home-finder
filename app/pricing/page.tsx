@@ -224,6 +224,18 @@ export default function PricingPage() {
             </li>
           ))}
         </ul>
+        <p style={{ margin: "16px 0 0", lineHeight: 1.55 }}>
+          {es
+            ? "¿Listo para empezar? Únase al acceso anticipado mientras la facturación de producción permanece desactivada."
+            : "Ready to start? Join early access while production billing stays disabled."}{" "}
+          <Link href="/early-access" style={{ color: C.teal, fontWeight: 800 }}>
+            {es ? "Acceso anticipado" : "Early access"}
+          </Link>
+          {" · "}
+          <Link href="/early-access?interest=aspiring" style={{ color: C.teal, fontWeight: 700 }}>
+            {es ? "Informes para aspirantes" : "Aspiring reports"}
+          </Link>
+        </p>
       </section>
 
       <section aria-labelledby="owner-pricing-heading" style={{ marginBottom: 36 }}>

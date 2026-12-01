@@ -1,0 +1,58 @@
+# Commercial customer onboarding (Washington launch prep)
+
+Production charges remain disabled. Use this checklist for early-access and test-mode customers.
+
+## A. Owner operator — Professional path
+
+1. **Find the facility** on the public Washington directory / map.  
+2. **Create an account** (email confirmed).  
+3. **Submit an ownership claim** for the facility; wait for **approved** verification.  
+4. **Join early access** at `/early-access?interest=professional` (optional contact).  
+5. **Review pricing** at `/pricing` — Professional $29.99/mo.  
+6. **Test checkout** (when invited): Stripe test mode only; confirm webhook entitlement.  
+7. **Marketing setup** (after paid entitlement on -dev / future prod):
+   - Upload HTTPS gallery URLs only (one URL per line, max 12).  
+   - Write vacancy copy without diagnosis/medication/SSN language.  
+8. **Check analytics** on the owner dashboard (aggregate counts only — no visitor identity).
+
+### Owner readiness checklist
+
+- [ ] Claim approved  
+- [ ] Professional entitlement active (test or live when authorized)  
+- [ ] Gallery URLs HTTPS  
+- [ ] Vacancy announcement saved  
+- [ ] Knows how to cancel (once live billing exists)
+
+## B. Aspiring AFH founder — report path
+
+1. Open `/services/reports/city` or `/services/reports/county`.  
+2. Confirm the geography matches the expansion plan.  
+3. Join `/early-access?interest=aspiring` if not ready to purchase.  
+4. Complete checkout (test mode until live billing approval).  
+5. After webhook confirmation, download the PDF with the issued token.  
+6. Treat the report as **directory intelligence**, not a license or occupancy guarantee.
+
+### Aspiring readiness checklist
+
+- [ ] Geography selected  
+- [ ] Understands “verified directory supply ≠ available bed”  
+- [ ] PDF token saved securely  
+- [ ] Optional: schedule a follow-up for County after City
+
+## C. Support scripts (short)
+
+**Claim pending:** “We only unlock marketing fields after an approved ownership claim. That protects families from unverified listings.”  
+
+**Test vs live card:** “You’re in Stripe test mode. Live charges stay off until we flip production billing with explicit approval.”  
+
+**Sensitive vacancy rejected:** “Remove clinical or SSN language and resubmit — marketing copy only.”
+
+## D. Handoffs
+
+| Role | Tooling |
+|------|---------|
+| Owner success | Claim status, gallery/vacancy, analytics |
+| Aspiring success | Report SKU, PDF token, geography |
+| Admin | Commercial summary on -dev (`ledgerBackend: supabase`) |
+
+Do not promise nationwide onboarding from `/development/onboarding` — that surface is unpublished development review, not WA commercial launch.
