@@ -1,0 +1,35 @@
+# Commercial launch asset index (Washington)
+
+Quick index of prep materials on draft PR #253. Production charges disabled; Stage 1 SQL on hold.
+
+## Customer-facing prep
+
+| Asset | Path |
+|-------|------|
+| Pricing presentation | `commercial_pricing_presentation.md` |
+| Customer onboarding | `commercial_customer_onboarding.md` |
+| Marketing kit | `commercial_marketing_kit.md` |
+| Owner FAQ | `commercial_owner_faq.md` |
+| Aspiring FAQ | `commercial_aspiring_faq.md` |
+| Support playbook | `commercial_support_playbook.md` |
+| Email sequences | `commercial_email_sequences.md` |
+| Go-live gates | `commercial_go_live_gate_checklist.md` |
+
+## Product surfaces
+
+| Surface | Route |
+|---------|-------|
+| Pricing | `/pricing` |
+| Early access | `/early-access` |
+| City report | `/services/reports/city` |
+| County report | `/services/reports/county` |
+
+## Database / hold
+
+| Asset | Path |
+|-------|------|
+| Backup hold status | `commercial_ledger_production_backup_hold.md` |
+| Security/rollback checklist | `commercial_ledger_security_rollback_checklist.md` |
+| Stage 1 prep | `commercial_ledger_production_stage1_prep.md` |
+| Encrypted dump script | `scripts/secure/prod_encrypted_pg_backup.sh` |
+| Credential entry notes | `scripts/secure/README_PROD_BACKUP.md` |
