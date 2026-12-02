@@ -36,3 +36,8 @@ National Care Home Finder — verified Washington adult family homes families ca
 
 - Do not boost or raise Meta / Google / TikTok spend from this copy  
 - Do not announce nationwide paid products as live  
+
+## Leave-behinds
+
+- Customer pricing one-sheet: `commercial_pricing_one_sheet_customer.md`
+- Compliance: `commercial_compliance_disclaimer_sheet.md`
