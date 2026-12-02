@@ -20,6 +20,16 @@ Production charges disabled. Pair with `commercial_marketing_kit.md`.
 **Cuerpo:** Contexto estatal para planificación — no es una promesa de colocación.  
 **CTA:** `/services/reports/county`
 
+## Acceso anticipado (lista de espera)
+
+**Gancho:** Únase al acceso anticipado en Washington — sin cargo con tarjeta.  
+**Cuerpo:** Propietarios: interés Professional. Aspirantes: informes de ciudad/condado. Directorio independiente — no es una agencia gubernamental.  
+**CTA:** `/early-access?interest=professional` · `/early-access?interest=aspiring`
+
+## Socios / referidos (una línea)
+
+National Care Home Finder es un directorio independiente de hogares de acogida para adultos en Washington: las familias exploran listados verificados; los propietarios reclaman gratis; Professional añade galería y vacantes.
+
 ## Pie obligatorio
 
-Solo hogares de acogida para adultos en Washington · No somos agencia de colocación · Cargos con tarjeta en producción desactivados hasta aprobación
+Solo hogares de acogida para adultos en Washington · Directorio independiente — no es una agencia gubernamental · No somos agencia de colocación · Cargos con tarjeta en producción desactivados hasta aprobación

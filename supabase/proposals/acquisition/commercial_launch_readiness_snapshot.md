@@ -1,4 +1,4 @@
-# Commercial launch readiness snapshot (2026-12-02 ~04:30 UTC)
+# Commercial launch readiness snapshot (2026-12-02 ~07:00 UTC)
 
 ## Platform / Stage 1
 
@@ -8,7 +8,7 @@
 | Production Stage 1 SQL prepared | Ready on PR #253 (not applied) |
 | Supabase platform | **All Systems Operational** |
 | Auth restore incident `01M8SDGTEFNA0KGTD36RK1MDB7` | **RESOLVED** (2026-12-02 ~02:45 UTC) |
-| Encrypted prod dump | **Blocked** — need `NCHF_PROD_DATABASE_URL` value in Secrets |
+| Encrypted prod dump | **Blocked** — need `NCHF_PROD_DATABASE_URL` as **Cloud Agent / environment** secret (app publish Secrets do not inject into the agent VM) |
 | Live billing | **Off** |
 | PR #253 | Draft |
 | Ad budgets | Unchanged (Meta $180 / Google $120 / TikTok $0) |
