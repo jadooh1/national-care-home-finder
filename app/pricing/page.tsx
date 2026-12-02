@@ -226,10 +226,10 @@ export default function PricingPage() {
         </ul>
         <p style={{ margin: "16px 0 0", lineHeight: 1.55 }}>
           {es
-            ? "¿Listo para empezar? Únase al acceso anticipado mientras la facturación de producción permanece desactivada."
-            : "Ready to start? Join early access while production billing stays disabled."}{" "}
-          <Link href="/early-access" style={{ color: C.teal, fontWeight: 800 }}>
-            {es ? "Acceso anticipado" : "Early access"}
+            ? "¿Listo para empezar? Únase al acceso anticipado de Washington (Professional u informes para aspirantes) mientras la facturación con tarjeta en producción permanece desactivada. Directorio independiente — no es una agencia gubernamental."
+            : "Ready to start? Join Washington early access for Professional owner marketing or aspiring reports while production card charges stay disabled. Independent directory — not a government agency."}{" "}
+          <Link href="/early-access?interest=professional" style={{ color: C.teal, fontWeight: 800 }}>
+            {es ? "Acceso anticipado Professional" : "Professional early access"}
           </Link>
           {" · "}
           <Link href="/early-access?interest=aspiring" style={{ color: C.teal, fontWeight: 700 }}>

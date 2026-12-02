@@ -7,7 +7,7 @@
 | Overall | **All Systems Operational** |
 | Auth incident | **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
-| Last agent check | 2026-12-02 ~05:30 UTC — Auth still **resolved**; platform operational; **`NCHF_PROD_DATABASE_URL` still missing** — sole Stage 1 blocker (human Secrets entry required) |
+| Last agent check | 2026-12-02 ~06:00 UTC — Auth still **resolved**; platform operational; **`NCHF_PROD_DATABASE_URL` still missing** — sole Stage 1 blocker (human Secrets entry required) |
 
 **Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth gate is clear; **credential is the only remaining blocker** before ChatGPT may apply production SQL under existing Stage 1 authorization.
 
@@ -62,6 +62,7 @@ See `commercial_ledger_security_rollback_checklist.md`. Application sandbox/mock
 | ChatGPT Stage 1 apply handoff | `commercial_chatgpt_stage1_apply_handoff.md` |
 | Waitlist ops checklist | `commercial_waitlist_ops_checklist.md` |
 | Partner referral talking points | `commercial_partner_referral_talking_points.md` |
+| Day-of comms checklist | `commercial_day_of_comms_checklist.md` |
 | Pricing UI early-access CTA | `/pricing` |
 
 ## Explicit non-actions
