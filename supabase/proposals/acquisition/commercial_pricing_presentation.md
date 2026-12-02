@@ -23,14 +23,14 @@ Higher owner tiers (Premium $59.99 / Elite $99.99) stay listed as roadmap upgrad
 1. **Directory trust:** Families already search the verified Washington AFH directory.  
 2. **Professional unlock:** Gallery + vacancy copy that stays marketing-safe (no diagnoses, meds, or SSN).  
 3. **Control:** You claim your facility, keep ownership isolation, cancel anytime once live billing is approved.  
-4. **Today:** Early access and test checkout prove the flow; live charges are off until go-live.
+4. **Today:** Primary CTA is `/early-access?interest=professional` while live charges are off; test checkout only when invited.
 
 ## Talk track — aspiring owners (90 seconds)
 
 1. **Before you lease or buy:** See how many licensed homes appear in a city or county.  
 2. **Reports are directory-sourced:** Competition ranks and aggregates — not placement guarantees.  
 3. **City vs county:** Start with City ($19.99) for a target market; County ($49.99) for wider planning.  
-4. **PDF delivery:** Purchased reports issue a time-bound download token after webhook confirmation.
+4. **Today:** `/early-access?interest=aspiring` first; PDF download after purchase only when Gate 2 / test checkout is authorized.
 
 ## Objection handling
 
@@ -47,8 +47,15 @@ Higher owner tiers (Premium $59.99 / Elite $99.99) stay listed as roadmap upgrad
 - Aspiring → `/services/reports/city` or `/services/reports/county` → `/early-access?interest=aspiring`  
 - Spanish: same routes; UI follows locale toggle  
 
+## Leave-behinds
+
+- Customer one-sheet: `commercial_pricing_one_sheet_customer.md`  
+- Sales one-pager: `commercial_sales_one_pager.md`  
+- Compliance lines: `commercial_compliance_disclaimer_sheet.md`
+
 ## Compliance footnotes (must stay on materials)
 
 - Washington AFH only for this launch.  
+- Independent directory — not a government agency.  
 - No live Stripe charges until `PRODUCTION_CHARGES_ENABLED` flips under explicit approval.  
 - Advertising budgets unchanged by this document.
