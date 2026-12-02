@@ -17,13 +17,17 @@
 - Owners keep **claim-gated**, marketing-safe profiles  
 - Founders get **sourced supply context**, not placement promises  
 
-## Paths
+## Paths (charges off → waitlist first)
 
 Owners: `/early-access?interest=professional` → `/pricing`  
 Aspiring: `/early-access?interest=aspiring` → city/county report pages  
+
+Customer leave-behind: `commercial_pricing_one_sheet_customer.md`  
+Talk track: `commercial_competitive_positioning_brief.md`
 
 ## Do not say
 
 - Guaranteed beds / placements  
 - Live “buy now” as if charges are on  
-- Nationwide onboarding is live (dev-only surfaces stay unpublished)
+- Nationwide onboarding is live (dev-only surfaces stay unpublished)  
+- That production DB migration or PR #253 merge already happened (Stage 1 still HOLD)
