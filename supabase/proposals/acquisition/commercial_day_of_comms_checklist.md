@@ -13,6 +13,8 @@ Run only after Stage 1 VERIFY is green and product opens soft launch. **Organic 
 
 1. Email — early-access waitlist (Owner Professional + Aspiring sequences)  
 2. Instagram / Facebook organic — announcement copy pack (no boost)  
+   - Owner IG already live: `https://www.instagram.com/reel/Dgad4t6hDSE/`  
+   - Owner FB already live: `https://www.facebook.com/reel/1867121721090837`  
 3. Partner / referral one-liners — warm intros only  
 4. Directory site — `/pricing` + `/early-access` CTAs already live  
 
