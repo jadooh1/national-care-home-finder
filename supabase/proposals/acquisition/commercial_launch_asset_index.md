@@ -7,6 +7,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | Asset | Path |
 |-------|------|
 | Pricing presentation | `commercial_pricing_presentation.md` |
+| Customer pricing one-sheet | `commercial_pricing_one_sheet_customer.md` |
 | Customer onboarding | `commercial_customer_onboarding.md` |
 | Marketing kit | `commercial_marketing_kit.md` |
 | Owner FAQ | `commercial_owner_faq.md` |
