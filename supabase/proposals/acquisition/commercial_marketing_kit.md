@@ -54,7 +54,9 @@
 
 ## Launch sequence (docs only until live billing)
 
-1. Organic owner + aspiring posts using snippets above.  
-2. Early-access capture.  
-3. Test-mode checkout for invited users on `-dev`.  
-4. Live billing only after separate charge approval — not this kit.
+1. **Early-access capture** (`/early-access`) — primary CTA while production charges are off.  
+2. Organic owner + aspiring posts using snippets above + `commercial_organic_launch_announcement_copy.md` (no boosts).  
+3. Partner / referral one-liners from `commercial_partner_referral_talking_points.md`.  
+4. Test-mode checkout for invited users on `-dev` only.  
+5. Live billing only after separate Gate 2 charge approval — not this kit.  
+6. Day-of channel order: `commercial_day_of_comms_checklist.md`.
