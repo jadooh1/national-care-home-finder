@@ -18,6 +18,12 @@ Planning a Washington adult family home? Our city/county market reports summariz
 **Follow-up**  
 If you want one city first, start with the City report path on pricing. County widens the view when you’re comparing areas.
 
+## Optional share (organic only — already live)
+
+- Owner Instagram: https://www.instagram.com/reel/Dgad4t6hDSE/  
+- Owner Facebook: https://www.facebook.com/reel/1867121721090837  
+Do **not** boost these from outreach.
+
 ## Do / don’t
 
 - Do: disclose independent directory; WA-only  
