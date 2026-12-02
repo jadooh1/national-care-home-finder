@@ -27,6 +27,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | Partner referral talking points | `commercial_partner_referral_talking_points.md` |
 | Day-of comms checklist | `commercial_day_of_comms_checklist.md` |
 | Compliance disclaimer sheet | `commercial_compliance_disclaimer_sheet.md` |
+| Launch materials DoD | `commercial_launch_materials_dod.md` |
 | Go-live gates | `commercial_go_live_gate_checklist.md` |
 
 ## Product surfaces
