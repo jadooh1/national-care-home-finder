@@ -7,7 +7,7 @@
 | Overall | **All Systems Operational** (as of ~22:51 UTC) |
 | Auth incident | **Auth Service Not Starting Correctly after Restore** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — status **monitoring** (fix rolled to production; team fixing affected projects) |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes |
-| Last agent check | 2026-12-01 ~23:30 UTC — platform operational; incident still **monitoring** (unchanged since 22:51 UTC); credential still **missing** — dump remains the sole Stage 1 blocker |
+| Last agent check | 2026-12-02 ~00:00 UTC — platform operational; incident still **monitoring** (unchanged since 22:51 UTC); credential still **missing** — dump remains the sole Stage 1 blocker |
 
 **Recommendation:** **HOLD Stage 1 production migration execution** until (1) the Auth incident is fully resolved/closed **or** confirmed irrelevant to a read-only `pg_dump`, **and** (2) an encrypted production dump is verified in the persistent store. Platform health improved, but **`NCHF_PROD_DATABASE_URL` remains the blocker for backup.**
 
