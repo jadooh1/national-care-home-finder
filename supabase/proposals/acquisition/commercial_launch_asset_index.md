@@ -18,6 +18,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | Spanish snippets | `commercial_spanish_snippets.md` |
 | Soft-launch 48h runbook | `commercial_soft_launch_48h_runbook.md` |
 | Organic launch announcement copy | `commercial_organic_launch_announcement_copy.md` |
+| First-week KPI checklist | `commercial_first_week_kpi_checklist.md` |
 | Go-live gates | `commercial_go_live_gate_checklist.md` |
 
 ## Product surfaces
