@@ -4,17 +4,17 @@
 
 | Item | Status |
 |------|--------|
-| Overall | **All Systems Operational** (as of ~22:51 UTC) |
-| Auth incident | **Auth Service Not Starting Correctly after Restore** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — status **monitoring** (fix rolled to production; team fixing affected projects) |
-| Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes |
-| Last agent check | 2026-12-02 ~02:30 UTC — platform **All Systems Operational**; Auth incident still **monitoring** (unchanged since 22:51 UTC); `NCHF_PROD_DATABASE_URL` still **missing value** — HOLD continues |
+| Overall | **All Systems Operational** |
+| Auth incident | **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
+| Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
+| Last agent check | 2026-12-02 ~03:00 UTC — Auth **resolved**; platform operational; **`NCHF_PROD_DATABASE_URL` still missing** — sole Stage 1 blocker |
 
-**Recommendation:** **HOLD Stage 1 production migration execution** until (1) the Auth incident is fully resolved/closed **or** confirmed irrelevant to a read-only `pg_dump`, **and** (2) an encrypted production dump is verified in the persistent store. Platform health improved, but **`NCHF_PROD_DATABASE_URL` remains the blocker for backup.**
+**Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth gate is clear; **credential is the only remaining blocker** before ChatGPT may apply production SQL under existing Stage 1 authorization.
 
-## Credential entry (secure)
+## Credential entry (secure) — escalate
 
 - Secret name: **`NCHF_PROD_DATABASE_URL`**
-- Entry: Cursor Secrets / environment-setup card (never paste into chat) — card re-requested 2026-12-02 ~01:17 UTC; awaiting value
+- Entry: Cursor Secrets / environment-setup card (never paste into chat) — bound; **value still awaiting human entry**
 - Requirements: read-only role preferred; URI must reference `yiehgstweswxjakbcdzc`; avoid transaction pooler `:6543`
 - Operator notes: `scripts/secure/README_PROD_BACKUP.md`
 - After the secret is available to the agent environment: run `dump` → `verify-restore` → `restore-isolated` against `/cursor/stores/self/nchf-secure/prod-backups/` (not `/tmp` alone)
@@ -32,6 +32,7 @@ Modes: `dump` (read-only session) · `verify-restore` · `restore-isolated`
 | Step | Status |
 |------|--------|
 | Tooling + AES pipeline proof (synthetic) | Pass |
+| Auth incident clear for dump posture | **Pass** (resolved 2026-12-02) |
 | Live dump of production | **Blocked on credential** |
 | Restore of actual production ciphertext | **Blocked on dump** |
 
@@ -55,6 +56,7 @@ See `commercial_ledger_security_rollback_checklist.md`. Application sandbox/mock
 | Soft-launch 48h runbook | `commercial_soft_launch_48h_runbook.md` |
 | Organic launch announcement copy | `commercial_organic_launch_announcement_copy.md` |
 | First-week KPI checklist | `commercial_first_week_kpi_checklist.md` |
+| Refund/dispute soft policy | `commercial_refund_dispute_soft_policy.md` |
 | Pricing UI early-access CTA | `/pricing` |
 
 ## Explicit non-actions

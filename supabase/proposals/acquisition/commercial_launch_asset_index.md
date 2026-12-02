@@ -19,6 +19,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | Soft-launch 48h runbook | `commercial_soft_launch_48h_runbook.md` |
 | Organic launch announcement copy | `commercial_organic_launch_announcement_copy.md` |
 | First-week KPI checklist | `commercial_first_week_kpi_checklist.md` |
+| Refund/dispute soft policy | `commercial_refund_dispute_soft_policy.md` |
 | Go-live gates | `commercial_go_live_gate_checklist.md` |
 
 ## Product surfaces

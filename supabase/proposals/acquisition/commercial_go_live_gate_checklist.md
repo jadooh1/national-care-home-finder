@@ -4,8 +4,8 @@ Do **not** execute until Stage 1 hold clears and product approves each gate.
 
 ## Gate 0 — Stage 1 database (current hold)
 
-- [ ] Supabase Auth incident resolved / confirmed irrelevant  
-- [ ] Encrypted production dump verified in persistent store  
+- [x] Supabase Auth incident resolved / confirmed irrelevant (resolved 2026-12-02 ~02:45 UTC)  
+- [ ] Encrypted production dump verified in persistent store (**blocked on `NCHF_PROD_DATABASE_URL`**)  
 - [ ] ChatGPT applies `20261201122000_commercial_ledger_production.sql`  
 - [ ] VERIFY postflight green  
 
