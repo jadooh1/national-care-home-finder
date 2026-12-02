@@ -43,6 +43,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 |-------|------|
 | Readiness snapshot | `commercial_launch_readiness_snapshot.md` |
 | ChatGPT Stage 1 apply handoff | `commercial_chatgpt_stage1_apply_handoff.md` |
+| Human blocker card | `commercial_stage1_human_blocker_card.md` |
 | Backup hold status | `commercial_ledger_production_backup_hold.md` |
 | Security/rollback checklist | `commercial_ledger_security_rollback_checklist.md` |
 | Stage 1 prep | `commercial_ledger_production_stage1_prep.md` |
