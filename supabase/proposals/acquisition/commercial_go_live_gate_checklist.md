@@ -25,6 +25,8 @@ Do **not** execute until Stage 1 hold clears and product approves each gate.
 
 - [ ] Owner + aspiring support playbooks staffed  
 - [ ] Pricing / early-access / report CTAs reviewed  
+- [ ] Waitlist ops + day-of comms checklists in hand (`commercial_waitlist_ops_checklist.md`, `commercial_day_of_comms_checklist.md`)  
+- [ ] Launch materials DoD reviewed (`commercial_launch_materials_dod.md`)  
 - [ ] Advertising budgets unchanged unless separately approved  
 
 Washington exclusive for this launch slice.
