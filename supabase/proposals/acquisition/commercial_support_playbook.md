@@ -4,11 +4,13 @@ Use for early-access and test-mode customers. Live charges remain off.
 
 ## Triage tree
 
-1. **Auth / claim** → cannot market until claim is `approved`.  
-2. **Entitlement** → Professional (or higher) required for gallery/vacancy.  
-3. **Content validation** → HTTPS gallery; vacancy without diagnosis/medication/SSN.  
-4. **Checkout** → development/test only until production billing approval.  
-5. **PDF download** → token required; expired token → re-confirm purchase path on -dev.
+1. **Waitlist / early access** → confirm `/early-access` registration; staff via `commercial_waitlist_ops_checklist.md` while charges are off.  
+2. **Auth / claim** → cannot market until claim is `approved`.  
+3. **Entitlement** → Professional (or higher) required for gallery/vacancy.  
+4. **Content validation** → HTTPS gallery; vacancy without diagnosis/medication/SSN.  
+5. **Checkout** → development/test only until production billing approval (Gate 2).  
+6. **PDF download** → token required; expired token → re-confirm purchase path on -dev.  
+7. **Refund / dispute** (only after live charges) → `commercial_refund_dispute_soft_policy.md`.
 
 ## Canned replies
 
