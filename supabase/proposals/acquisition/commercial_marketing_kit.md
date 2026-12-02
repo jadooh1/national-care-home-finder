@@ -48,6 +48,7 @@
 ## Asset index (existing)
 
 - Owner acquisition video: `/opt/cursor/artifacts/nchf-owner-acquisition.mp4` (when present on agent)  
+- Owner organic publishes (no boost): IG `https://www.instagram.com/reel/Dgad4t6hDSE/` · FB `https://www.facebook.com/reel/1867121721090837`  
 - Platform copy: `supabase/proposals/acquisition/video/platform_copy.md` (if present on `development`)  
 - Pricing UI: `/pricing`  
 - Early access: `/early-access`
