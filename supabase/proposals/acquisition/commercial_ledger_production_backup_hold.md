@@ -7,7 +7,7 @@
 | Overall | **All Systems Operational** (as of ~22:51 UTC) |
 | Auth incident | **Auth Service Not Starting Correctly after Restore** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — status **monitoring** (fix rolled to production; team fixing affected projects) |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes |
-| Last agent check | 2026-12-02 ~01:30 UTC — platform **All Systems Operational**; Auth incident still **monitoring** (unchanged since 22:51 UTC); `NCHF_PROD_DATABASE_URL` bound but **value still missing** — dump remains the Stage 1 blocker alongside Auth close-out |
+| Last agent check | 2026-12-02 ~02:00 UTC — platform **All Systems Operational**; Auth incident still **monitoring** (unchanged since 22:51 UTC); `NCHF_PROD_DATABASE_URL` still **missing value** — HOLD continues |
 
 **Recommendation:** **HOLD Stage 1 production migration execution** until (1) the Auth incident is fully resolved/closed **or** confirmed irrelevant to a read-only `pg_dump`, **and** (2) an encrypted production dump is verified in the persistent store. Platform health improved, but **`NCHF_PROD_DATABASE_URL` remains the blocker for backup.**
 
@@ -53,6 +53,7 @@ See `commercial_ledger_security_rollback_checklist.md`. Application sandbox/mock
 | Email sequences | `commercial_email_sequences.md` |
 | Asset index | `commercial_launch_asset_index.md` |
 | Soft-launch 48h runbook | `commercial_soft_launch_48h_runbook.md` |
+| Organic launch announcement copy | `commercial_organic_launch_announcement_copy.md` |
 | Pricing UI early-access CTA | `/pricing` |
 
 ## Explicit non-actions
