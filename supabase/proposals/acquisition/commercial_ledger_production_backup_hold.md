@@ -7,14 +7,15 @@
 | Overall | **All Systems Operational** |
 | Auth incident | **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
-| Last agent check | 2026-12-02 ~06:00 UTC — Auth still **resolved**; platform operational; **`NCHF_PROD_DATABASE_URL` still missing** — sole Stage 1 blocker (human Secrets entry required) |
+| Last agent check | 2026-12-02 ~06:30 UTC — Auth still **resolved**; platform operational; **`NCHF_PROD_DATABASE_URL` still missing from agent env** — sole Stage 1 blocker |
 
-**Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth gate is clear; **credential is the only remaining blocker** before ChatGPT may apply production SQL under existing Stage 1 authorization.
+**Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth gate is clear; **agent-injectable credential is the only remaining blocker** before ChatGPT may apply production SQL under existing Stage 1 authorization.
 
 ## Credential entry (secure) — escalate
 
 - Secret name: **`NCHF_PROD_DATABASE_URL`**
-- Entry: Cursor Secrets / environment-setup card (never paste into chat) — bound; **value still awaiting human entry**
+- **Must be a Cloud Agent / environment secret** so this VM can read it. App publish Secrets (`bind-app-secrets`) never inject into the agent VM — insufficient alone.
+- Entry: environment-setup / Cloud Agent Secrets card (never paste into chat) — setup actions re-requested 2026-12-02 ~06:30 UTC
 - Requirements: read-only role preferred; URI must reference `yiehgstweswxjakbcdzc`; avoid transaction pooler `:6543`
 - Operator notes: `scripts/secure/README_PROD_BACKUP.md`
 - After the secret is available to the agent environment: run `dump` → `verify-restore` → `restore-isolated` against `/cursor/stores/self/nchf-secure/prod-backups/` (not `/tmp` alone)
@@ -63,6 +64,7 @@ See `commercial_ledger_security_rollback_checklist.md`. Application sandbox/mock
 | Waitlist ops checklist | `commercial_waitlist_ops_checklist.md` |
 | Partner referral talking points | `commercial_partner_referral_talking_points.md` |
 | Day-of comms checklist | `commercial_day_of_comms_checklist.md` |
+| Compliance disclaimer sheet | `commercial_compliance_disclaimer_sheet.md` |
 | Pricing UI early-access CTA | `/pricing` |
 
 ## Explicit non-actions

@@ -2,7 +2,8 @@
 
 ## Credential entry (secure — never paste into chat)
 
-1. In Cursor **Secrets** (or the environment-setup card), add **`NCHF_PROD_DATABASE_URL`**.
+1. Add **`NCHF_PROD_DATABASE_URL`** as a **Cloud Agent / environment secret** (must inject into the agent VM).  
+   App publish Secrets alone are **not** enough — those values never reach this machine.
 2. Value must be a **read-only** Postgres URI for project **`yiehgstweswxjakbcdzc` only**.
 3. Prefer:
    - Direct host `db.yiehgstweswxjakbcdzc.supabase.co:5432`
