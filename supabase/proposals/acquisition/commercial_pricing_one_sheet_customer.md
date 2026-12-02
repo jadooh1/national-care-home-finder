@@ -30,3 +30,8 @@ Independent directory — not a government agency · Not a placement service · 
 ## Explicit non-actions
 
 Do not boost this sheet · Do not raise ad budgets · Do not imply live checkout while charges are off
+
+## Already live (organic — no boost)
+
+Owner Instagram: https://www.instagram.com/reel/Dgad4t6hDSE/  
+Owner Facebook: https://www.facebook.com/reel/1867121721090837  
