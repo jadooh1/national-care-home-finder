@@ -9,7 +9,7 @@ Prep only. Start measuring after soft launch is authorized. Does **not** enable 
 | Early-access Professional signups | `/early-access` + CRM/email | Trend up; no paid boost required |
 | Early-access Aspiring signups | same | Trend up |
 | Pricing page views → early-access | analytics | Funnel not broken |
-| Organic Reel / Pin engagement | Meta / Pinterest (organic) | Record only; no boost |
+| Organic Reel / Pin engagement | Meta / Pinterest (organic) | Record only; no boost — Owner IG `Dgad4t6hDSE` + Owner FB `1867121721090837` already live |
 
 ## Product health (read-only)
 
