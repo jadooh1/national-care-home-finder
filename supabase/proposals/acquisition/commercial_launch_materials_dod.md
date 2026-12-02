@@ -9,7 +9,7 @@ Package completeness while Stage 1 SQL remains on HOLD. Does **not** authorize d
 | Pricing | presentation · customer one-sheet · `/pricing` CTAs |
 | Onboarding | customer onboarding · waitlist ops · early-access UI copy |
 | Marketing | kit · organic announcement · Spanish snippets · day-of comms · partner referral · outreach DMs · competitive brief |
-| Support | owner/aspiring FAQs · support playbook · refund soft policy · compliance sheet |
+| Support | owner/aspiring FAQs (waitlist-first) · support playbook · refund soft policy · compliance sheet · waitlist ops |
 | Ops | soft-launch 48h · first-week KPIs · go-live gates · sales one-pager · QA smoke |
 | Stage 1 hold | backup hold · readiness snapshot · ChatGPT handoff · human blocker card · secure dump script |
 
