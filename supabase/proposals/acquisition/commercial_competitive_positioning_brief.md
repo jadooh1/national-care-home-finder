@@ -28,7 +28,14 @@ Internal sales/support guidance. Not a paid-ads brief — **do not** raise Meta/
 
 “National Care Home Finder is an independent Washington AFH directory. Owners claim their listing free; Professional adds gallery and vacancy tools. Aspiring operators can buy city or county supply reports sourced from that same directory — planning context, not placement.”
 
+## Leave-behinds
+
+- Customer pricing one-sheet: `commercial_pricing_one_sheet_customer.md`  
+- Early access: `/early-access?interest=professional` · `/early-access?interest=aspiring`  
+- Owner organic (no boost): IG `Dgad4t6hDSE` · FB `1867121721090837`
+
 ## Explicit non-actions
 
 - No production SQL / PR #253 merge / live billing from this brief  
 - No advertising budget increases  
+- Do not boost existing Owner reels from this brief  
