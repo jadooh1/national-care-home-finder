@@ -21,6 +21,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | First-week KPI checklist | `commercial_first_week_kpi_checklist.md` |
 | Refund/dispute soft policy | `commercial_refund_dispute_soft_policy.md` |
 | Outreach DM templates | `commercial_outreach_dm_templates.md` |
+| Competitive positioning brief | `commercial_competitive_positioning_brief.md` |
 | Go-live gates | `commercial_go_live_gate_checklist.md` |
 
 ## Product surfaces
