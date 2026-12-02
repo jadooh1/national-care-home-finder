@@ -1,6 +1,6 @@
 # Commercial email sequences (Washington launch prep)
 
-Production charges remain disabled. Use for early-access nurture only.
+Production charges remain disabled. Use for early-access nurture only. Pair with `commercial_waitlist_ops_checklist.md` and `commercial_day_of_comms_checklist.md`.
 
 ## Owner — Professional (3 touches)
 
