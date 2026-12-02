@@ -8,6 +8,7 @@ Prep only. Do **not** start the clock until Stage 1 hold clears, production SQL 
 2. Confirm `PRODUCTION_CHARGES_ENABLED` still **false** unless Gate 2 was explicitly approved.  
 3. Confirm PR #253 merge status matches the approved launch path (draft until merge is authorized).  
 4. Confirm ad caps unchanged: Meta $180 / Google $120 / TikTok $0.  
+5. Confirm Owner organic already live (no boost): IG `Dgad4t6hDSE` · FB `1867121721090837` — do not re-boost.  
 
 ## Hour 0–4 — surfaces
 
