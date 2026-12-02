@@ -1,15 +1,15 @@
 # Commercial customer onboarding (Washington launch prep)
 
-Production charges remain disabled. Use this checklist for early-access and test-mode customers.
+Production charges remain disabled. Prefer **early-access waitlist** until Gate 2. Use this checklist for early-access and test-mode customers. See also `commercial_waitlist_ops_checklist.md` and `commercial_pricing_one_sheet_customer.md`.
 
 ## A. Owner operator — Professional path
 
 1. **Find the facility** on the public Washington directory / map.  
 2. **Create an account** (email confirmed).  
 3. **Submit an ownership claim** for the facility; wait for **approved** verification.  
-4. **Join early access** at `/early-access?interest=professional` (optional contact).  
-5. **Review pricing** at `/pricing` — Professional $29.99/mo.  
-6. **Test checkout** (when invited): Stripe test mode only; confirm webhook entitlement.  
+4. **Join early access** at `/early-access?interest=professional` (optional contact) — primary CTA while live charges are off.  
+5. **Review pricing** at `/pricing` — Professional $29.99/mo (launch focus).  
+6. **Test checkout** (when invited): Stripe test mode only; confirm webhook entitlement — never imply a live card charge.  
 7. **Marketing setup** (after paid entitlement on -dev / future prod):
    - Upload HTTPS gallery URLs only (one URL per line, max 12).  
    - Write vacancy copy without diagnosis/medication/SSN language.  
