@@ -23,7 +23,7 @@ National Care Home Finder is an independent Washington adult family home directo
 
 ## Ask of partners
 
-Warm intro or newsletter mention with the early-access link — no paid amplification required.
+Warm intro or newsletter mention with the early-access link — no paid amplification required. Prefer `/early-access?interest=professional` (owners) or `/early-access?interest=aspiring` (founders) while production charges are off. Leave-behind: `commercial_pricing_one_sheet_customer.md`.
 
 ## Explicit non-actions
 
