@@ -25,10 +25,10 @@ Production charges remain disabled. Prefer **early-access waitlist** until Gate 
 
 ## B. Aspiring AFH founder — report path
 
-1. Open `/services/reports/city` or `/services/reports/county`.  
-2. Confirm the geography matches the expansion plan.  
-3. Join `/early-access?interest=aspiring` if not ready to purchase.  
-4. Complete checkout (test mode until live billing approval).  
+1. Join `/early-access?interest=aspiring` first while live charges are off (primary CTA).  
+2. Open `/services/reports/city` or `/services/reports/county` to preview the geography.  
+3. Confirm the geography matches the expansion plan.  
+4. Complete checkout only when invited / Gate 2 allows (test mode until live billing approval).  
 5. After webhook confirmation, download the PDF with the issued token.  
 6. Treat the report as **directory intelligence**, not a license or occupancy guarantee.
 
