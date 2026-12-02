@@ -99,8 +99,8 @@ export default function EarlyAccessPage() {
       </h1>
       <p style={{ margin: "0 0 20px", maxWidth: 720, color: C.muted, lineHeight: 1.5 }}>
         {es
-          ? "Sin cargo. Solo el entorno de desarrollo (Supabase ajjsyloyihcqdomywhik) guarda registros. El correo opcional se almacena solo como hash."
-          : "No charge. Registrations are stored on the development Supabase project only (ajjsyloyihcqdomywhik). Optional email is stored as a hash only."}
+          ? "Sin cargo con tarjeta. Únase a la lista de acceso anticipado de Washington (Professional para propietarios o informes para aspirantes). Los registros se guardan en el proyecto de desarrollo de Supabase (ajjsyloyihcqdomywhik); el correo opcional se almacena solo como hash. Directorio independiente — no es una agencia gubernamental."
+          : "No card charge. Join the Washington early-access list for Professional owner marketing or aspiring market reports. Registrations store on the development Supabase project only (ajjsyloyihcqdomywhik); optional email is hashed. Independent directory — not a government agency."}
       </p>
 
       {!ready ? (
