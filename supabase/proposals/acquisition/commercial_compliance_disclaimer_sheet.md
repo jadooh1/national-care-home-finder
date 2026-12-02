@@ -23,6 +23,7 @@ Paste-ready lines for site, email, social, and partner materials. Stage 1 HOLD d
 ## Advertising
 
 - Organic preferred from launch packs.  
+- Existing Owner organic (do not boost from this sheet): IG `Dgad4t6hDSE` · FB `1867121721090837`.  
 - Do not raise Meta $180 / Google $120 / TikTok $0 caps without separate approval.
 
 ## Explicit non-actions from this sheet
