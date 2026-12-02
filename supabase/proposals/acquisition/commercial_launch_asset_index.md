@@ -16,6 +16,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | Sales one-pager | `commercial_sales_one_pager.md` |
 | QA smoke checklist | `commercial_qa_smoke_checklist.md` |
 | Spanish snippets | `commercial_spanish_snippets.md` |
+| Soft-launch 48h runbook | `commercial_soft_launch_48h_runbook.md` |
 | Go-live gates | `commercial_go_live_gate_checklist.md` |
 
 ## Product surfaces
