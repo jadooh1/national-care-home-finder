@@ -1,4 +1,4 @@
-# Commercial launch readiness snapshot (2026-12-02 ~16:00 UTC)
+# Commercial launch readiness snapshot (2026-12-02 ~20:00 UTC)
 
 ## Platform / Stage 1
 
@@ -16,6 +16,8 @@
 ## Launch materials ready (docs)
 
 See `commercial_launch_asset_index.md` — pricing, onboarding, FAQs, marketing/email/Spanish, support, QA smoke, soft-launch 48h, organic announcement, KPIs, refund policy, outreach DMs, competitive brief, go-live gates.
+
+**Organic Owner video (no boost):** IG https://www.instagram.com/reel/Dgad4t6hDSE/ · FB https://www.facebook.com/reel/1867121721090837
 
 ## Next agent action when URI arrives
 
