@@ -5,7 +5,7 @@ placement_id,day,platform,spot,asset,published_at,permalink,verified_disclaimer,
 4,2,youtube_shorts,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,BLOCKED_GOOGLE_ELIGIBILITY
 5,2,linkedin,A_family,nchf-family-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
 6,2,pinterest,A_family,nchf-family-acquisition.mp4,2026-11-29T00:59:45Z,https://www.pinterest.com/pin/222646775325777011/,yes,yes,no,"Public HTTP 200; title Washington Adult Family Home Directory; link /washington; isPromoted false; repins 0",PUBLISHED
-7,3,facebook,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,SCHEDULED_TIMER
+7,3,facebook,B_owner,nchf-owner-acquisition.mp4,2026-12-02T18:29:00Z,https://www.facebook.com/reel/1867121721090837,yes,yes,no,"Page 61596856701172 Nationalcarehomefinder; organic Share now; IG cross-post unchecked (IG Owner already https://www.instagram.com/reel/Dgad4t6hDSE/); 0 views/0 reactions at publish; AI content label; no boost",PUBLISHED
 8,3,instagram,B_owner,nchf-owner-acquisition.mp4,2026-12-01T17:00:00Z,https://www.instagram.com/reel/Dgad4t6hDSE/,yes,yes,no,"@nationalcarehomefinder Owner Reel live; Meta Planner Published 1 Dec 17:00; insights ~0 views/0 interactions (lag); AI content label; no boost",PUBLISHED
 9,3,linkedin,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
 10,4,tiktok,B_owner,nchf-owner-acquisition.mp4,,,,yes,yes,no,,PENDING_AUTH
