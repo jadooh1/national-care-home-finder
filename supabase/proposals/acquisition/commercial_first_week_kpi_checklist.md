@@ -25,9 +25,15 @@ Prep only. Start measuring after soft launch is authorized. Does **not** enable 
 - Live checkout conversion — **Gate 2 only** after `PRODUCTION_CHARGES_ENABLED` approval  
 - Paid ads CAC — **do not** raise Meta $180 / Google $120 / TikTok $0 caps from this checklist  
 
+## Waitlist ops (while charges off)
+
+- Daily intake from `commercial_waitlist_ops_checklist.md`  
+- Track Professional vs Aspiring vs undecided separately  
+- Note spam/honeypot rejects (do not email)
+
 ## Daily note template
 
-Date · signups (P/A) · top blocker · go/no-go for Gate 2 tomorrow (Y/N + why)
+Date · waitlist (P/A/U) · signups when live · top blocker · go/no-go for Gate 2 tomorrow (Y/N + why)
 
 ## Explicit non-actions
 
