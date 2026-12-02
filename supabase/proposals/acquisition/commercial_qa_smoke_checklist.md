@@ -6,8 +6,10 @@ Do **not** enable live billing. Washington only.
 ## Pricing & early access
 
 - [ ] `/pricing` loads EN/ES; launch SKUs show $29.99 / $19.99 / $49.99  
-- [ ] Early-access links from pricing work  
+- [ ] Pricing early-access CTAs include Professional + aspiring links and independent-directory disclaimer  
 - [ ] `/early-access` submits interest without requiring live payment  
+- [ ] Early-access copy states no card charge / waitlist posture  
+- [ ] Waitlist ops can process a sample registration (`commercial_waitlist_ops_checklist.md`)
 
 ## Owner path (disposable / approved claim on -dev)
 
