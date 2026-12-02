@@ -22,6 +22,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | Refund/dispute soft policy | `commercial_refund_dispute_soft_policy.md` |
 | Outreach DM templates | `commercial_outreach_dm_templates.md` |
 | Competitive positioning brief | `commercial_competitive_positioning_brief.md` |
+| ChatGPT Stage 1 apply handoff | `commercial_chatgpt_stage1_apply_handoff.md` |
 | Go-live gates | `commercial_go_live_gate_checklist.md` |
 
 ## Product surfaces
@@ -38,6 +39,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | Asset | Path |
 |-------|------|
 | Readiness snapshot | `commercial_launch_readiness_snapshot.md` |
+| ChatGPT Stage 1 apply handoff | `commercial_chatgpt_stage1_apply_handoff.md` |
 | Backup hold status | `commercial_ledger_production_backup_hold.md` |
 | Security/rollback checklist | `commercial_ledger_security_rollback_checklist.md` |
 | Stage 1 prep | `commercial_ledger_production_stage1_prep.md` |
