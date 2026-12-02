@@ -22,8 +22,10 @@ Prep only. Do **not** start the clock until Stage 1 hold clears, production SQL 
 ## Hour 0–24 — support
 
 - Staff Owner FAQ + Aspiring FAQ + `commercial_support_playbook.md`.  
+- Process early-access waitlist via `commercial_waitlist_ops_checklist.md`.  
+- Run day-of channel order from `commercial_day_of_comms_checklist.md` if soft launch includes outbound.  
 - Log every paid-intent contact with interest SKU, even when charges are off.  
-- Escalate Stripe/webhook anomalies; do not invent refunds without playbook steps.  
+- Escalate Stripe/webhook anomalies; do not invent refunds without playbook steps (`commercial_refund_dispute_soft_policy.md`).  
 
 ## Hour 24–48 — commercial health (read-only)
 
