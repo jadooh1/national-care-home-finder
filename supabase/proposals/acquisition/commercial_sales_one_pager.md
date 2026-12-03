@@ -23,7 +23,8 @@ Owners: `/early-access?interest=professional` → `/pricing`
 Aspiring: `/early-access?interest=aspiring` → city/county report pages  
 
 Customer leave-behind: `commercial_pricing_one_sheet_customer.md`  
-Talk track: `commercial_competitive_positioning_brief.md`
+Talk track: `commercial_competitive_positioning_brief.md`  
+Organic Owner (no boost): IG `Dgad4t6hDSE` · FB `1867121721090837`
 
 ## Do not say
 
