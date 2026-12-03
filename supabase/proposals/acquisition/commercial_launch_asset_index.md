@@ -19,6 +19,7 @@ Quick index of prep materials on draft PR #253. Production charges disabled; Sta
 | Spanish snippets | `commercial_spanish_snippets.md` |
 | Soft-launch 48h runbook | `commercial_soft_launch_48h_runbook.md` |
 | Organic launch announcement copy | `commercial_organic_launch_announcement_copy.md` |
+| Owner organic live (no boost) | IG `Dgad4t6hDSE` · FB `1867121721090837` |
 | First-week KPI checklist | `commercial_first_week_kpi_checklist.md` |
 | Refund/dispute soft policy | `commercial_refund_dispute_soft_policy.md` |
 | Outreach DM templates | `commercial_outreach_dm_templates.md` |
