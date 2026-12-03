@@ -15,6 +15,7 @@ Run only after Stage 1 VERIFY is green and product opens soft launch. **Organic 
 2. Instagram / Facebook organic — announcement copy pack (no boost)  
    - Owner IG already live: `https://www.instagram.com/reel/Dgad4t6hDSE/`  
    - Owner FB already live: `https://www.facebook.com/reel/1867121721090837`  
+   - Brand IG scheduled Thu Dec 3 17:00 UTC in Meta Planner (placement 14) — verify after publish; no boost
 3. Partner / referral one-liners — warm intros only  
 4. Directory site — `/pricing` + `/early-access` CTAs already live  
 
