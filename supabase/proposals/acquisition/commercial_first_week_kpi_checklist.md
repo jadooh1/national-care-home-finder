@@ -33,7 +33,7 @@ Prep only. Start measuring after soft launch is authorized. Does **not** enable 
 
 ## Daily note template
 
-Date · waitlist (P/A/U) · signups when live · top blocker · go/no-go for Gate 2 tomorrow (Y/N + why)
+Date · waitlist (P/A/U) · organic Owner IG/FB engagement (no boost) · signups when live · top blocker · go/no-go for Gate 2 tomorrow (Y/N + why)
 
 ## Explicit non-actions
 
