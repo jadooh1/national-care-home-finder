@@ -25,6 +25,12 @@ Process voluntary `/early-access` registrations while production billing stays *
 - Use organic announcement / DM templates only — **no boosts**.  
 - Log blockers that would block Gate 2 (billing) separately.
 
+## Optional organic share (no boost)
+
+When emailing waitlist leads, may mention already-live Owner organic posts:  
+IG https://www.instagram.com/reel/Dgad4t6hDSE/ · FB https://www.facebook.com/reel/1867121721090837/  
+Do **not** boost or raise ad spend.
+
 ## Explicit non-actions
 
 - No production SQL / PR merge / live billing / ad budget changes from waitlist work  
