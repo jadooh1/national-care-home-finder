@@ -2,7 +2,7 @@
 
 Use only when encrypted production backup is verified in `/cursor/stores/self/nchf-secure/prod-backups/` and the hold doc flips dump status to Pass. Agent does **not** apply SQL.
 
-**Pre-condition already met:** Supabase Auth incident `01M8SDGTEFNA0KGTD36RK1MDB7` **resolved** (2026-12-02 ~02:45 UTC); platform All Systems Operational. Remaining gate before this handoff: agent-env `NCHF_PROD_DATABASE_URL` → dump → verify-restore → restore-isolated.
+**Pre-condition already met:** Supabase Auth incident `01M8SDGTEFNA0KGTD36RK1MDB7` **resolved** (2026-12-02 ~02:45 UTC); platform All Systems Operational (reconfirmed through 2026-12-03). Remaining gate before this handoff: agent-env `NCHF_PROD_DATABASE_URL` → dump → verify-restore → restore-isolated.
 
 ## Give ChatGPT
 
