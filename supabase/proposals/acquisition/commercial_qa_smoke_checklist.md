@@ -30,6 +30,12 @@ Do **not** enable live billing. Washington only.
 - [ ] Admin commercial summary readable with admin session  
 - [ ] `productionChargesEnabled: false`  
 
+## Organic social (read-only verify)
+
+- [ ] Owner IG reel loads: https://www.instagram.com/reel/Dgad4t6hDSE/  
+- [ ] Owner FB reel loads: https://www.facebook.com/reel/1867121721090837/  
+- [ ] No boost applied from QA  
+
 ## Explicit non-goals
 
 - Production SQL apply  
