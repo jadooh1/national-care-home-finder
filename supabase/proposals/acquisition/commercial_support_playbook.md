@@ -23,6 +23,9 @@ Use for early-access and test-mode customers. Live charges remain off.
 **Want to pay live**  
 “Production card charges are still disabled. We can continue early access and, on development, Stripe test checkout only.”
 
+**Saw our Owner video**  
+“Yes — organic Instagram/Facebook Owner posts are live (no boost). Claim/early-access links are in the caption and at /early-access?interest=professional.”
+
 **Cross-owner edit failed**  
 “Each approved owner can only update marketing fields for facilities they own.”
 
