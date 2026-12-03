@@ -41,3 +41,9 @@ National Care Home Finder — verified Washington adult family homes families ca
 
 - Customer pricing one-sheet: `commercial_pricing_one_sheet_customer.md`
 - Compliance: `commercial_compliance_disclaimer_sheet.md`
+
+## Already published (organic — do not boost from this pack)
+
+- Owner Instagram: https://www.instagram.com/reel/Dgad4t6hDSE/
+- Owner Facebook: https://www.facebook.com/reel/1867121721090837/
+- Brand Instagram: scheduled Meta Planner Thu Dec 3 17:00 UTC (placement 14) — confirm permalink after publish
