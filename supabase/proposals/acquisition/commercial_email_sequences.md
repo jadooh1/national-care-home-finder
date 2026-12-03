@@ -30,6 +30,10 @@ Body: The City report summarizes verified supply and competition context in a PD
 Subject: When one city isn’t enough  
 Body: County analysis adds statewide context for planning. Live checkout remains gated until billing approval.
 
+## Optional organic P.S. (no boost)
+
+Owner IG https://www.instagram.com/reel/Dgad4t6hDSE/ · Owner FB https://www.facebook.com/reel/1867121721090837/
+
 ## Compliance footer (every email)
 
 Washington adult family homes only · Not a placement agency · Production charges disabled until approved · Advertising budgets unchanged by these emails
