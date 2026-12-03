@@ -47,7 +47,12 @@ Production charges remain disabled. Prefer **early-access waitlist** until Gate 
 
 **Sensitive vacancy rejected:** “Remove clinical or SSN language and resubmit — marketing copy only.”
 
-## D. Handoffs
+## D. Organic social (optional share — no boost)
+
+Owner Instagram: https://www.instagram.com/reel/Dgad4t6hDSE/  
+Owner Facebook: https://www.facebook.com/reel/1867121721090837/
+
+## E. Handoffs
 
 | Role | Tooling |
 |------|---------|
