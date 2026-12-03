@@ -51,7 +51,8 @@ Higher owner tiers (Premium $59.99 / Elite $99.99) stay listed as roadmap upgrad
 
 - Customer one-sheet: `commercial_pricing_one_sheet_customer.md`  
 - Sales one-pager: `commercial_sales_one_pager.md`  
-- Compliance lines: `commercial_compliance_disclaimer_sheet.md`
+- Compliance lines: `commercial_compliance_disclaimer_sheet.md`  
+- Owner organic (no boost): IG `Dgad4t6hDSE` · FB `1867121721090837`
 
 ## Compliance footnotes (must stay on materials)
 
