@@ -33,3 +33,8 @@ National Care Home Finder es un directorio independiente de hogares de acogida p
 ## Pie obligatorio
 
 Solo hogares de acogida para adultos en Washington · Directorio independiente — no es una agencia gubernamental · No somos agencia de colocación · Cargos con tarjeta en producción desactivados hasta aprobación
+
+## Ya publicado (orgánico — sin impulso)
+
+Instagram propietarios: https://www.instagram.com/reel/Dgad4t6hDSE/  
+Facebook propietarios: https://www.facebook.com/reel/1867121721090837/  
