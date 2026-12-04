@@ -11,4 +11,14 @@ Or sign into GitHub in remote Chrome so the agent can click **Create pull reques
 
 ## Paid ads
 
-Standing Dec auth unchanged. Meta frozen. Google enable Dec 1 after review. Cap $300. 6B.
+Standing Dec auth unchanged. Meta frozen (no edits unless verified issue). Google Search live under $120. Cap $300. 6B.
+
+### Meta Business / Ads Manager session — Dec 4 review blocked
+
+**Needed:** Human re-login to Meta Business Suite / Ads Manager in the agent Chrome profile so Dec 4 Meta spend/impressions/clicks/CPC vs the **$180** account limit can be recorded.
+
+**Do not** change Family/Owner campaigns when restoring access unless a verified delivery failure is confirmed.
+
+**Also check:** Facebook previously redirected to `hacked-protection` (page showed Not Found) — confirm the Page/Business account is not locked or flagged.
+
+Google Ads session was OK for the Dec 4 pass (`WA_AFH_Search_Dec2026` **$7.41** / $120).

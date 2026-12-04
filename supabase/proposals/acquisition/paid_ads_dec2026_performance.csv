@@ -7,3 +7,7 @@ week_ending,channel,spend_usd,impressions,clicks,ctr,utm_landing_notes,owner_reg
 2026-12-01,google,0,0,0,,campaign_24576152357_enabled_dec1,,,"Enabled ~16:11 UTC after review cleared; $120 total WA Search; Eligible Learning; $0 delivery at enable"
 2026-12-01,tiktok,0,,,,,,PAID_SKIPPED_DEC
 2026-12-01,TOTAL,2.01,322,17,,,unknown_not_requeryed,unknown_not_requeryed,Cap remaining 297.99; attributable conversions N/A under 6B; owner regs/claims aggregate unknown this pass (prod baseline 0 as of 2026-11-27)
+2026-12-04,meta,,,,"",meta_auth_expired_dec4,unknown_not_requeryed,unknown_not_requeryed,"Ads Manager login wall; no Dec4 metrics; last Dec1 $2.01/322/17; campaigns NOT edited; possible hacked-protection flag for human; limit $180 unverified this pass"
+2026-12-04,google,7.41,66,3,0.0455,campaign_24576152357_enabled_learning,unknown_not_requeryed,unknown_not_requeryed,"Eligible Learning; CPC$2.47; rem $112.59 of $120; Dec4 day $0 in extended view; no campaign edits; 2SV banner ignored"
+2026-12-04,tiktok,0,,,,,,PAID_SKIPPED_DEC
+2026-12-04,TOTAL,7.41,66,3,,,unknown_not_requeryed,unknown_not_requeryed,"Known spend Google only; Meta TBD after auth; attributable N/A under 6B; total cap $300; Dec7 timer already set"
