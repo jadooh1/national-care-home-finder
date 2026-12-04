@@ -1,4 +1,4 @@
-# Commercial launch readiness snapshot (2026-12-04 ~06:00 UTC)
+# Commercial launch readiness snapshot (2026-12-04 ~06:30 UTC)
 
 ## Platform / Stage 1
 
