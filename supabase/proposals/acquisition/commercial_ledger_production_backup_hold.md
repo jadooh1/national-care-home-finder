@@ -7,7 +7,7 @@
 | Overall | **All Systems Operational** (no unresolved incidents) |
 | Auth incident | **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
-| Last agent check | 2026-12-07 ~20:30 UTC — Auth still **resolved**; platform clear; **`NCHF_PROD_DATABASE_URL` still missing from agent env** — sole Stage 1 blocker |
+| Last agent check | 2026-12-07 ~21:00 UTC — Auth still **resolved**; platform clear; **`NCHF_PROD_DATABASE_URL` still missing from agent env** — sole Stage 1 blocker |
 
 **Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth gate is clear; **agent-injectable credential is the only remaining blocker** before ChatGPT may apply production SQL under existing Stage 1 authorization.
 
