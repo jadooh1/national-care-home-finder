@@ -7,7 +7,7 @@
 | Overall | **All Systems Operational** (no unresolved incidents) |
 | Auth incident | **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
-| Last agent check | 2026-12-12 ~14:00 UTC — Auth still **resolved**; platform clear; **`NCHF_PROD_DATABASE_URL` still missing from agent env** — sole Stage 1 blocker |
+| Last agent check | 2026-12-12 ~14:30 UTC — Auth still **resolved**; platform clear; **`NCHF_PROD_DATABASE_URL` still missing from agent env** — sole Stage 1 blocker |
 
 **Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth gate is clear; **agent-injectable credential is the only remaining blocker** before ChatGPT may apply production SQL under existing Stage 1 authorization.
 
@@ -15,7 +15,7 @@
 
 - Secret name: **`NCHF_PROD_DATABASE_URL`**
 - **Must be a Cloud Agent / environment secret** so this VM can read it. App publish Secrets (`bind-app-secrets`) never inject into the agent VM — insufficient alone.
-- Entry: environment-setup / Cloud Agent Secrets card (never paste into chat) — setup actions re-requested 2026-12-02 ~14:00 UTC
+- Entry: environment-setup / Cloud Agent Secrets card (never paste into chat) — setup actions re-requested 2026-12-02 ~14:30 UTC
 - Requirements: read-only role preferred; URI must reference `yiehgstweswxjakbcdzc`; avoid transaction pooler `:6543`
 - Operator notes: `scripts/secure/README_PROD_BACKUP.md`
 - After the secret is available to the agent environment: run `dump` → `verify-restore` → `restore-isolated` against `/cursor/stores/self/nchf-secure/prod-backups/` (not `/tmp` alone)
