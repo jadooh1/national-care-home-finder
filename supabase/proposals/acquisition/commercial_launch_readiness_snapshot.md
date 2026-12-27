@@ -1,4 +1,4 @@
-# Commercial launch readiness snapshot (2026-12-27 ~17:00 UTC)
+# Commercial launch readiness snapshot (2026-12-27 ~17:30 UTC)
 
 ## Platform / Stage 1
 
@@ -6,7 +6,7 @@
 |------|-------|
 | Development durable ledger GO | Done on `-dev` |
 | Production Stage 1 SQL prepared | Ready on PR #253 (not applied) |
-| Supabase platform | **All Systems Operational** |
+| Supabase platform | **Partial System Degradation** — Auth degraded (SAML login incident `01MAW7MQ44VZY83863VYA4Y06N`) |
 | Auth restore incident `01M8SDGTEFNA0KGTD36RK1MDB7` | **RESOLVED** (2026-12-02 ~02:45 UTC) |
 | Encrypted prod dump | **Blocked** — need `NCHF_PROD_DATABASE_URL` as **Cloud Agent / environment** secret (app publish Secrets do not inject into the agent VM) |
 | Live billing | **Off** |
@@ -21,7 +21,7 @@ See `commercial_launch_asset_index.md` — pricing, onboarding, FAQs, marketing/
 
 ## Next agent action when URI arrives
 
-1. Auth already clear — proceed with dump.  
+1. Wait until Supabase is all-systems operational again **and** `NCHF_PROD_DATABASE_URL` is in the agent env, then proceed with dump.  
 2. `./scripts/secure/prod_encrypted_pg_backup.sh dump` → `/cursor/stores/self/nchf-secure/prod-backups/`.  
 3. `verify-restore` + `restore-isolated`.  
 4. Update `commercial_ledger_production_backup_hold.md`; signal ChatGPT per `commercial_chatgpt_stage1_apply_handoff.md`.  

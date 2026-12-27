@@ -4,12 +4,13 @@
 
 | Item | Status |
 |------|--------|
-| Overall | **All Systems Operational** (no unresolved incidents) |
-| Auth incident | **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
+| Overall | **Partial System Degradation** (minor) — 1 unresolved incident |
+| Auth component | **degraded_performance** — Customer Login Issues (`01MAW7MQ44VZY83863VYA4Y06N`, identified 2026-12-27 ~17:18 UTC): some customers unable to login using SAML |
+| Auth incident | Tracked incident **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
-| Last agent check | 2026-12-27 ~17:00 UTC — Auth still **resolved**; platform clear; **`NCHF_PROD_DATABASE_URL` still missing from agent env** — sole Stage 1 blocker |
+| Last agent check | 2026-12-27 ~17:30 UTC — tracked Auth incident still **resolved**; platform **not** all-operational (Auth degraded / SAML login incident open); **`NCHF_PROD_DATABASE_URL` still missing from agent env** |
 
-**Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth gate is clear; **agent-injectable credential is the only remaining blocker** before ChatGPT may apply production SQL under existing Stage 1 authorization.
+**Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Dump gate requires **all systems operational** AND the Cloud Agent credential. Current blockers: Auth degraded (SAML login incident) and missing `NCHF_PROD_DATABASE_URL`. ChatGPT must not apply production SQL until those gates clear.
 
 ## Credential entry (secure) — escalate
 
@@ -33,8 +34,8 @@ Modes: `dump` (read-only session) · `verify-restore` · `restore-isolated`
 | Step | Status |
 |------|--------|
 | Tooling + AES pipeline proof (synthetic) | Pass |
-| Auth incident clear for dump posture | **Pass** (resolved 2026-12-02) |
-| Live dump of production | **Blocked on credential** |
+| Auth incident clear for dump posture | **Hold** — tracked incident resolved 2026-12-02; Auth currently **degraded** (SAML login incident `01MAW7MQ44VZY83863VYA4Y06N`) |
+| Live dump of production | **Blocked** — credential missing and Auth not all-operational |
 | Restore of actual production ciphertext | **Blocked on dump** |
 
 ## Security / rollback
