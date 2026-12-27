@@ -1,6 +1,6 @@
 # Stage 1 human blocker card (copy/paste)
 
-**Status:** HOLD — tracked Auth incident **resolved** (2026-12-02 ~02:45 UTC). Platform **Partial System Degradation** (Auth SAML login issues, incident `01MAW7MQ44VZY83863VYA4Y06N`). Encrypted production dump **blocked** (checked 2026-12-27 ~18:00 UTC). Credential still missing.
+**Status:** HOLD — tracked Auth incident **resolved** (2026-12-02 ~02:45 UTC). Platform **Partial System Degradation** (Auth SAML login issues, incident `01MAW7MQ44VZY83863VYA4Y06N`). Encrypted production dump **blocked** (checked 2026-12-27 ~18:30 UTC). Credential still missing.
 
 **Need (unavoidable human action):** Cloud Agent / environment secret  
 `NCHF_PROD_DATABASE_URL` = read-only Postgres URI for `yiehgstweswxjakbcdzc`  
