@@ -4,11 +4,11 @@
 
 | Item | Status |
 |------|--------|
-| Overall | **All Systems Operational** — Customer Login Issues (`01MAW7MQ44VZY83863VYA4Y06N`) is **monitoring** (login problems resolved 2026-12-27 ~18:39 UTC) |
+| Overall | **All Systems Operational** (no unresolved incidents). Customer Login Issues (`01MAW7MQ44VZY83863VYA4Y06N`) is off the active list as of 2026-12-27 ~19:30 UTC |
 | Auth component | **operational** |
 | Auth incident | Tracked incident **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
-| Last agent check | 2026-12-27 ~19:00 UTC — Auth operational; platform all-systems operational; SAML login incident monitoring; **`NCHF_PROD_DATABASE_URL` still missing from agent env** — sole Stage 1 blocker |
+| Last agent check | 2026-12-27 ~19:30 UTC — Auth operational; platform all-systems operational; **`NCHF_PROD_DATABASE_URL` still missing from agent env** — sole Stage 1 blocker |
 
 **Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth is operational again; **agent-injectable credential is the only remaining blocker** before ChatGPT may apply production SQL under existing Stage 1 authorization.
 
@@ -34,7 +34,7 @@ Modes: `dump` (read-only session) · `verify-restore` · `restore-isolated`
 | Step | Status |
 |------|--------|
 | Tooling + AES pipeline proof (synthetic) | Pass |
-| Auth incident clear for dump posture | **Pass** — tracked incident resolved 2026-12-02; Auth operational as of 2026-12-27 ~19:00 UTC (SAML login incident monitoring) |
+| Auth incident clear for dump posture | **Pass** — tracked incident resolved 2026-12-02; Auth operational; platform all-systems as of 2026-12-27 ~19:30 UTC |
 | Live dump of production | **Blocked on credential** |
 | Restore of actual production ciphertext | **Blocked on dump** |
 
