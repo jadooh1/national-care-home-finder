@@ -5,10 +5,10 @@
 | Item | Status |
 |------|--------|
 | Overall | **Partial System Degradation** (minor) — 1 unresolved incident |
-| Auth component | **degraded_performance** — Customer Login Issues (`01MAW7MQ44VZY83863VYA4Y06N`, identified 2026-12-27 ~17:18 UTC): some customers unable to login using SAML |
+| Auth component | **degraded_performance** — Customer Login Issues (`01MAW7MQ44VZY83863VYA4Y06N`, identified 2026-12-27 ~17:18 UTC; update 17:55 UTC: fix developed and under review for deployment): some customers unable to login using SAML |
 | Auth incident | Tracked incident **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
-| Last agent check | 2026-12-27 ~17:30 UTC — tracked Auth incident still **resolved**; platform **not** all-operational (Auth degraded / SAML login incident open); **`NCHF_PROD_DATABASE_URL` still missing from agent env** |
+| Last agent check | 2026-12-27 ~18:00 UTC — tracked Auth incident still **resolved**; platform **not** all-operational (Auth degraded / SAML login incident open); **`NCHF_PROD_DATABASE_URL` still missing from agent env** |
 
 **Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Dump gate requires **all systems operational** AND the Cloud Agent credential. Current blockers: Auth degraded (SAML login incident) and missing `NCHF_PROD_DATABASE_URL`. ChatGPT must not apply production SQL until those gates clear.
 
