@@ -1,6 +1,6 @@
 # Stage 1 human blocker card (copy/paste)
 
-**Status:** HOLD — tracked Auth incident **resolved** (2026-12-02 ~02:45 UTC). Platform **All Systems Operational**; Auth operational. Encrypted production dump **blocked** (checked 2026-12-28 ~05:00 UTC). Credential still missing.
+**Status:** HOLD — tracked Auth incident **resolved** (2026-12-02 ~02:45 UTC). Platform **All Systems Operational**; Auth operational. Encrypted production dump **blocked** (checked 2026-12-28 ~05:30 UTC). Credential still missing.
 
 **Need (unavoidable human action):** Cloud Agent / environment secret  
 `NCHF_PROD_DATABASE_URL` = read-only Postgres URI for `yiehgstweswxjakbcdzc`  
