@@ -8,7 +8,7 @@
 | Auth component | **operational** |
 | Auth incident | Tracked incident **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
-| Last agent check | 2026-12-30 ~04:00 UTC — Auth operational; tracked Auth incident resolved; sa-east-1 project-availability incident identified (impact none); **`NCHF_PROD_DATABASE_URL` still missing from agent env** |
+| Last agent check | 2026-12-30 ~04:30 UTC — Auth operational; tracked Auth incident resolved; sa-east-1 project-availability incident identified (impact none); **`NCHF_PROD_DATABASE_URL` still missing from agent env** |
 
 **Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth remains operational and the tracked Auth incident is resolved. Dump stays blocked on the missing Cloud Agent credential; the identified sa-east-1 incident is also recorded before any dump.
 
@@ -34,7 +34,7 @@ Modes: `dump` (read-only session) · `verify-restore` · `restore-isolated`
 | Step | Status |
 |------|--------|
 | Tooling + AES pipeline proof (synthetic) | Pass |
-| Auth incident clear for dump posture | **Pass for tracked Auth incident** — resolved 2026-12-02; Auth operational as of 2026-12-30 ~04:00 UTC. Page still reports all-systems operational, with identified sa-east-1 incident `01MB2EZDZW7588ZHAX5BG3XRW3` (impact none) |
+| Auth incident clear for dump posture | **Pass for tracked Auth incident** — resolved 2026-12-02; Auth operational as of 2026-12-30 ~04:30 UTC. Page still reports all-systems operational, with identified sa-east-1 incident `01MB2EZDZW7588ZHAX5BG3XRW3` (impact none) |
 | Live dump of production | **Blocked on credential** |
 | Restore of actual production ciphertext | **Blocked on dump** |
 
