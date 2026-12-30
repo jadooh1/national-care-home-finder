@@ -1,4 +1,4 @@
-# Commercial launch readiness snapshot (2026-12-30 ~05:30 UTC)
+# Commercial launch readiness snapshot (2026-12-30 ~06:00 UTC)
 
 ## Platform / Stage 1
 
@@ -6,7 +6,7 @@
 |------|-------|
 | Development durable ledger GO | Done on `-dev` |
 | Production Stage 1 SQL prepared | Ready on PR #253 (not applied) |
-| Supabase platform | **All Systems Operational** — Auth operational. Identified sa-east-1 incident `01MB2EZDZW7588ZHAX5BG3XRW3` (impact none) |
+| Supabase platform | **All Systems Operational** — Auth operational |
 | Auth restore incident `01M8SDGTEFNA0KGTD36RK1MDB7` | **RESOLVED** (2026-12-02 ~02:45 UTC) |
 | Encrypted prod dump | **Blocked** — need `NCHF_PROD_DATABASE_URL` as **Cloud Agent / environment** secret (app publish Secrets do not inject into the agent VM) |
 | Live billing | **Off** |
