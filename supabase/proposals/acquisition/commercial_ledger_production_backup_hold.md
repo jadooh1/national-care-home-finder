@@ -4,13 +4,13 @@
 
 | Item | Status |
 |------|--------|
-| Overall | Status indicator **All Systems Operational**, with **1 unresolved incident**: Intermittent Network Issues `01MB6FFN88X9SABZ0ED7ZQ1CXX` — opened 2026-12-31 ~16:38 UTC (`investigating`, impact `major`); moved to **monitoring** ~16:50 UTC. Outage windows reported 15:00–15:08 and 15:37–15:57 UTC. sa-east-1 project-availability incident `01MB2EZDZW7588ZHAX5BG3XRW3` **resolved** 2026-12-30 ~05:32 UTC. Customer Login Issues (`01MAW7MQ44VZY83863VYA4Y06N`) remains resolved |
+| Overall | **All Systems Operational** (no unresolved incidents). Intermittent Network Issues `01MB6FFN88X9SABZ0ED7ZQ1CXX` **resolved** 2026-12-31 ~18:38 UTC. sa-east-1 project-availability incident `01MB2EZDZW7588ZHAX5BG3XRW3` **resolved** 2026-12-30 ~05:32 UTC. Customer Login Issues (`01MAW7MQ44VZY83863VYA4Y06N`) remains resolved |
 | Auth component | **operational** |
 | Auth incident | Tracked incident **RESOLVED** (`01M8SDGTEFNA0KGTD36RK1MDB7`) — 2026-12-02 ~02:45 UTC: impacted projects fixed; service normal |
 | Monitor | Recurring agent timer `supabase-auth-incident-monitor` every 30 minutes (kept active until dump completes) |
-| Last agent check | 2026-12-31 ~18:30 UTC — Auth operational; tracked Auth incident resolved; network incident `01MB6FFN88X9SABZ0ED7ZQ1CXX` still **monitoring**; **`NCHF_PROD_DATABASE_URL` still missing from agent env** |
+| Last agent check | 2026-12-31 ~19:00 UTC — Auth operational; platform all-systems operational; network incident resolved; **`NCHF_PROD_DATABASE_URL` still missing from agent env** — sole Stage 1 blocker |
 
-**Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth is operational; dump remains blocked on the missing agent-injectable credential, and the network incident is still in monitoring.
+**Recommendation:** **HOLD Stage 1 production migration execution** until an encrypted production dump is verified in the persistent store. Auth is operational again; **agent-injectable credential is the only remaining blocker** before ChatGPT may apply production SQL under existing Stage 1 authorization.
 
 ## Credential entry (secure) — escalate
 
@@ -34,7 +34,7 @@ Modes: `dump` (read-only session) · `verify-restore` · `restore-isolated`
 | Step | Status |
 |------|--------|
 | Tooling + AES pipeline proof (synthetic) | Pass |
-| Auth incident clear for dump posture | **Hold** — tracked Auth incident resolved 2026-12-02; Auth operational as of 2026-12-31 ~18:30 UTC; network incident `01MB6FFN88X9SABZ0ED7ZQ1CXX` still **monitoring**; dump still blocked on credential |
+| Auth incident clear for dump posture | **Pass** — tracked incident resolved 2026-12-02; Auth operational; platform all-systems as of 2026-12-31 ~19:00 UTC |
 | Live dump of production | **Blocked on credential** |
 | Restore of actual production ciphertext | **Blocked on dump** |
 
