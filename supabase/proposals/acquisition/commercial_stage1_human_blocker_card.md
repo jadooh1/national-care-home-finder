@@ -1,6 +1,6 @@
 # Stage 1 human blocker card (copy/paste)
 
-**Status:** HOLD — tracked Auth incident **resolved** (2026-12-02 ~02:45 UTC). Auth operational. Status indicator **All Systems Operational**, with Intermittent Network Issues `01MB6FFN88X9SABZ0ED7ZQ1CXX` still **monitoring** (checked 2026-12-31 ~17:00 UTC). Encrypted production dump **blocked**. Credential still missing.
+**Status:** HOLD — tracked Auth incident **resolved** (2026-12-02 ~02:45 UTC). Auth operational. Status indicator **All Systems Operational**, with Intermittent Network Issues `01MB6FFN88X9SABZ0ED7ZQ1CXX` still **monitoring** (checked 2026-12-31 ~17:30 UTC). Encrypted production dump **blocked**. Credential still missing.
 
 **Need (unavoidable human action):** Cloud Agent / environment secret  
 `NCHF_PROD_DATABASE_URL` = read-only Postgres URI for `yiehgstweswxjakbcdzc`  
